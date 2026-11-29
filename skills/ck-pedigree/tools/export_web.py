@@ -193,7 +193,8 @@ def login_files(cfg):
     if answer:
         digests = [hashlib.sha256(("rodokmen:" + a).encode()).hexdigest() for a in answers]
         nginx_map = "\n".join(f'  "{d}" 1;' for d in digests)
-        write(edge, open(os.path.join(WEB, "netlify", "brana.sablona.js"), encoding="utf-8").read().replace("{{HASHES}}", json.dumps(digests)))
+        brana = open(os.path.join(WEB, "netlify", "brana.sablona.js"), encoding="utf-8").read()
+        write(edge, brana.replace("{{HASHES}}", json.dumps(digests)).replace("{{HASH}}", digests[0]))   # {{HASH}} = starší projekt
     else:   # bez přihlášení – web je otevřený
         nginx_map = "  default 1;"
         if os.path.exists(edge):
@@ -211,11 +212,11 @@ def login_files(cfg):
         nginx = re.sub(r"(map \$cookie_rodokmen \$rodokmen_ok \{.*?)\n *default 0;", r"\1", nginx, count=1, flags=re.S)
     nginx = nginx.replace("{{ODPOVED}}", nginx_map)
     write(os.path.join(WEB, "nginx.conf"), nginx)
-    cloudflare_files(cfg, digests[0] if answer else "")   # Cloudflare zatím jen první odpověď
+    cloudflare_files(cfg, digests if answer else [])
     return bool(answer)
 
 
-def cloudflare_files(cfg, digest):
+def cloudflare_files(cfg, digests):
     """Brána pro Cloudflare (web/cloudflare/worker.js) a web/wrangler.jsonc pro `npm run nasadit-cloudflare`."""
     tpl = os.path.join(WEB, "cloudflare", "worker.sablona.js")
     if not os.path.exists(tpl):
@@ -230,8 +231,9 @@ def cloudflare_files(cfg, digest):
             sys.exit(f"CHYBA: cloudflare.{pole} v data/web.json „{hodnota}“ nejde použít – jen malá písmena bez diakritiky, "
                      f"číslice a pomlčky (nejvýš 50 znaků), např. „{priklad}“.")
     web_nazev = (cf.get("web") or "").strip() or "rodokmen"
-    worker = (open(tpl, encoding="utf-8").read().replace("{{HASH}}", digest)
-              .replace("{{OTEVRENY}}", "false" if digest else "true"))
+    worker = (open(tpl, encoding="utf-8").read().replace("{{HASHES}}", json.dumps(digests))
+              .replace("{{HASH}}", digests[0] if digests else "")   # starší šablóna s jednou odpoveďou
+              .replace("{{OTEVRENY}}", "false" if digests else "true"))
     write(os.path.join(WEB, "cloudflare", "worker.js"), worker)
     wrangler = {
         "name": web_nazev,

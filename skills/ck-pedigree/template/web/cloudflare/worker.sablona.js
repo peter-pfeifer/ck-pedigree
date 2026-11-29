@@ -2,7 +2,7 @@
 // vyrábí tools/export_web.py – ručně neupravovat. Odpověď na rodinnou otázku tu není, jen její otisk (SHA-256),
 // který přihlašovací stránka uloží do cookie. wrangler.jsonc má run_worker_first: true, takže brána stojí
 // před každým souborem webu (bez toho by Cloudflare vydával stránky a obrázky mimo bránu).
-const HASH = '{{HASH}}';
+const HASHES = {{HASHES}};   // otisky prijatých odpovedí (odpoveď môže byť zoznam)
 const OTEVRENY = {{OTEVRENY}};
 const ROBOTS = 'noindex, nofollow';
 
@@ -28,7 +28,7 @@ export default {
     if (url.pathname === '/prihlaseni' || url.pathname === '/prihlaseni.html') {
       return soubor(request, env, { 'Cache-Control': 'no-store' });
     }
-    if (OTEVRENY || (HASH && cookie(request, 'rodokmen') === HASH)) return soubor(request, env);
+    if (OTEVRENY || HASHES.includes(cookie(request, 'rodokmen'))) return soubor(request, env);
     // Cloudflare vydává /prihlaseni.html jako /prihlaseni (přesměrování) – stránku si vezmeme rovnou.
     const login = await env.ASSETS.fetch(new Request(new URL('/prihlaseni', url)));
     return new Response(await login.text(), {

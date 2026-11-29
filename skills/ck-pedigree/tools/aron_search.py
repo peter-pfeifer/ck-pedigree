@@ -55,6 +55,9 @@ if __name__ == "__main__":
     maxn = int(sys.argv[3]) if len(sys.argv) > 3 else 500
     items, cnt = search(desc, name, maxn)
     print("count", cnt)
+    if cnt:   # ck-pedigree: index hľadania vracia aj zväzky, ktoré ARON medzitým zrušil (/apu/<id> → HTTP 404)
+        print("pozn.: index môže obsahovať zrušené zväzky – pred čítaním over `aron_img.py <apu> info` "
+              "(„v ARONu není“ = zväzok zmizol; zapíš do plánu „skúsiť neskôr“).")
     for i in sorted(items, key=lambda i: (place(i.get("description")), i["name"])):
         n = i["name"].split(": ", 1)[-1]
         print(i["id"], "|", n.replace("Sbírka matrik Východočeského kraje, ", ""), "|", (i.get("description") or "")[:220])

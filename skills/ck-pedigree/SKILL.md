@@ -269,7 +269,9 @@ připomeň uživateli, že je může poslat správci skillu:
 - Nezadávej za uživatele hesla, platební údaje, neřeš CAPTCHA, nekupuj předplatné.
 - Neobcházej brzdu `tools/slusne.py` ani blokaci archivu.
 - Nedávej na web podrobnosti o žijících lidech bez jejich souhlasu.
-- Nepřepisuj data bez zálohy v gitu; po větším kroku navrhni uložení (`git add -A && git commit -m "…"`).
+- Nepřepisuj data bez zálohy v gitu; po větším kroku navrhni uložení – **konkrétne súbory kroku**
+  (`git add data/ vyrezy/<klíč>.jpg zdroje/<klíč>.jpg … && git commit -m "…"`), nie `git add -A` ani `git add .`:
+  v projekte môžu ležať osobné exporty, `.env` s heslami a pracovné súbory (ck-pedigree).
 
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod; pravidla používateľa), `plan.md` (jediný plán odložených úloh), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,

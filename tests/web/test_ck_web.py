@@ -62,6 +62,15 @@ try:
     ma("Netlify brána: HASHES so zoznamom", json.dumps(otisky) in brana, brana[:300])
     nginx = open(os.path.join(d, "web", "nginx.conf"), encoding="utf-8").read()
     ma("nginx: dva riadky otiskov", all(f'"{o}" 1;' in nginx for o in otisky), nginx[:500])
+    worker = open(os.path.join(d, "web", "cloudflare", "worker.js"), encoding="utf-8").read()
+    ma("Cloudflare brána: HASHES so zoznamom, web nie je otvorený", json.dumps(otisky) in worker
+       and "const OTEVRENY = false" in worker, worker[:400])
+    sab = os.path.join(d, "web", "cloudflare", "worker.sablona.js")       # starší projekt: šablóna s jednou odpoveďou
+    stara = open(sab, encoding="utf-8").read().replace("const HASHES = {{HASHES}};", "const HASH = '{{HASH}}';")
+    open(sab, "w", encoding="utf-8").write(stara)
+    subprocess.run(PY + [os.path.join(d, "tools", "export_web.py")], capture_output=True, text=True)
+    worker = open(os.path.join(d, "web", "cloudflare", "worker.js"), encoding="utf-8").read()
+    ma("starší šablóna Cloudflare dostane prvú odpoveď", f"const HASH = '{otisky[0]}';" in worker, worker[:300])
     site = json.load(open(os.path.join(d, "web", "src", "data", "site.json"), encoding="utf-8"))
     osoba = site["people"][site["root"]]
     ma("site.json: osoba má top, summary, details, cz, variants",

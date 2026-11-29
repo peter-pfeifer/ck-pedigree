@@ -33,7 +33,7 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
 }
 ```
 - **Viac prijatých odpovedí (ck-pedigree):** `"odpoved": ["Alík", "Alik", "pes Alík"]` – stačí ktorákoľvek (porovnáva sa bez
-  diakritiky a veľkých písmen, duplicity zmiznú). Platí pre nginx, Netlify a `.htaccess`; Cloudflare zatiaľ len prvú.
+  diakritiky a veľkých písmen, duplicity zmiznú). Platí pre nginx, Netlify, Cloudflare aj `.htaccess`.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka
@@ -196,6 +196,9 @@ Pred nahratím odmietne web bez `.htaccess` s rodinnou otázkou. Na konci (s `WE
 obrázok bez prihlásenia vracajú rodinnú otázku (401); ak nie, skončí kódom 2 s varovaním **„web je VEREJNÝ“** –
 vtedy web zo servera zmazať a vyriešiť s hostingom `.htaccess`.
 
+**Kontrola zvonka** (aj neskôr, aj na inom hostingu): `npm run overit -- --url https://rodokmen.domena.sk` – otvorí web
+bez prihlásenia ako cudzí návštevník a povie, či ho chráni rodinná otázka.
+
 **Prepínače:** `--skusobne` (nič nenahrá, len vypíše plán; `.env` nečíta – to smie Claude spustiť kedykoľvek),
 `--vsetko` (nahrá všetko znova), `--nemazat`, `--bez-overenia`, `--url ADRESA`, `--prijmi-kluc`. Skúšobný beh
 ručne: `python3 -I tools/slusne.py tools/nasadit_ftp.py --skusobne` (hlídač sítě priame spustenie nástroja so sieťou
@@ -205,6 +208,11 @@ zamietne). Nasadenie len so súhlasom používateľa, ako pri Cloudflare a Netli
 „Install Certificates.command“ z priečinka Pythonu, alebo názov servera z certifikátu; „nepodporuje šifrované FTPS“
 → skúsiť `FTP_PROTOKOL=sftp` (port 22); chyba 522/425 pri prenose → `FTP_TLS12=1`; „Priečinok FTP_DIR … neexistuje“
 → opraviť cestu podľa priečinka, ktorý nástroj vypísal po pripojení.
+
+## Náhľad z iného počítača (ck-pedigree)
+Náhľad (`npm run preview -- --host`) z iného počítača v domácej sieti alebo cez Tailscale/VM: Vite odmietne cudzí názov
+stroja („Blocked request. This host … is not allowed“). V `web/astro.config.mjs` odkomentuj blok `vite` a doplň názov
+stroja (napr. `'pocitac-v-obyvacke'`, `'.ts.net'`); cez IP adresu to ide aj bez úpravy. Na verejnú sieť náhľad nepúšťaj.
 
 ## Stránka osoby a texty na webe (ck-pedigree)
 - **Hore** sú len dátum a miesto narodenia (krstu), sobášov a úmrtia (pohrebu) – vyberie ich `tools/vitalne.py` z faktov `f`

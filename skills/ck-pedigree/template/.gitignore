@@ -28,3 +28,5 @@ web/.ftp_stav.json
 web/.ftp_stav.json.tmp
 web/.sftp_known_hosts
 .venv-nasadenie/
+# osobné exporty (GEDCOM so žijúcimi, zálohy pre rodinu) – nikdy do gitu
+export/

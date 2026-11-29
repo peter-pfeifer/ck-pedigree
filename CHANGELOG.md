@@ -40,6 +40,11 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **Drobnosti:** Cloudflare brána prijíma tiež zoznam odpovedí (staršie šablóny s jednou odpoveďou fungujú ďalej);
+  `aron_search.py` upozorní, že index môže obsahovať zrušené zväzky (overiť `aron_img.py … info`); šablóna `.gitignore`
+  s `export/` (osobné exporty); SKILL.md radí ukladať do gitu konkrétne súbory, nie `git add -A`; `reference/web.md` –
+  kontrola nasadeného webu na akomkoľvek hostingu (`npm run overit -- --url …`) a náhľad z iného počítača
+  (zakomentovaný `allowedHosts` v `astro.config.mjs`).
 - **Web:** stránka osoby – hore len narodenie, sobáše a úmrtie (nový `tools/vitalne.py`, ručná oprava `hore=[…]`), krátky
   `souhrn` pre rodinu, ostatné fakty v rozbaľovacích „Podrobnostech ze zápisů“, `cz` a `varianty` pod menom, poznámka aj
   ako oddiely s nadpismi; texty na webe bez pracovných stôp (nový `tools/cisty_text.py`: čteno mnou, deník #…, OPRAVA …,
