@@ -124,6 +124,10 @@ Pravidla, která chrání kvalitu:
   (objekt napiš do `pracovni/x.json`, nástroj změní jen tu položku; `--sloucit` změní jen uvedená pole); odkaz na zápis u osoby v `osoby.py` přes
   `tools/zapis.py odkaz` (ohlídá uvozovky a čárky), ostatní úpravy `osoby.py` a markdown nástrojem pro úpravu souborů.
   Nikdy `sed -i` ani skript, který soubor přepíše celý – rozbije formát a v historii je pak změněný celý soubor.
+  Ďalej (ck-pedigree): veľa položiek naraz `zapis.py <soubor> --davka x.json` (chybná položka = nezapíše nič),
+  `farnosti` (obec + obdobie), omylom založený zápis `zapis.py smaz zapis <klíč>` (zo zaznamy, prepisy, zvyrazneni;
+  odmietne, kým ho niekto cituje), iná položka `zapis.py smaz <soubor> <klíč>`, oprava riadku denníka
+  `zapis.py dennik-oprava <číslo> "starý text" "nový text"` – na denník nikdy `sed -i`.
 - **`doc` jen to, co jsi četl přímo na snímku.** Shoda jména a doby bez přímého dokladu = `prob` + poznámka proč.
 - **Nic nedomýšlej.** Nejisté čtení „(?)“, rozpory zapiš do `ISSUES`. Písaři se pletli (jména sourozenců, věk, Anna/Františka).
 - **Čti celý zápis včetně okrajů** – pozdější poznámky o úmrtí, sňatku, legitimaci bývají nejcennější.

@@ -120,8 +120,8 @@ nového dokladu.
 **Historické farnosti – `data/farnosti.json`.** Pred otvorením knihy over obec, jej historický názov a **farskú
 príslušnosť v roku udalosti** (fary sa delili a spájali; obec mohla patriť inam než dnes) a ulož so zdrojom:
 `{"obec": "Roveň (Rowen)", "obdobie": "do 1786", "fara": "Holice", "knihy": "SOA Zámrsk, Holice 2",
-"zdroj": "zápisy „Rowen“ v knihe Holice 2 čítané mnou (#55)", "overene": true}` (zoznam takých objektov; úprava
-nástrojom na úpravu súborov). Neoverenú farnosť (podobné mená obcí) neotváraj naslepo. `uloha.py` ukáže farnosti
+"zdroj": "zápisy „Rowen“ v knihe Holice 2 čítané mnou (#55)", "overene": true}` (zoznam takých objektov; zápis
+`python3 -I tools/zapis.py farnosti <obec> pracovni/x.json` – položku pozná podľa obce a obdobia). Neoverenú farnosť (podobné mená obcí) neotváraj naslepo. `uloha.py` ukáže farnosti
 obcí, ktoré sú vo faktoch osoby, a neoverené označí.
 
 ## Mrtvé body – co zkusit, v tomto pořadí

@@ -1,0 +1,138 @@
+"""Test doplnkov tools/zapis.py (ck-pedigree): --davka, farnosti, smaz, smaz zapis, dennik-oprava.
+
+Z koreňa repozitára:
+  python3 -I tests/zapis/test_zapis.py skills/ck-pedigree/tools
+  (Windows: python -I -X utf8 …)
+Každý prípad si postaví dočasný projekt s vymyslenými dátami, skopíruje doň zapis.py a spustí ho. Nič nesťahuje.
+"""
+import json, os, shutil, subprocess, sys, tempfile
+
+TOOLS = os.path.abspath(sys.argv[1])
+PY = [sys.executable, "-I", "-X", "utf8"]
+VYSLEDKY = []
+
+
+def ma(nazev, ok, detail=""):
+    ok = bool(ok)
+    VYSLEDKY.append(ok)
+    print(("OK  " if ok else "CHYBA ") + nazev + ("" if ok else f"\n    {str(detail)[-1200:]}"))
+
+
+ZAZ = [dict(klic=f"z{i}", druh="N", datum=str(1800 + i), nazev=f"Křest {i}", svazek="sv1") for i in range(1, 5)]
+
+
+def projekt():
+    tmp = tempfile.mkdtemp(prefix="zapis_")
+    os.makedirs(os.path.join(tmp, "data"))
+    os.makedirs(os.path.join(tmp, "tools"))
+    shutil.copy(os.path.join(TOOLS, "zapis.py"), os.path.join(tmp, "tools"))
+    d = lambda n: os.path.join(tmp, "data", n)
+    json.dump(ZAZ, open(d("zaznamy.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({f"z{i}": {"orig": "x", "cs": "y"} for i in range(1, 5)}, open(d("prepisy.json"), "w", encoding="utf-8"), indent=1)
+    json.dump({"z2": {"boxes": [[0, 0, 1, 1]], "status": "ok"}}, open(d("zvyrazneni.json"), "w", encoding="utf-8"), indent=1)
+    json.dump({"sv1": {"archiv": "A"}, "sv2": {"archiv": "B"}}, open(d("svazky.json"), "w", encoding="utf-8"), indent=1)
+    open(d("osoby.py"), "w", encoding="utf-8").write(
+        "P = {1: dict(n='Jan Novák', st='doc', r=['z1'])}\nSIDE = [dict(k=1, n='Anna Nováková', t='sestra', r=['z3'])]\n")
+    open(d("research_log.md"), "w", encoding="utf-8").write(
+        "# Deník\n\n| # | datum | zdroj | rozsah | hledáno | výsledek | citace |\n|---|---|---|---|---|---|---|\n"
+        "| 1 | 2026-01-01 | ARON | sn. 1–9 | krst Jána | nenájdené | – |\n"
+        "| 2 | 2026-01-02 | ARON | sn. 10–20 | krst Jána | nájdené sn. 12 | – |\n")
+    return tmp
+
+
+def spust(tmp, *args):
+    r = subprocess.run(PY + ["tools/zapis.py", *args], cwd=tmp, capture_output=True, text=True, encoding="utf-8")
+    return r.returncode, r.stdout + r.stderr
+
+
+def citaj(tmp, n):
+    return open(os.path.join(tmp, "data", n), encoding="utf-8").read()
+
+
+def vstup(tmp, obj):
+    p = os.path.join(tmp, "vstup.json")
+    json.dump(obj, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+    return p
+
+
+tmp = projekt()
+try:
+    # --davka
+    kod, out = spust(tmp, "zaznamy", "--davka", vstup(tmp, [dict(klic="z5", druh="O", datum="1830", nazev="Sňatek"),
+                                                            dict(klic="z6", druh="Z", datum="1840", nazev="Úmrtí")]))
+    data = json.loads(citaj(tmp, "zaznamy.json"))
+    ma("--davka zaznamy: dve položky naraz", kod == 0 and [z["klic"] for z in data][-2:] == ["z5", "z6"], out)
+    kod, out = spust(tmp, "prepisy", "--davka", vstup(tmp, {"z5": {"orig": "a", "cs": "b"}, "z1": {"cs": "nové"}}), "--sloucit")
+    pr = json.loads(citaj(tmp, "prepisy.json"))
+    ma("--davka prepisy (slovník) s --sloucit", kod == 0 and pr["z5"]["cs"] == "b" and pr["z1"] == {"orig": "x", "cs": "nové"}, out)
+    pred = citaj(tmp, "zaznamy.json")
+    kod, out = spust(tmp, "zaznamy", "--davka", vstup(tmp, [dict(klic="z7", druh="N", datum="1", nazev="x"),
+                                                            dict(klic="z1", druh="N")]))   # z1 by stratil polia
+    ma("--davka s chybnou položkou → nezapíše nič", kod != 0 and citaj(tmp, "zaznamy.json") == pred
+       and "Položka 2" in out and "Nic jsem nezapsal" in out, out)
+
+    # farnosti: obec + obdobie
+    for ob in ("do 1784", "1785–1900"):
+        kod, out = spust(tmp, "farnosti", "Holice", vstup(tmp, {"obdobie": ob, "fara": "Holice", "zdroj": "x", "overene": False}))
+    kod, out = spust(tmp, "farnosti", "Holice", vstup(tmp, {"obdobie": "do 1784", "overene": True}), "--sloucit")
+    fa = json.loads(citaj(tmp, "farnosti.json"))
+    ma("farnosti: obec v dvoch obdobiach = dve položky, --sloucit zmení správnu",
+       len(fa) == 2 and fa[0]["overene"] is True and fa[0]["fara"] == "Holice" and fa[1]["overene"] is False, (out, fa))
+
+    # smaz – odkazy
+    pred = citaj(tmp, "zaznamy.json")
+    kod, out = spust(tmp, "smaz", "zaznamy", "z1")
+    ma("smaz: zápis citovaný osobou odmietne", kod != 0 and "osoba 1" in out and citaj(tmp, "zaznamy.json") == pred, out)
+    kod, out = spust(tmp, "smaz", "zaznamy", "z3")
+    ma("smaz: zápis citovaný bočným príbuzným odmietne", kod != 0 and "Anna Nováková" in out, out)
+    kod, out = spust(tmp, "smaz", "svazky", "sv1")
+    ma("smaz: zväzok použitý v zápisoch odmietne", kod != 0 and "zápis z2" in out, out)
+    kod, out = spust(tmp, "smaz", "svazky", "sv2")
+    ma("smaz: nepoužitý zväzok zmaže", kod == 0 and list(json.loads(citaj(tmp, "svazky.json"))) == ["sv1"], out)
+
+    # smaz – formát: zmení sa len tá položka
+    for kl, nazov in (("z4", "stred"), ("z6", "posledná"), ("z2", "prvá po z1? (stred)")):
+        pred = citaj(tmp, "zaznamy.json")
+        kod, out = spust(tmp, "smaz", "zaznamy", kl, "--i-s-odkazy")
+        po = citaj(tmp, "zaznamy.json")
+        zvysok = [z for z in json.loads(pred) if z["klic"] != kl]
+        ma(f"smaz {kl} ({nazov}): platný JSON, ostatné položky doslova", kod == 0 and json.loads(po) == zvysok
+           and all(json.dumps(z, ensure_ascii=False, indent=1).replace("\n", "\n ") in po for z in zvysok), (out, po))
+    kod, out = spust(tmp, "smaz", "zaznamy", "neni")
+    ma("smaz: neexistujúci kľúč → chyba", kod != 0 and "nenašel" in out, out)
+
+    # smaz zapis – zo všetkých troch súborov naraz
+    os.makedirs(os.path.join(tmp, "vyrezy"))
+    open(os.path.join(tmp, "vyrezy", "z5.jpg"), "wb").write(b"x")
+    json.dump({"z5": {"boxes": [], "status": "ok"}, "z2": {"boxes": [], "status": "ok"}},
+              open(os.path.join(tmp, "data", "zvyrazneni.json"), "w", encoding="utf-8"), indent=1)
+    kod, out = spust(tmp, "smaz", "zapis", "z5")
+    ma("smaz zapis: zo zaznamy, prepisy aj zvyrazneni; pripomenie obrázok",
+       kod == 0 and "z5" not in citaj(tmp, "zaznamy.json") and "z5" not in citaj(tmp, "prepisy.json")
+       and "z5" not in citaj(tmp, "zvyrazneni.json") and "vyrezy/z5.jpg" in out, out)
+    kod, out = spust(tmp, "smaz", "farnosti", "Holice|do 1784")
+    fa = json.loads(citaj(tmp, "farnosti.json"))
+    ma("smaz farnosti „obec|obdobie“", kod == 0 and len(fa) == 1 and fa[0]["obdobie"] == "1785–1900", (out, fa))
+    kod, out = spust(tmp, "smaz", "farnosti", "Holice|1785–1900")
+    ma("smaz poslednej položky → prázdny zoznam", kod == 0 and json.loads(citaj(tmp, "farnosti.json")) == [], out)
+
+    # dennik-oprava
+    pred = citaj(tmp, "research_log.md")
+    kod, out = spust(tmp, "dennik-oprava", "2", "nájdené sn. 12", "nájdené sn. 13")
+    po = citaj(tmp, "research_log.md")
+    ma("dennik-oprava: zmení len text v riadku 2", kod == 0 and po == pred.replace("nájdené sn. 12", "nájdené sn. 13"), out)
+    pred = citaj(tmp, "research_log.md")
+    kod, out = spust(tmp, "dennik-oprava", "1", "–", "-")      # „–“ je v riadku 1 dvakrát
+    ma("dennik-oprava: text v riadku viackrát → nič nezmení", kod != 0 and "2×" in out
+       and citaj(tmp, "research_log.md") == pred, out)
+    kod, out = spust(tmp, "dennik-oprava", "1", "nenájdené", "a | b")
+    ma("dennik-oprava: „|“ v novom texte odmietne", kod != 0 and "rozbil by tabulku" in out, out)
+    kod, out = spust(tmp, "dennik-oprava", "9", "x", "y")
+    ma("dennik-oprava: neexistujúci riadok", kod != 0 and "0×" in out, out)
+    kod, out = spust(tmp, "dennik-oprava", "1", "sn. 1–9", "sn. 1–10")
+    ma("dennik-oprava: dvakrát rovnaký text v súbore, ale v riadku raz → OK", kod == 0 and "| sn. 1–10 |" in citaj(tmp, "research_log.md"), out)
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v poriadku")
+sys.exit(0 if all(VYSLEDKY) else 1)

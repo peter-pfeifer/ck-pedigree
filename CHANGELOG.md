@@ -40,6 +40,11 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **`zapis.py`:** `--davka` (veľa položiek naraz; keď je jedna chybná, nezapíše nič), `farnosti` (data/farnosti.json,
+  položka podľa obce a obdobia), `smaz <soubor> <klíč>` a `smaz zapis <klíč>` (omylom založený zápis zo zaznamy, prepisy
+  a zvyrazneni naraz; odmietne, kým ho cituje osoba, bočný príbuzný alebo hypotéza, a zväzok, kým ho používa zápis;
+  `--i-s-odkazy`), `dennik-oprava <číslo> <starý> <nový>` (oprava jedného riadku denníka bez `sed -i`). Súbor sa mení
+  len v dotknutej položke. Test `tests/zapis/test_zapis.py`.
 - **GEDCOM:** `ged_export.py` – `--url` (zápis z matriky = zdroj s odkazom na snímku: `PAGE` je adresa, názov zdroja
   „zápis — adresa“), `--ciste` (bez poznámok, udalosti len s dátumom a miestom, bez bočných príbuzných s neistým
   vzťahom), alternatívne mená (`cz`, `varianty` → `NAME`/`TYPE aka`; „starší/ml.“ do `NSFX`), poznámka po oddieloch,
