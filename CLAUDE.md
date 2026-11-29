@@ -5,7 +5,9 @@ Vydání nové verze: zvedni číslo ve třech místech najednou – `.claude-pl
 „Stav k D. M. RRRR (verze X.Y.Z)“, vždy s číslem verze i datem vydání.
 Do `CHANGELOG.md` přidej nahoru sekci `## X.Y.Z – D. M. RRRR` (Nové / Opravy / Návody, krátké odrážky pro uživatele,
 čísla issues jako `#11`). Po commitu a pushi vytvoř tag a vydání na GitHubu s textem té sekce:
-`awk '/^## X.Y.Z /{f=1;next} /^## /{f=0} f' CHANGELOG.md > /tmp/notes.md && gh release create vX.Y.Z --target main --title "X.Y.Z" --notes-file /tmp/notes.md`.
+`awk '/^## X.Y.Z /{f=1;next} /^## /{f=0} f' CHANGELOG.md > /tmp/notes.md && gh release create vX.Y.Z --repo peter-pfeifer/ck-pedigree --target main --title "X.Y.Z" --notes-file /tmp/notes.md`.
+**Vždy s `--repo peter-pfeifer/ck-pedigree`** – repozitár má aj remote `upstream` a `gh` bez predvoleného repozitára
+siahne na pôvodný skill (29. 11. 2026 tak 0.13.0 najprv zlyhala s klamlivou hláškou o „workflow scope“).
 Mění-li se formát mezi `tools/` a `template/web/`, otestuj i aktualizaci projektu založeného předchozí verzí
 (`novy_projekt.py` na stejnou složku, `npm install`, `npm run data`, `npm run build`).
 
