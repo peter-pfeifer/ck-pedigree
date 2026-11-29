@@ -5,6 +5,8 @@ __pycache__/
 Thumbs.db
 desktop.ini
 *.tar.gz
+# prostredie s knižnicou Pillow – výrezy bez ImageMagicku (tools/obrazky.py)
+.venv-obrazky/
 # web – závislosti, build a vše, co generuje `npm run data`
 web/node_modules/
 web/dist/

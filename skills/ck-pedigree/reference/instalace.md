@@ -5,6 +5,11 @@
 ## Nástroje
 Zkontroluj: `python3 --version` (≥ 3.9), `node --version` (≥ 22.12, kvůli Astru 7), `magick -version` (ImageMagick 7; je-li jen verze 6
 s příkazem `convert`, nástroje ji mimo Windows použijí samy), `git --version`.
+**Keď sa ImageMagick nedá nainštalovať** (napr. Mac bez práv na Homebrew, firemný počítač), nevadí: `vyrez.py`,
+`ramecek.py` a `overit.py` použijú knižnicu Pillow (`tools/obrazky.py`) – pri prvom použití si ju samy nainštalujú
+do `.venv-obrazky` v projekte (jednorazovo, potrebuje internet). Ručne: `python3 -m venv .venv-obrazky &&
+  .venv-obrazky/bin/python -m pip install pillow`. Inštaláciu ImageMagicku potom už neskúšaj znova. Niektoré ďalšie
+nástroje (skladanie dlaždíc snímok, mapa knihy) ImageMagick zatiaľ potrebujú.
 Co chybí, pomoz nainstalovat. Instalace systémových věcí nech uživatele potvrdit; interaktivní příkazy mu dej
 s předponou `!`, ať je spustí sám.
 - **macOS:** Homebrew `brew install python node imagemagick git`.

@@ -11,6 +11,10 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   kontrola novej verzie z `peter-pfeifer/ck-pedigree`, poznámky pre správcu cez GitHub Issues.
 - Ostáva bez zmeny: cookie prihlásenia `rodokmen`, názvy súborov GEDCOM `rodokmen.ged`, predvolený názov webu `rodokmen`
   (existujúce projekty a weby fungujú ďalej).
+- **Výrezy bez ImageMagicku:** `vyrez.py`, `ramecek.py` a `overit.py` použijú knižnicu Pillow, keď ImageMagick na počítači
+  nie je (nový `tools/obrazky.py`); Pillow si pri prvom použití samy nainštalujú do `.venv-obrazky` v projekte.
+  ImageMagick zostáva predvolený; `RODOKMEN_OBRAZKY=pillow` / `=magick` výber vynúti. Test `tests/vyrez/test_pillow.py`.
+- Oprava: `vyrez.py` odmietne prepísať vlastný vstup aj pri ceste cez symbolický odkaz (macOS `/var` = `/private/var`).
 
 ## 0.11.1 – 25. 11. 2026
 
