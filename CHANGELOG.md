@@ -40,6 +40,11 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **Rutinná práca:** nový `tools/po_zmene.py` (po zmene dát jedným príkazom kontrola.py, kontrola_plus.py, vitalne.py
+  a `npm run data && npm run build`; krátky súhrn, celý výstup do `pracovni/po_zmene.log`, kód 1 pri chybe; `--bez-webu`)
+  a `tools/vyrez_davka.py` (výrezy a rámčeky zo zoznamu JSON, aj zápis cez viac snímok pod seba, jedna kontrolná montáž;
+  najprv overí celý zoznam). SKILL.md – krok 5 a 7, Fáza 4, pomocník na výrezy (pripraví zoznam, hlavný model skontroluje
+  montáž). Test `tests/rutina/test_rutina.py`.
 - **`zapis.py`:** `--davka` (veľa položiek naraz; keď je jedna chybná, nezapíše nič), `farnosti` (data/farnosti.json,
   položka podľa obce a obdobia), `smaz <soubor> <klíč>` a `smaz zapis <klíč>` (omylom založený zápis zo zaznamy, prepisy
   a zvyrazneni naraz; odmietne, kým ho cituje osoba, bočný príbuzný alebo hypotéza, a zväzok, kým ho používa zápis;

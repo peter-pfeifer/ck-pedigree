@@ -101,6 +101,9 @@ Základní smyčka pro každou osobu:
    2. zápis do `data/zaznamy.json` (klíč = popisný název, např. `holice_krest_jan_novak_1890`; odkaz na snímek) přes `tools/zapis.py`,
    3. výřez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <klíč> x0,y0,x1,y1` (zlomky 0–1 stránky; velkoryse – celý zápis s hlavičkou sloupců a okrajovými poznámkami),
    4. rámeček čteného místa: `python3 -I tools/ramecek.py <klíč> x0,y0,x1,y1` (zlomky 0–1 **výřezu** `vyrezy/<klíč>.jpg`, ne stránky) a **prohlédni si** `pracovni/ramecek_<klíč>.jpg`,
+      **Viac zápisov naraz (ck-pedigree):** zoznam do `pracovni/vyrezy.json` (kľúč, snímka, oblasť, rámčeky; zápis cez dve
+      snímky ako `casti`) a `python3 -I tools/vyrez_davka.py pracovni/vyrezy.json` – výrezy, rámčeky a jedna montáž
+      `pracovni/vyrezy_montaz.jpg` na kontrolu (pozri ju celú; chybný výrez oprav jednotlivo).
    5. přepis originálu a český překlad do `data/prepisy.json` (nejistá místa „(?)“, nečitelná „[…]“),
    6. osobu/osoby do `data/osoby.py` (`f` fakta, `r` klíč zápisu, `st="doc"`), sourozence a kmotry-příbuzné do `SIDE`;
       klíč zápisu k existující osobě přidej `python3 -I tools/zapis.py odkaz <číslo osoby | část jména z SIDE> <klíč>`.
@@ -110,7 +113,8 @@ Základní smyčka pro každou osobu:
    (prečítané celé / len náhľad / nie v indexe) a každé čítanie aj do evidencie: `python3 -I tools/rozsah.py pridaj …`.
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
    výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
-7. Spusť `python3 -I tools/kontrola.py` a oprav chyby. Potom `python3 -I tools/kontrola_plus.py` – duplicitné čísla osôb,
+7. Spusť `python3 -I tools/kontrola.py` a oprav chyby (všetko naraz aj s webom: `python3 -I tools/po_zmene.py` –
+   kontroly, horné údaje osôb, `npm run data && npm run build`, krátky súhrn; `--bez-webu`). Potom `python3 -I tools/kontrola_plus.py` – duplicitné čísla osôb,
    rodič na zlom mieste vo vetve, nepravdepodobné veky, zastarané „sobáš nenájdený“ a doložené osoby za neistým
    spojením rodič – dieťa; chyby oprav, upozornenia preveď (podrobne v `reference/data.md` → Kontroly dát).
 
@@ -188,6 +192,11 @@ tolik neubývají.
 - **Jejich čtení vždy ověř sám na snímku** (`python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over`, zlomky
   0–1, rozdělí zápis na dvě čitelné poloviny), než ho zapíšeš jako `doc`. Uživateli to vysvětli správně: je to stejný
   model, jde o princip čtyř očí – pomocník nemá kontext (dvě rodiny stejného jména ve vsi).
+- **Výrezy cez pomocníka (ck-pedigree):** po väčšej dávke snímok môže pomocník na lacnejšom modeli nájsť zápisy na snímkach
+  a pripraviť `pracovni/vyrezy.json` (súradnice; píše len do `pracovni/`); ty spustíš `tools/vyrez_davka.py` a skontroluješ
+  montáž – obrázky snímok tak nezaťažia tvoj kontext. Pri podobných zápisoch na jednej strane (dve Anny) kontroluj
+  pozorne; rozhodnutia o dátach, čítanie ťažkého písma a denník nedeleguj. Na jednotlivé príkazy pomocníka nespúšťaj
+  (réžia je desaťtisíce tokenov) – na to sú skripty (`po_zmene.py`, `vyrez_davka.py`).
 - Na špatně čitelné knihy (kurent 1. poloviny 19. století, vybledlé snímky) pomocníky nepouštěj, nebo jim dej přesný
   snímek; ARON a Porta fontium zvládají dobře. Prohlížeč může mít najednou jen jeden pomocník, proto dávej přednost
   nástrojům bez prohlížeče.
@@ -240,7 +249,7 @@ Podrobně `reference/web.md`. Ve zkratce:
    http://localhost:4321 – ukaž uživateli. Pouští-li si pak web sám (`npm run nahled`), svůj náhled předtím ukonči. V cloudovém
    prostředí (claude.ai) localhost neuvidí – pošli mu snímky stránek nebo nasaď náhled.
 2. Nastav `data/web.json`: název, úvod, kontakt a **přihlašovací otázku a odpověď** (web je jen pro rodinu).
-3. Po každé změně dat: `npm run data && npm run build`. Hlášky `POZOR: nefunkční odkaz` oprav hned. Po větším kole
+3. Po každé změně dat: `npm run data && npm run build` (alebo `python3 -I tools/po_zmene.py` – aj kontroly). Hlášky `POZOR: nefunkční odkaz` oprav hned. Po větším kole
    zkontroluj i texty úvodu ve `web.json` (`uvod`, `zajimavosti_na_uvodu`) – zastarávají.
 4. Před zveřejněním projdi s uživatelem `reference/soukromi.md` (co na webu bude, žijící lidé, hlášky `CITLIVÉ`
    z `kontrola.py`; schválené zapiš do `web.json` → `citlive_schvaleno`).
@@ -312,5 +321,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `kontrola_plus.py` | rozšírená kontrola: duplicitné čísla, rodič na zlom mieste, veky, zastarané „nenájdený“, istota spojení (`--vsetko`) |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |
+| `po_zmene.py` | po zmene dát naraz: kontrola, kontrola_plus, horné údaje osôb, `npm run data && npm run build`; súhrn + `pracovni/po_zmene.log` |
+| `vyrez_davka.py` | výrezy a rámčeky zo zoznamu (aj zápis cez dve snímky) + kontrolná montáž `pracovni/vyrezy_montaz.jpg` |
 | `vitalne.py`, `cisty_text.py` | stránka osoby: hore len narodenie, sobáše, úmrtie (`hore=[…]` oprava); web bez pracovných stôp (čteno mnou, deník #…) – `web.md` |
 | `nasadit_ftp.py` | nahratie webu na vlastný hosting cez SFTP/FTPS/FTP (`npm run nasadit-ftp`, len zmenené súbory, kontrola ochrany) – `web.md` |
