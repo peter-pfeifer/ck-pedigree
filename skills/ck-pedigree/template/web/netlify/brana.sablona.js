@@ -1,12 +1,12 @@
 // Přihlašovací brána pro Netlify (Edge Function). Soubor edge-functions/brana.js z této šablony
 // vyrábí tools/export_web.py – ručně neupravovat. Odpověď na rodinnou otázku tu není, jen její otisk (SHA-256),
 // který přihlašovací stránka uloží do cookie.
-const HASH = '{{HASH}}';
+const HASHES = {{HASHES}};   // prijaté odpovede (ck-pedigree: odpoveď môže byť zoznam)
 
 export default async (request, context) => {
   const url = new URL(request.url);
   if (url.pathname === '/prihlaseni.html') return context.next();
-  if (context.cookies.get('rodokmen') === HASH) {
+  if (HASHES.includes(context.cookies.get('rodokmen'))) {
     const res = await context.next();
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return res;

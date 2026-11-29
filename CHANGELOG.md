@@ -40,6 +40,13 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **Web:** stránka osoby – hore len narodenie, sobáše a úmrtie (nový `tools/vitalne.py`, ručná oprava `hore=[…]`), krátky
+  `souhrn` pre rodinu, ostatné fakty v rozbaľovacích „Podrobnostech ze zápisů“, `cz` a `varianty` pod menom, poznámka aj
+  ako oddiely s nadpismi; texty na webe bez pracovných stôp (nový `tools/cisty_text.py`: čteno mnou, deník #…, OPRAVA …,
+  čísla osôb, žargón prob/doc); popis rodu vo viacerých odsekoch; v tabuľke rodu hlavné údaje. Rodinná otázka môže mať
+  **viac prijatých odpovedí** (zoznam). **Oprava k nasadeniu cez FTP:** export teraz vyrába `web/public/.htaccess`
+  (šablóna `web/htaccess.sablona`) – bez neho `nasadit-ftp` web odmietol. Návod `reference/web.md` → Stránka osoby,
+  `reference/data.md` (souhrn, cz, varianty, hore, note s oddielmi). Test `tests/web/test_ck_web.py`.
 - **Organizácia práce:** nová šablóna `data/plan.md` – jediný plán odložených a navrhnutých úloh (časti podľa druhu
   úlohy, hotové do časti 8); `STAV.md` – oddiel Pravidla ako jediné miesto trvalých pokynov používateľa, krátke
   „Rozpracováno“ (staršie do `STAV_archiv.md`), v prehľade súborov nové súbory evidencie a SOA Třeboň. SKILL.md → Fáze 2 →

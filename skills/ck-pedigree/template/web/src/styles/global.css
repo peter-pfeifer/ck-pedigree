@@ -56,6 +56,16 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
 .facts { margin: 0.3rem 0; padding-left: 1.2rem; }
 .facts li { margin: 0.2rem 0; }
 .note { background: #fff8ea; border-left: 3px solid #efb45f; padding: 0.6rem 0.9rem; border-radius: 4px; }
+.podrobnosti { margin: 0.8rem 0; }
+.podrobnosti summary { cursor: pointer; color: var(--muted, #666); font-size: 0.95em; }
+.podrobnosti[open] summary { margin-bottom: 0.3rem; }
+.note-sections section { margin: 0 0 0.9rem; }
+.note-sections section:last-child { margin-bottom: 0; }
+.note-sections h3 { font-size: 0.95rem; margin: 0 0 0.3rem; color: #8a5a14; }
+.note-sections ul { margin: 0; padding-left: 1.1rem; }
+.note-sections li { margin: 0 0 0.35rem; }
+.note-sections p { margin: 0; }
+.cz-name { margin: -0.4rem 0 0.6rem; color: #6b6558; font-style: italic; }
 
 .person-link { text-decoration: none; }
 .person-link .yrs { color: var(--muted); font-size: 0.88em; margin-left: 0.3em; white-space: nowrap; }

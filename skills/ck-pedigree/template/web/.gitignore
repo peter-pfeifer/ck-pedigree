@@ -8,6 +8,7 @@ src/generated/
 public/img/
 public/zdroje/
 public/prihlaseni.html
+public/.htaccess
 nginx.conf
 netlify/edge-functions/
 cloudflare/worker.js

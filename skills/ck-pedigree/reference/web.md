@@ -32,6 +32,8 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší předek", "text": "Kovář Jan, asi 1825."}]
 }
 ```
+- **Viac prijatých odpovedí (ck-pedigree):** `"odpoved": ["Alík", "Alik", "pes Alík"]` – stačí ktorákoľvek (porovnáva sa bez
+  diakritiky a veľkých písmen, duplicity zmiznú). Platí pre nginx, Netlify a `.htaccess`; Cloudflare zatiaľ len prvú.
 - `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
 - **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
   Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka
@@ -151,7 +153,8 @@ a `tools/nasadit_ftp.py`.
 
 **Predpoklady na hostingu** (over s používateľom, prípadne v administrácii hostingu):
 - **Apache s `.htaccess`** (mod_rewrite, AllowOverride) – rodinnú otázku stráži `web/dist/.htaccess`, ktorý export
-  vyrobí zo šablóny `web/htaccess.sablona`. Bez neho by bol web verejný.
+  vyrobí zo šablóny `web/htaccess.sablona`, keď je v `web.json` nastavená odpoveď (staršie projekty šablónu dostanú
+  aktualizáciou projektu). Bez neho by bol web verejný.
 - **HTTPS** na doméne (zvyčajne Let's Encrypt v administrácii) – prihlasovacia stránka funguje len cez https.
 - Web v **koreni domény alebo subdomény** (`rodokmen.domena.sk`), nie v podpriečinku (`domena.sk/rodokmen/`).
 
@@ -202,6 +205,20 @@ zamietne). Nasadenie len so súhlasom používateľa, ako pri Cloudflare a Netli
 „Install Certificates.command“ z priečinka Pythonu, alebo názov servera z certifikátu; „nepodporuje šifrované FTPS“
 → skúsiť `FTP_PROTOKOL=sftp` (port 22); chyba 522/425 pri prenose → `FTP_TLS12=1`; „Priečinok FTP_DIR … neexistuje“
 → opraviť cestu podľa priečinka, ktorý nástroj vypísal po pripojení.
+
+## Stránka osoby a texty na webe (ck-pedigree)
+- **Hore** sú len dátum a miesto narodenia (krstu), sobášov a úmrtia (pohrebu) – vyberie ich `tools/vitalne.py` z faktov `f`
+  (značky `*`, `×`, `†` a slová ako „pokřtěn“, „zemřel“); zvyšok faktov a plné znenie skrátených riadkov idú do rozbaľovacej
+  časti **„Podrobnosti ze zápisů“**. Kontrola: `python3 -I tools/vitalne.py` vypíše hornú časť všetkých osôb; chybný
+  odhad oprav poľom `hore=[…]` pri osobe (`reference/data.md`). Po zápise nových osôb ho spusti.
+- **`souhrn`** (krátky text pre rodinu) je hore pod údajmi; bez neho sa ukáže poznámka (`note`, aj ako oddiely s nadpismi).
+  Každá osoba okrem žijúcich má mať `souhrn` – napíš ho po zápise a aktualizuj pri nových zisteniach.
+- **`cz`** a **`varianty`** sa ukážu pod menom („česky: …“, „v zápisech též: …“).
+- **Čistenie textov:** do dát smieš písať pracovné poznámky („čteno mnou 3. 4. 2026“, „deník #12“, „OPRAVA …:“, „(8)“ –
+  číslo osoby, „prob“), web ich nezobrazí – `tools/cisty_text.py` ich pri exporte odstráni zo súhrnov, faktov, poznámok,
+  textov bočných príbuzných, hypotéz a otvorených otázok (prepisy čistí len opatrne, latinský text nemení). Kontrola:
+  `python3 -I tools/cisty_text.py 8` (pôvodný a vyčistený text). Novú značku, ktorá na webe ostala, doplň do nástroja.
+- **Popis rodu** v `LINES` môže mať viac odsekov oddelených prázdnym riadkom: prvý je úvod, ďalšie sa ukážu pod ním.
 
 ## Úpravy vzhledu
 Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`.

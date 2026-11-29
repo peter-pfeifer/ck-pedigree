@@ -1,0 +1,19 @@
+# Šablona – .htaccess z ní vyrábí tools/export_web.py (odpověď z data/web.json). Pro Apache s mod_rewrite (FTP hosting).
+# Lehké přihlášení: přihlašovací stránka uloží do cookie "rodokmen" otisk (SHA-256) odpovědi; tady se jen porovná otisk.
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+ErrorDocument 401 /prihlaseni.html
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  <Files "prihlaseni.html">
+    Header always set Cache-Control "no-store"
+  </Files>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+{{PODMINKY}}
+</IfModule>

@@ -40,6 +40,12 @@ P = {
 - `r` klíče zápisů ze `zaznamy.json`; přidávej je `python3 -I tools/zapis.py odkaz <číslo> <klíč> [<klíč> …]` (u `SIDE`
   místo čísla část jména) – nástroj zachová zbytek souboru a ověří, že zápis existuje. `st` viz `matriky.md`: `doc` přečteno v matrice, `prob` pravděpodobné,
   `fam` od rodiny (i strom, který si rodina vede sama, např. GEDCOM z jejího MyHeritage), `mh` cizí strom z internetu, `unk`.
+- **Pre web (ck-pedigree):** `souhrn="…"` – krátky text pre rodinu (2–5 viet: kto to bol, kde žil, čo je zaujímavé);
+  na stránke osoby je hore namiesto poznámky, poznámka ide do „Podrobnosti ze zápisů“. Pri nových zisteniach ho aktualizuj.
+  `cz="…"` – česká podoba mena, keď je `n` v tvare zo zápisu (latinsky, nemecky: `n="Matthaeus Novack"`, `cz="Matouš
+  Novák"`); `varianty=[…]` – ďalšie tvary mena v zápisoch (web ich ukáže, hľadanie a kontroly ich poznajú).
+  `hore=["* 1850 Holice", "† 1900 Holice"]` – ručná oprava hornej časti stránky (inak ju vyberie `tools/vitalne.py`).
+  `note` môže byť aj zoznam oddielov `[("Pôvod", "text"), ("Otvorené otázky", ["odrážka", "odrážka"])]`.
 - `istota=dict(krest=…, narozeni=…, snatek=…, umrti=…, otec=…, matka=…)` – nepovinné (ck-pedigree): istota **jednotlivých**
   údajov tými istými hodnotami ako `st`. `st` hovorí o osobe ako celku, `istota` o tom, čo presne je doložené – napr.
   krst doc, ale otec len prob. `otec`/`matka` = istota väzby dieťa → rodič (číta ju `kontrola_plus.py` a `uloha.py`).

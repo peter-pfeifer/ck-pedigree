@@ -27,6 +27,9 @@ LINE_COLORS = {8: "#EFB45F", 9: "#F09A78", 10: "#E58AA6", 11: "#B99AE0",
 STATUS = {"doc": "doloženo matrikou", "prob": "pravděpodobné", "fam": "údaj od rodiny",
           "mh": "jen z cizího rodokmenu", "unk": "neznámé"}
 KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejstřík", "S": "sčítání lidu", "J": "jiný pramen"}
+sys.path.insert(0, TOOLS)
+from vitalne import vitalne   # horní část stránky osoby: narození, sňatky, úmrtí (datum a místo) – ck-pedigree
+from cisty_text import cisti, cisti_prepis, nacitaj_mena   # texty na webu bez stop práce (deník #, čteno mnou, OPRAVA …)
 
 
 def jload(name, default):
@@ -53,8 +56,8 @@ def record_rows():
         key = z["klic"]
         rows.append(dict(
             key=key, kind=z.get("druh", "J"), date=z.get("datum", ""), title=z.get("nazev", key),
-            summary=z.get("shrnuti", ""), scan=z.get("snimek", ""),
-            archive=sv.get("archiv", ""), volume=sv.get("svazek", ""), vdesc=sv.get("popis", ""),
+            summary=cisti(z.get("shrnuti", "")), scan=z.get("snimek", ""),
+            archive=cisti_prepis(sv.get("archiv", "")), volume=cisti_prepis(sv.get("svazek", "")), vdesc=cisti_prepis(sv.get("popis", "")),
             portal=sv.get("portal", "archivu"), url=z.get("odkaz") or sv.get("url", ""),
             img=os.path.exists(os.path.join(VYREZY, key + ".jpg")),
             full=os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
@@ -77,6 +80,20 @@ def norm_answer(text):
     t = unicodedata.normalize("NFD", text)
     t = "".join(c for c in t if not unicodedata.combining(c)).lower()
     return re.sub(r"[^a-z0-9]", "", t)
+
+
+
+def answer_list(login):
+    """Odpověď může být text, nebo seznam přijatých tvarů (["Alík", "Alik", "pes Alík"]); vrací normalizované
+    neprázdné odpovědi bez duplicit (ck-pedigree)."""
+    raw = login.get("odpoved", "")
+    raw = raw if isinstance(raw, list) else [raw]
+    out = []
+    for a in raw:
+        n = norm_answer(str(a))   # i číslo („1923“ bez uvozovek)
+        if n and n not in out:
+            out.append(n)
+    return out
 
 
 def years(y):
@@ -156,7 +173,8 @@ def login_files(cfg):
     """Přihlašovací brána: otázka na webu, na serveru (nginx i Netlify) jen otisk odpovědi (SHA-256).
     Stejný otisk spočítá přihlašovací stránka a uloží ho do cookie – samotná odpověď se nikam neukládá."""
     login = cfg.get("prihlaseni") or {}
-    answer = norm_answer(str(login.get("odpoved", "")))   # i číslo („1923“ bez uvozovek)
+    answers = answer_list(login)
+    answer = bool(answers)
     tpl = open(os.path.join(WEB, "prihlaseni.sablona.html"), encoding="utf-8").read()
     if "rodokmen:" not in tpl:   # stará šablona (do 0.4.0) ukládá do cookie odpověď – s novou bránou by se nikdo nepřihlásil
         sys.exit("CHYBA: web/ má starou šablonu přihlášení. Aktualizujte projekt: python3 -I <skill>/tools/novy_projekt.py <složka projektu>")
@@ -173,19 +191,27 @@ def login_files(cfg):
 
     edge = os.path.join(WEB, "netlify", "edge-functions", "brana.js")
     if answer:
-        digest = hashlib.sha256(("rodokmen:" + answer).encode()).hexdigest()
-        nginx_map = f'  "{digest}" 1;'
-        write(edge, open(os.path.join(WEB, "netlify", "brana.sablona.js"), encoding="utf-8").read().replace("{{HASH}}", digest))
+        digests = [hashlib.sha256(("rodokmen:" + a).encode()).hexdigest() for a in answers]
+        nginx_map = "\n".join(f'  "{d}" 1;' for d in digests)
+        write(edge, open(os.path.join(WEB, "netlify", "brana.sablona.js"), encoding="utf-8").read().replace("{{HASHES}}", json.dumps(digests)))
     else:   # bez přihlášení – web je otevřený
         nginx_map = "  default 1;"
         if os.path.exists(edge):
             os.remove(edge)
+    ht = os.path.join(WEB, "public", ".htaccess")
+    if answer and os.path.exists(os.path.join(WEB, "htaccess.sablona")):   # Apache (FTP hosting, npm run nasadit-ftp)
+        cond = ("  RewriteCond %{REQUEST_URI} !^/prihlaseni\\.html$\n"
+                "  RewriteCond %{HTTP_COOKIE} !(^|;\\s*)rodokmen=(" + "|".join(digests) + ")(;|$)\n"
+                "  RewriteRule ^ - [R=401,L]")   # bez správné cookie přihlašovací stránka se stavem 401
+        write(ht, open(os.path.join(WEB, "htaccess.sablona"), encoding="utf-8").read().replace("{{PODMINKY}}", cond))
+    elif os.path.exists(ht):
+        os.remove(ht)
     nginx = open(os.path.join(WEB, "nginx.sablona.conf"), encoding="utf-8").read()
     if not answer:   # otevřený web: default 0 v mapě přihlášení nahradí default 1 (dva default nginx odmítne)
         nginx = re.sub(r"(map \$cookie_rodokmen \$rodokmen_ok \{.*?)\n *default 0;", r"\1", nginx, count=1, flags=re.S)
     nginx = nginx.replace("{{ODPOVED}}", nginx_map)
     write(os.path.join(WEB, "nginx.conf"), nginx)
-    cloudflare_files(cfg, digest if answer else "")
+    cloudflare_files(cfg, digests[0] if answer else "")   # Cloudflare zatím jen první odpověď
     return bool(answer)
 
 
@@ -227,10 +253,12 @@ def main():
     if 1 not in P:
         sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
     SAME = ns["SAME"]                       # alias Kekulé → kanonické Kekulé (předek v rodokmenu vícekrát)
+    nacitaj_mena(P, SIDE, jload("mista.json", {}).keys())   # vlastní jména pro čištění textů (cisty_text.py)
     cfg = jload("web.json", {})
     login = cfg.get("prihlaseni") or {}
-    if "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
-        if str(login.get("odpoved", "")).strip():
+    if "--nasazeni" in sys.argv and not answer_list(login) and not login.get("otevreny"):
+        if (any(str(a).strip() for a in login["odpoved"]) if isinstance(login.get("odpoved"), list)
+                else str(login.get("odpoved", "")).strip()):
             sys.exit("CHYBA: odpověď na přihlašovací otázku musí obsahovat písmena nebo číslice z latinky "
                      "(azbuka a samotné symboly nejdou, diakritika nevadí). Zvolte s uživatelem jinou odpověď.")
         sys.exit("CHYBA: v data/web.json není odpověď na přihlašovací otázku – web by byl otevřený komukoli.\n"
@@ -273,15 +301,18 @@ def main():
             path.append(slugs.get(c))
             c //= 2
         people[slugs[k]] = dict(
-            k=k, slug=slugs[k], name=p["n"], y=p.get("y", ""), years=years(p.get("y")), st=p.get("st", "unk"),
+            k=k, slug=slugs[k], name=p["n"], cz=p.get("cz", ""), variants=p.get("varianty", []), y=p.get("y", ""), years=years(p.get("y")), st=p.get("st", "unk"),
             status=STATUS.get(p.get("st"), ""), gen=gen(k), sex="M" if k == 1 and p.get("sex", "M") == "M" or k > 1 and k % 2 == 0 else "F",
-            rel=relation(k), line=line_of(k), facts=p.get("f", []), note=p.get("note", ""), records=[r for r in p.get("r", []) if r in recs],
+            rel=relation(k), line=line_of(k), facts=[cisti(x) for x in p.get("f", [])], top=vitalne(p, k, P)[0],
+            summary=cisti(p.get("souhrn", "")), details=[cisti(x) for x in vitalne(p, k, P)[1]],
+            note=cisti(p["note"]) if isinstance(p.get("note"), str) else [(cisti(h), [cisti(x) for x in t] if isinstance(t, (list, tuple)) else cisti(t)) for h, t in (p.get("note") or [])],
+            records=[r for r in p.get("r", []) if r in recs],
             father=slugs.get(2 * k), mother=slugs.get(2 * k + 1),
             fatherUnknown=(2 * k in P and placeholder(P[2 * k])), motherUnknown=(2 * k + 1 in P and placeholder(P[2 * k + 1])),
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
-            side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
-            docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("osoby", [])],
+            side=[dict(name=s["n"], text=cisti(s.get("t", "")), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
+            docs=[dict(img=d["img"], caption=cisti(d.get("popis", ""))) for d in docs_cfg if k in d.get("osoby", [])],
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
             also=[dict(k=a, rel=relation(a), line=line_of(a), child=slugs.get(a // 2)) for a in aliases_of.get(k, [])],
         )
@@ -298,7 +329,7 @@ def main():
         fs, ms = slugs.get(f), slugs.get(m)
         fid = "-a-".join(x for x in (fs, ms) if x) if fs and ms else (fs or ms) + "-rodina"
         surname = ((P[m]["n"].split() or [""])[-1] if m in P else "").strip("()?")   # i zástupná matka bez jména
-        mfacts = [x for x in P.get(f, {}).get("f", []) + P.get(m, {}).get("f", []) if x.startswith("×")]
+        mfacts = [cisti(x) for x in P.get(f, {}).get("f", []) + P.get(m, {}).get("f", []) if x.startswith("×")]
         marriage = [x for x in mfacts if surname and surname[:5] in x] or mfacts
         frec = P.get(f, {}).get("r", []) + P.get(m, {}).get("r", [])
         child_rec = [r for r in P[k].get("r", []) if r in recs and recs[r]["kind"] == "N"]
@@ -328,7 +359,7 @@ def main():
         r = dict(r)
         r["boxes"] = hl.get(key, {}).get("boxes", [])
         tr = prep.get(key, {})
-        r["orig"], r["cs"] = tr.get("orig", ""), tr.get("cs", "")
+        r["orig"], r["cs"] = cisti_prepis(tr.get("orig", "")), cisti_prepis(tr.get("cs", ""))
         r["kindName"] = KINDS.get(r["kind"], r["kind"])
         r["people"] = list(dict.fromkeys(refs.get(key, [])))
         records.append(r)
@@ -344,7 +375,7 @@ def main():
         if ls in lines:   # dva rody stejného jména (např. Novákové z obou stran) – jinak by jeden tiše zmizel
             print(f"POZOR: rody {lines[ls]['k']} a {k} mají stejný název „{name}“ – rozliš je v LINES (data/osoby.py)")
             ls = f"{ls}-{k}"
-        lines[ls] = dict(k=k, slug=ls, name=name, desc=desc, color=LINE_COLORS[k],
+        lines[ls] = dict(k=k, slug=ls, name=name, desc=desc.split("\n\n")[0], more=desc.split("\n\n")[1:], color=LINE_COLORS[k],
                                     root=slugs.get(k), people=[p["slug"] for _, p in members],
                                     gens={p["slug"]: gen(kk) for kk, p in members})
     lines = {s: l for s, l in lines.items() if l["root"]}
@@ -371,8 +402,8 @@ def main():
     known = [p for p in people.values() if p["k"] > 1]
     stats = dict(ancestors=len(known), documented=sum(p["st"] == "doc" for p in known), records=len(records),
                  generations=max(p["gen"] for p in people.values()) + 1)
-    hypotheses = [dict(line=h.get("rod"), title=h.get("nadpis", "Hypotéza"), text=h.get("text", ""),
-                       items=[dict(name=x[0], text=x[1]) for x in h.get("polozky", [])
+    hypotheses = [dict(line=h.get("rod"), title=cisti(h.get("nadpis", "Hypotéza")), text=cisti(h.get("text", "")),
+                       items=[dict(name=cisti(x[0]), text=cisti(x[1])) for x in h.get("polozky", [])
                               if isinstance(x, (tuple, list)) and len(x) == 2],
                        records=[r for r in h.get("zaznamy", []) if r in recs])
                   for h in ns["HYPOTEZY"] if isinstance(h, dict)]   # jiný zápis hlásí kontrola.py
@@ -382,10 +413,10 @@ def main():
     public_cfg["maPribeh"] = has_story
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines,
-                issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
+                issues=[dict(title=cisti(i), text="") if isinstance(i, str) else dict(title=cisti(i[0]), text=cisti(i[1])) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
                 stats=stats, hypotheses=hypotheses,
-                docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
+                docs=[dict(img=d["img"], caption=cisti(d.get("popis", "")), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))

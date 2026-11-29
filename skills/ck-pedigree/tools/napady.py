@@ -102,7 +102,9 @@ def main():
                 if abs(diff) >= 12:
                     older = name(k) if diff > 0 else name(k + 1)
                     ideas["Velký věkový rozdíl manželů"].append(f"{name(k)} × {name(k + 1)}: rozdíl {abs(diff):.0f} let (starší {older})")
-        txt = " | ".join(p.get("f", []) + [p.get("note", "")])
+        n = p.get("note", "")
+        n = n if isinstance(n, str) else " ".join(h + ": " + (" ".join(x) if isinstance(x, (list, tuple)) else x) for h, x in n)
+        txt = " | ".join(p.get("f", []) + [n])
         m = re.search(r"[^|]{0,60}\b(vdov|podruhé|potřetí)[^|]{0,80}", txt)
         if len([f for f in p.get("f", []) if f.strip().startswith("×")]) >= 2 or m:
             ideas["Více sňatků / vdovství"].append(f"{name(k)}: " + ("; ".join(f for f in p.get("f", []) if f.strip().startswith("×")) if not m else m.group(0).strip())[:200])

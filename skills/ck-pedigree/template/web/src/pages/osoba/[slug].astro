@@ -19,6 +19,8 @@ const path = [...p.path].reverse().filter(Boolean);
     {path.map((s, i) => <>{i > 0 && <span>→</span>}{s === p.slug ? <span>{people[s].name}</span> : <a href={href.person(s)}>{people[s].name.split(' ')[0]} {people[s].years}</a>}</>)}
   </div>
   <h1>{p.name}</h1>
+  {p.cz && <p class="cz-name">česky: {p.cz}</p>}
+  {p.variants && p.variants.length > 0 && <p class="cz-name">v zápisech též: {p.variants.join(', ')}</p>}
   <div class="chips">
     {p.years && <span class="chip">{p.years}</span>}
     <span class="chip">{p.rel}</span>
@@ -30,8 +32,27 @@ const path = [...p.path].reverse().filter(Boolean);
     <p class="note">V rodokmenu dvakrát – pedigree collapse: je předkem přes {p.children.map((c, i) => <>{i > 0 && ' i přes '}<PersonLink slug={c} /></>)}.
       Podruhé jako {p.also.map((a) => a.rel).join(', ')}.</p>
   )}
-  {p.facts.length > 0 && <ul class="facts">{p.facts.map((f) => <li>{f}</li>)}</ul>}
-  {p.note && <p class="note">{p.note}</p>}
+  {p.top.length > 0 && <ul class="facts">{p.top.map((f) => <li>{f}</li>)}</ul>}
+  {p.summary && <p class="note">{p.summary}</p>}
+  {!p.summary && typeof p.note === 'string' && p.note && <p class="note">{p.note}</p>}
+  {!p.summary && Array.isArray(p.note) && p.note.length > 0 && (
+    <div class="note note-sections">
+      {p.note.map(([h, t]) => (
+        <section>
+          <h3>{h}</h3>
+          {Array.isArray(t) ? <ul>{t.map((x) => <li>{x}</li>)}</ul> : <p>{t}</p>}
+        </section>
+      ))}
+    </div>
+  )}
+  {(p.details.length > 0 || (p.summary && p.note && p.note.length > 0)) && (
+    <details class="podrobnosti">
+      <summary>Podrobnosti ze zápisů</summary>
+      {p.details.length > 0 && <ul class="facts small">{p.details.map((f) => <li>{f}</li>)}</ul>}
+      {p.summary && typeof p.note === 'string' && p.note && <p class="small">{p.note}</p>}
+      {p.summary && Array.isArray(p.note) && p.note.map(([h, t]) => <p class="small"><strong>{h}:</strong> {Array.isArray(t) ? t.join(' ') : t}</p>)}
+    </details>
+  )}
 
   <h2>Rodina</h2>
   <div class="grid2">
