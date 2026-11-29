@@ -32,6 +32,14 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   osobe, karty kandidátov `data/kandidati.md` a historické farnosti `data/farnosti.json` (nové v šablóne; staršie projekty
   ich dostanú pri aktualizácii), pravidlo troch kategórií rozsahu. Návod `reference/metodika.md` → Evidencia pátrania,
   `reference/data.md` (istota), SKILL.md (krok 0 a 6, pravidlá kvality). Testy `tests/evidencia/`.
+- **SOA Třeboň po novom (podmienky DigiArchivu 11/2026):** snímky len čítať v prehliadači, nič neukladať (ani snímky
+  obrazovky), výrez len zo snímky, ktorú exportuje používateľ. Nový `tools/trebon_rucne.py`: zoznam snímok na stiahnutie
+  `data/digiarchiv_na_stiahnutie.md` (`pridaj`), pomocná stránka **„Snímky z DigiArchivu na stiahnutie“** s odkazmi
+  a postupom (`zoznam --otvor`), prevzatie exportov s premenovaním a denníkom `data/digiarchiv_stiahnute.md` (`prevezmi`,
+  `--sleduj`, `stav` s denným limitom); sám nič nesťahuje. `kontrola.py` pri výrezoch zo SOA Třeboň rozlíši: čaká na
+  snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
+  zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
+  `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
 
 ## 0.11.1 – 25. 11. 2026
 

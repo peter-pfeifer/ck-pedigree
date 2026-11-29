@@ -7,7 +7,7 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde předci ži
 | SOA Zámrsk | východní Čechy (Hradecký a Pardubický kraj) | ARON – aron.vychodoceskearchivy.cz | **ano – hotové nástroje** |
 | SOA Praha | střední Čechy | eBadatelna – ebadatelna.soapraha.cz | **jen v prohlížeči** – archiv nástroj od 2. 11. 2026 zakazuje (postup níže; i urbáře a gruntovní knihy) |
 | SOA Plzeň | západní Čechy | Porta fontium – portafontium.eu | **ano – nástroj `portafontium.py`** |
-| SOA Třeboň | jižní Čechy | digi.ceskearchivy.cz | **jen v prohlížeči** – archiv nástroj od 2. 11. 2026 odmítá (postup níže) |
+| SOA Třeboň | jižní Čechy | digi.ceskearchivy.cz | **jen čítať v prohlížeči** – snímky sťahuje len používateľ (podmienky 11/2026, postup níže) |
 | SOA Litoměřice | severní Čechy | Digitální badatelna – digi.soalitomerice.cz | **částečně – `soal_zoomify.py`** (knihu najdi v prohlížeči) |
 | AHMP | hl. m. Praha | do 30. 11. 2026 katalog.ahmp.cz, pak Archivní katalog digi.ahmp.cz/pragapublica | **do 30. 11. 2026 `ahmp_search.sh`, `ahmp_scan.py`**, pak jen v prohlížeči (Claude in Chrome, postup jako ZA Opava) |
 | MZA Brno | jižní Morava, Vysočina z části | Acta Publica – www.mza.cz/actapublica | **jen v prohlížeči** – snímek obrazovky přiblíženého zápisu (postup níže) |
@@ -49,9 +49,37 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 ## SOA Třeboň (digi.ceskearchivy.cz) – jen v prohlížeči
 - **Od 2. 11. 2026 archiv nástroj odmítá** (HTTP 403 podle User-Agentu „rodokmen“), `trebon.py` je odstraněn a brzda
   skripty na digi.ceskearchivy.cz zastaví. Neobcházej to (jiný User-Agent, vlastní skript). Matriky čti v prohlížeči
-  (nejlépe Playwright) stejně jako u MZA: přiblížit zápis, uložit snímek obrazovky, `vyrez.py`. Tempo 5–10 s mezi
-  stránkami (SKILL.md, Šetrně k archivům), jen stránky, které čteš, žádní pomocníci. Bez prohlížeče ať pošle snímky
-  obrazovky uživatel.
+  (nejlépe Playwright). Tempo 5–10 s mezi stránkami (SKILL.md, Šetrně k archivům), jen stránky, které čteš, žádní pomocníci.
+- **Podmienky DigiArchivu (11/2026) – platia prednostne pred všetkým nižšie (ck-pedigree):** snímky sú len na prezeranie
+  online, kopírovanie a šírenie je zakázané a **nástroj umelej inteligencie ich nesmie sťahovať**. Pri prvom otvorení
+  ich používateľ v prehliadači potvrdzuje sám – **nikdy ich neodklikávaj za neho**. Preto:
+  1. V DigiArchive **len čítaj** (zväčšenie, tempo 5–10 s) a zapisuj prepis, preklad, súhrn a odkaz na snímku.
+  2. **Nič neukladaj:** žiadne skripty, pomocníci ani snímky obrazovky uložené na disk (napr. `save_to_disk`, screenshot
+     do súboru). Postup „snímek okna do `pracovni/…png`“ nižšie pre DigiArchiv neplatí – úryvok smieš použiť len na
+     priblíženie zápisu a trvalý odkaz.
+  3. Zápis zo SOA Třeboň je **bez výrezu, kým snímku nestiahne používateľ**; výrez rob len zo snímky, ktorú exportoval
+     on (`pracovni/digiarchiv_export/`, `vyrez.py`).
+  4. Keď snímku potrebuješ (výrez, overenie ťažkého čítania), zapíš ju do zoznamu:
+     `python3 -I tools/trebon_rucne.py pridaj --kniha 1234 --snimka 56 --zapis "krst Jána Nováka 12. 3. 1790, ľavá
+     strana" --klic holice_krest_jan_novak_1790 --popis "Holice 2"` (`--klic` = kľúč zápisu, ku ktorému výrez patrí;
+     `--preco` vlastný dôvod, predvolene „výrez“). Používateľovi daj stránku
+     **„Snímky z DigiArchivu na stiahnutie“** (`tools/trebon_rucne.py zoznam --otvor` → `pracovni/trebon_stiahnut.html`):
+     pri každej snímke odkaz do DigiArchivu, čo na nej je, postup exportu a čo je už stiahnuté. Exporty uloží do
+     `pracovni/digiarchiv_export/` (alebo nechá v Stiahnutých súboroch); potom `tools/trebon_rucne.py prevezmi`
+     (`--sleduj` počas sťahovania) ich premenuje na `<kniha>_<snímka>.jpg`, každé stiahnutie zapíše do denníka
+     `data/digiarchiv_stiahnute.md` (rozlíšenie, odtlačok súboru) a upozorní na menšie rozlíšenie. Export má **denný
+     limit** – `stav` ukáže, koľko je dnes stiahnutých. `kontrola.py` pri chýbajúcich výrezoch rozlíši: čaká na
+     snímku od používateľa / snímka stiahnutá, výrez ešte nie je / mimo zoznamu.
+  5. **Automatické sťahovanie ani agenta**, ktorý by za používateľa klikal na Export, **nerob – ani s jeho súhlasom**;
+     len s písomným povolením archívu.
+  6. Do zoznamu píš číslo **„Snímek“ z prehliadača** (rozbaľovacie pole vľavo dole), nie číslo z adresy – v niektorých
+     knihách sa líšia o 1 aj viac (a nie všade rovnako); hlavička exportu má obe čísla.
+  7. Výrezy na rodinnom webe: podmienky zakazujú najmä komerčné využitie a zverejnenie. Či výrezy z exportov smú ísť
+     na web chránený rodinnou otázkou (súkromný výskum vlastnej rodiny), rozhodne používateľ – vysvetli mu podmienky.
+     Na verejný web ich nedávaj.
+- **Písomné rešerše:** SOA Třeboň a jeho okresné archívy (SOkA) **od 24. 11. 2026 nevybavujú písomné rešerše** zo
+  spracovaných fondov ani z archiválií dostupných v DigiArchive – dajú sa len študovať osobne v študovni po objednaní.
+  Žiadosti v `archivni_dotazy.md` smeruj na matričné úrady (mladšie matriky) alebo ich označ „len osobne v študovni“.
 - Obec: `https://digi.ceskearchivy.cz/<Obec>` (bez diakritiky a mezer, např. `RatiborskeHory`) → stránka místa, vlevo
   „Matriční knihy“ (stránka je v rámci `ram_obsah`) → seznam knih s roky a obcemi; kliknutí otevře knihu v nové záložce.
   **Zkontroluj název a okres**: u stejnojmenných obcí portál vybere jinou (Buk → Bukovka), u měst i okres nebo synagogu.

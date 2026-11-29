@@ -58,8 +58,9 @@ ZAKAZ["actapublica.eu"] = (         # cizí doména s obsahem MZA (MZA 3. 11. 20
 ZAKAZ["digi.ceskearchivy.cz"] = (   # SOA Třeboň: od 2. 11. 2026 vrací nástroji (User-Agent „rodokmen“) 403
     re.compile(r"(?!)"),             # skriptům nic
     "SOA Třeboň od 2. 11. 2026 nástroj rodokmen odmítá (HTTP 403) – trebon.py ani vlastní skripty nepoužívej. "
-    "Matriky čti v prohlížeči digi.ceskearchivy.cz: přiblížit zápis a uložit snímek obrazovky (reference/portaly.md, "
-    "SOA Třeboň). Neobcházej to (jiný User-Agent, nástroj, hlavičky).")
+    "Matriky čti v prohlížeči digi.ceskearchivy.cz (přiblížit a přečíst); snímky podle podmínek archivu neukládej – "
+    "stáhne je uživatel sám, seznam a stránku mu připraví tools/trebon_rucne.py (reference/portaly.md, SOA Třeboň). "
+    "Neobcházej to (jiný User-Agent, nástroj, hlavičky).")
 ZAKAZ["soapraha.cz"] = (            # SOA Praha (eBadatelna): od 2. 11. 2026 robots.txt „User-agent: rodokmen / Disallow: /“, 403
     re.compile(r"(?!)"),             # skriptům nic
     "SOA Praha (eBadatelna) od 2. 11. 2026 nástroj rodokmen zakazuje (robots.txt, HTTP 403) – ebadatelna.py ani vlastní "

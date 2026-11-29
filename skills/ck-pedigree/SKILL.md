@@ -268,6 +268,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `zapis.py` | zápis do `data/*.json` a odkazů `r` v `osoby.py` beze změny formátu |
 | `mista.py` | místa pro mapu (OpenStreetMap) |
 | `napady.py` | náměty na zajímavosti z dat |
+| `trebon_rucne.py` | SOA Třeboň: zoznam snímok na stiahnutie pre používateľa (`pridaj`), stránka „Snímky z DigiArchivu na stiahnutie“ (`zoznam --otvor`), prevzatie exportov a denník (`prevezmi`, `stav`); nič nesťahuje – `portaly.md` |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh; chybějící výřezy souhrnně podle archivu (`--obrazky` po zápisech) |
 | `rozsah.py` | evidencia prečítaných rozsahov (`pridaj`, `vypis`, `zostava ZVÄZOK OD DO [--stlpec kmotri]`) – `metodika.md` |
 | `uloha.py` | pred hľadaním: je úloha otvorená, čiastočne hotová, na overenie, alebo vyriešená? – `metodika.md` |

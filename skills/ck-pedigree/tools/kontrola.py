@@ -26,7 +26,7 @@ RADA_ARCHIV = {
     "MZA": "MZA – výřez jen ze snímku obrazovky v prohlížeči",
     "FamilySearch": "FamilySearch – výřez ze snímku obrazovky v prohlížeči",
     "ZA Opava": "ZA Opava – výřez ze snímku obrazovky v prohlížeči",
-    "SOA Třeboň": "SOA Třeboň (DigiArchiv) – výřez ze snímku obrazovky v prohlížeči",
+    "SOA Třeboň": "SOA Třeboň (DigiArchiv) – výřez jen ze snímku, který exportuje uživatel (tools/trebon_rucne.py)",
     "SOA Praha (eBadatelna)": "SOA Praha (eBadatelna) – výřez ze snímku uloženého z prohlížeče (tools/ebadatelna.py)",
 }
 VYPSAT_JMENEM = ("ARON (SOA Zámrsk)", "Porta fontium", "Matricula", "jiné")   # výřez jde udělat hned nástrojem
@@ -44,18 +44,67 @@ def archiv_zapisu(z, svazky):
     return "jiné"
 
 
+def trebon_seznam():
+    """Seznam snímků ke stažení z DigiArchivu (tools/trebon_rucne.py): [(číslo, stažený?, vzory klíčů, kniha, snímky)];
+    bez nástroje None."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import trebon_rucne
+        radky, _ = trebon_rucne.nacitaj_zoznam()
+        mame = trebon_rucne.subory_v_cieli()
+    except Exception:  # noqa: BLE001 – bez nástroje nebo seznamu jen obecná rada
+        return None
+    vys = []
+    for r in radky:
+        vzory = []
+        for tok in re.findall(r"`([a-z0-9_*/]+)`", " ".join((r["zapis"], r["preco"], r["stav"]))):   # `klic`, `obec_krest_*_1897/1898`
+            zaklad, *alt = tok.split("/")
+            vzory.append(zaklad)
+            vzory += [zaklad[:len(zaklad) - len(a)] + a for a in alt
+                      if a and zaklad.endswith(tuple("0123456789")) and len(a) <= len(zaklad)]
+        rx = [re.compile("^" + re.escape(v).replace(r"\*", "[a-z0-9_]+") + "$") for v in vzory]
+        stazeny = any((r["kniha"], s) in mame for s in r["snimky"])
+        vys.append((r["cislo"], stazeny, rx, r["kniha"], set(r["snimky"])))
+    return vys
+
+
+def najdi_v_seznamu(z, radky):
+    """Řádek seznamu ke stažení, kterého se zápis týká (podle klíče, jinak podle knihy a snímku v odkazu)."""
+    k = z.get("klic", "")
+    for r in radky:
+        if any(x.match(k) for x in r[2]):
+            return r
+    m = re.search(r"digi\.ceskearchivy\.cz/(?:DA\?[^ ]*id=)?(\d{4,})(?:/|&page=)(\d+)", z.get("odkaz") or "")
+    if m:
+        for r in radky:
+            if r[3] == m.group(1) and ({int(m.group(2)), z.get("snimek")} & r[4]):
+                return r
+    return None
+
+
 def obrazky_souhrn(bez_vyrezu, bez_ramecku, svazky, warn):
-    """Chybějící výřezy a rámečky souhrnně podle archivu; kde výřez jde udělat hned, vypíše zápisy jménem."""
-    skup = {}
+    """Chybějící výřezy a rámečky souhrnně podle archivu; kde výřez jde udělat hned, vypíše zápisy jménem.
+    SOA Třeboň podle seznamu ke stažení: čeká na snímek od uživatele / stažený, výřez ještě není / mimo seznam."""
+    skup, seznam = {}, None
     for z in bez_vyrezu:
         a = archiv_zapisu(z, svazky)
+        if a == "SOA Třeboň":
+            seznam = trebon_seznam() if seznam is None else seznam
+        if a == "SOA Třeboň" and seznam:
+            r = najdi_v_seznamu(z, seznam)
+            if r is None:
+                a = "SOA Třeboň – není v seznamu ke stažení (tools/trebon_rucne.py pridaj, když je výřez potřeba)"
+            elif r[1]:
+                a = f"SOA Třeboň – snímek stažený (seznam č. {r[0]}), výřez ještě není → udělat výřez"
+            else:
+                a = "SOA Třeboň – čeká na snímek od uživatele (tools/trebon_rucne.py zoznam --otvor)"
         skup.setdefault(RADA_ARCHIV.get(a, a), []).append(z.get("klic", "?"))
     if bez_vyrezu:
         warn.append(f"chybí výřez u {len(bez_vyrezu)} zápisů – podle archivu"
                     + ("" if OBRAZKY else " (po zápisech: kontrola.py --obrazky)") + ":")
-        for a in sorted(skup, key=lambda s: (s not in VYPSAT_JMENEM, s)):
+        for a in sorted(skup, key=lambda s: (s not in VYPSAT_JMENEM and "udělat výřez" not in s, s)):
             kl = skup[a]
-            podrobne = OBRAZKY or a in VYPSAT_JMENEM or len(kl) <= 3
+            podrobne = OBRAZKY or a in VYPSAT_JMENEM or len(kl) <= 3 or "udělat výřez" in a
             warn.append(f"  · {a}: {len(kl)}" + (": " + ", ".join(kl) if podrobne else ""))
     if bez_ramecku:
         warn.append(f"chybí rámeček u {len(bez_ramecku)} zápisů s výřezem (tools/ramecek.py)"
