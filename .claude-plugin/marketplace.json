@@ -1,14 +1,14 @@
 {
-  "name": "rodokmen-skill",
-  "description": "Skill pro Claude Code: rodokmen z českých matrik a rodinný web.",
+  "name": "ck-pedigree",
+  "description": "Skill pre Claude Code: rodokmeň z matrík a rodinný web (fork skillu rodokmen).",
   "owner": {
-    "name": "Jindřich Šaršon"
+    "name": "Peter Pfeifer"
   },
   "plugins": [
     {
-      "name": "rodokmen",
+      "name": "ck-pedigree",
       "source": "./",
-      "description": "Rodokmen z českých matrik a rodinný web – průvodce pro začátečníky (česky)."
+      "description": "Rodokmeň z českých a slovenských matrík a rodinný web – upravená verzia skillu rodokmen (Jindřich Šaršon)."
     }
   ]
 }

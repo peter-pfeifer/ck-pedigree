@@ -3,11 +3,11 @@
 Hooky Claude Code běží s jiným PATH než příkaz, kterým se projekt aktualizoval – „python“ tam může vést na nefunkční
 zástupce z Microsoft Store (WindowsApps) a hlídač by se tiše nespustil. Test napodobí Windows (os.name, shutil.which).
 Z kořene repozitáře:
-  python3 -I tests/brzda/test_hook_windows.py skills/rodokmen
+  python3 -I tests/brzda/test_hook_windows.py skills/ck-pedigree
 """
 import os, shutil, sys
 
-sys.path.insert(0, os.path.join(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/rodokmen"), "tools"))
+sys.path.insert(0, os.path.join(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/ck-pedigree"), "tools"))
 import novy_projekt  # noqa: E402
 
 vysledky = []

@@ -1,9 +1,10 @@
 {
-  "name": "rodokmen",
+  "name": "ck-pedigree",
   "version": "0.11.1",
-  "description": "Rodokmen z českých matrik a rodinný web – průvodce pro začátečníky (česky).",
+  "description": "Rodokmeň z českých a slovenských matrík a rodinný web – upravená verzia skillu rodokmen (Jindřich Šaršon).",
   "author": {
-    "name": "Jindřich Šaršon"
+    "name": "Peter Pfeifer",
+    "url": "https://github.com/peter-pfeifer"
   },
   "license": "MIT"
 }

@@ -1,5 +1,5 @@
 ---
-name: rodokmen
+name: ck-pedigree
 description: >-
   Průvodce tvorbou rodokmenu z českých matrik a rodinného webu pro lidi bez zkušeností s genealogií i programováním.
   Použij, když chce uživatel začít nebo pokračovat v rodokmenu, hledat předky v matrikách (ARON, archivy),
@@ -218,8 +218,8 @@ technický postup, ne údaje o rodině.
 připomeň uživateli, že je může poslat správci skillu:
 1. Projdi poznámky a odstraň nebo zobecni osobní údaje.
 2. Vypiš je do chatu celé, jako jeden blok k zkopírování.
-3. Požádej uživatele, ať je pošle e-mailem na **sarsonj@gmail.com** (předmět třeba „Rodokmen skill – poznámky“) –
-   autor užitečné změny rád zapracuje, aby je měli i ostatní; může připsat i vlastní postřehy.
+3. Požádej uživatele, ať je založí jako issue na **https://github.com/peter-pfeifer/ck-pedigree/issues/new** (stačí bezplatný účet; issues jsou veřejné,
+   proto bez údajů o žijících lidech) – správce užitečné změny rád zapracuje, aby je měli i ostatní; může připsat i vlastní postřehy.
 **Nic sám neposílej** (žádný e-mail, formulář ani issue). Až uživatel řekne, že poslal, zapiš do
 `poznamky_pro_skill.md` „odesláno <datum>“ a další poznámky piš pod tuto čáru.
 

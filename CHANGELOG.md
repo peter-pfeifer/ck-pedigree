@@ -1,10 +1,16 @@
 # Co je nového
 
-Změny ve skillu rodokmen, nejnovější verze nahoře. Každá verze má na GitHubu i
-[vydání (Releases)](https://github.com/sarsonj/rodokmen-skill/releases) – kdo chce dostávat upozornění,
+Změny ve skillu ck-pedigree (vychází ze skillu rodokmen od Jindřicha Šaršona), nejnovější verze nahoře. Každá verze má na GitHubu i
+[vydání (Releases)](https://github.com/peter-pfeifer/ck-pedigree/releases) – kdo chce dostávat upozornění,
 dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
+
+## ck-pedigree – nevydané (premenovanie)
+- Fork skillu rodokmen 0.11.1 premenovaný na **ck-pedigree**: priečinok `skills/ck-pedigree`, plugin `ck-pedigree@ck-pedigree`,
+  kontrola novej verzie z `peter-pfeifer/ck-pedigree`, poznámky pre správcu cez GitHub Issues.
+- Ostáva bez zmeny: cookie prihlásenia `rodokmen`, názvy súborov GEDCOM `rodokmen.ged`, predvolený názov webu `rodokmen`
+  (existujúce projekty a weby fungujú ďalej).
 
 ## 0.11.1 – 25. 11. 2026
 

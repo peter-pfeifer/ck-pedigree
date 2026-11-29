@@ -40,7 +40,7 @@ class Nedostupny(Exception):
 
 def nominatim(par):
     url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(par)
-    req = urllib.request.Request(url, headers={"User-Agent": "rodokmen-skill/1.0 (family genealogy map, occasional geocoding)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ck-pedigree/1.0 (family genealogy map, occasional geocoding; +https://github.com/peter-pfeifer/ck-pedigree)"})
     for pokus in (1, 2):   # dočasná chyba serveru (5xx, 629 …) nebo sítě: jednou počkat a zkusit znovu
         try:
             with urllib.request.urlopen(req, timeout=30) as r:

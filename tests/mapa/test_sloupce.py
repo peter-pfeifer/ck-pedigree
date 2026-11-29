@@ -1,7 +1,7 @@
 """Test režimu --sloupce v mapa_knihy.py (rejstřík po sloupcích v plném rozlišení).
 
 Z kořene repozitáře:
-  python3 -I tests/mapa/test_sloupce.py skills/rodokmen/tools
+  python3 -I tests/mapa/test_sloupce.py skills/ck-pedigree/tools
   (Windows: python -I -X utf8 …)
 Pracuje jen se soubory (`soubory`), nic nestahuje; potřebuje ImageMagick (magick).
 """

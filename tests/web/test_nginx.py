@@ -4,11 +4,11 @@ Založí ukázkový projekt v dočasné složce, spustí export s otázkou i pro
 $cookie_rodokmen: právě jeden `default` (dvojí `default` nginx odmítne, #61). Je-li k dispozici Docker,
 ověří konfiguraci i samotným nginx (`nginx -t` v image z web/Dockerfile).
 Z kořene repozitáře:
-  python3 -I tests/web/test_nginx.py skills/rodokmen
+  python3 -I tests/web/test_nginx.py skills/ck-pedigree
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 
-SKILL = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/rodokmen")
+SKILL = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/ck-pedigree")
 vysledky = []
 
 

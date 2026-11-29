@@ -9,7 +9,7 @@ Založí dočasné projekty přes novy_projekt.py a malý GEDCOM. Nic nestahuje.
 import os, shutil, subprocess, sys, tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TOOLS = os.path.join(REPO, "skills", "rodokmen", "tools")
+TOOLS = os.path.join(REPO, "skills", "ck-pedigree", "tools")
 vysledky = []
 
 STROM = """0 HEAD

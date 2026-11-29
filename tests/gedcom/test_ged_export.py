@@ -9,7 +9,7 @@ zpět přes ged_import.read(). Nic nestahuje.
 import importlib.util, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TOOLS = os.path.join(REPO, "skills", "rodokmen", "tools")
+TOOLS = os.path.join(REPO, "skills", "ck-pedigree", "tools")
 
 
 def module(name):

@@ -10,7 +10,7 @@ bez sítě nebo při chybě se ho prostě nezeptá. Poslední řádek začíná 
   PROJEKT_NOVEJSI     projekt vznikl novějším skillem než ten nainstalovaný (stará kopie skillu) – projekt neměnit
   SKILL_NEZJISTEN     spuštěno z kopie v projektu a nainstalovaný skill se nenašel – verze skillu neověřena
   AKTUALNI            vše sedí
-Kopie v tools/ projektu najde nainstalovaný skill sama (registr pluginů Claude Code, ~/.claude/skills/rodokmen).
+Kopie v tools/ projektu najde nainstalovaný skill sama (registr pluginů Claude Code, ~/.claude/skills/ck-pedigree).
 Kód je vždy 0 (kontrola nesmí zastavit práci).
 """
 import glob, json, os, re, sys, time, urllib.request
@@ -26,7 +26,7 @@ for _s in (sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = os.environ.get("RODOKMEN_VERZE_URL", "https://api.github.com/repos/sarsonj/rodokmen-skill/releases/latest")
+URL = os.environ.get("RODOKMEN_VERZE_URL", "https://api.github.com/repos/peter-pfeifer/ck-pedigree/releases/latest")
 CACHE = os.path.join(os.environ.get("RODOKMEN_CACHE") or os.environ.get("LOCALAPPDATA")
                      or os.path.join(os.path.expanduser("~"), ".cache"), "rodokmen_verze.json")
 DEN = 24 * 3600
@@ -56,7 +56,7 @@ def github():
     except (OSError, ValueError, AttributeError):
         pass
     try:
-        req = urllib.request.Request(URL, headers={"User-Agent": "rodokmen-skill", "Accept": "application/vnd.github+json"})
+        req = urllib.request.Request(URL, headers={"User-Agent": "ck-pedigree", "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(req, timeout=8) as r:
             verze = json.load(r).get("tag_name", "").lstrip("v")
     except Exception:
@@ -74,12 +74,12 @@ def github():
 
 def nainstalovany(projekt_dir):
     """Kopie v tools/ projektu nemá vedle sebe VERZE – najde nainstalovaný skill: plugin z registru Claude Code
-    (pro tento projekt, jinak pro uživatele), nebo ručně nakopírovaný ~/.claude/skills/rodokmen. Vrátí (verze, cesta)."""
+    (pro tento projekt, jinak pro uživatele), nebo ručně nakopírovaný ~/.claude/skills/ck-pedigree. Vrátí (verze, cesta)."""
     cfg = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
     projekt = os.path.realpath(projekt_dir) if projekt_dir else None
     try:
         with open(os.path.join(cfg, "plugins", "installed_plugins.json"), encoding="utf-8") as f:
-            zaznamy = json.load(f).get("plugins", {}).get("rodokmen@rodokmen-skill", [])
+            zaznamy = json.load(f).get("plugins", {}).get("ck-pedigree@ck-pedigree", [])
     except (OSError, ValueError, AttributeError):
         zaznamy = []
     poradi = []
@@ -90,11 +90,11 @@ def nainstalovany(projekt_dir):
         elif z.get("scope") == "user":
             poradi.append(z)
     for z in poradi:
-        cesta = os.path.join(z.get("installPath", ""), "skills", "rodokmen")
+        cesta = os.path.join(z.get("installPath", ""), "skills", "ck-pedigree")
         verze = cti(os.path.join(cesta, "VERZE")) or z.get("version")
         if cislo(verze):
             return verze, cesta
-    rucne = os.path.join(cfg, "skills", "rodokmen")
+    rucne = os.path.join(cfg, "skills", "ck-pedigree")
     verze = cti(os.path.join(rucne, "VERZE"))
     if cislo(verze):
         return verze, rucne
@@ -111,7 +111,7 @@ def desktop():
         if not os.path.isdir(z):
             continue
         for vzor in ("*/rpm/plugin_*", "*/rpm/*/plugin_*", "*/rpm/*/*/plugin_*"):
-            for d in glob.glob(os.path.join(z, vzor, "skills", "rodokmen")):
+            for d in glob.glob(os.path.join(z, vzor, "skills", "ck-pedigree")):
                 v = cti(os.path.join(d, "VERZE"))
                 if cislo(v):
                     nalez.append((cislo(v), v, d))
@@ -140,12 +140,12 @@ def main():
     s, p, g = cislo(skill), cislo(projekt), cislo(gh)
     if g and s and g > s:
         if os.sep + "plugins" + os.sep in SKILL:   # nainstalovaný jako plugin (…/.claude/plugins/…)
-            jak = ("jako plugin: `claude plugin marketplace update rodokmen-skill` a `claude plugin update\n"
-                   "  rodokmen@rodokmen-skill`, pak restart Claude Code (natrvalo: v /plugin zapnout automatické aktualizace;\n"
+            jak = ("jako plugin: `claude plugin marketplace update ck-pedigree` a `claude plugin update\n"
+                   "  ck-pedigree@ck-pedigree`, pak restart Claude Code (natrvalo: v /plugin zapnout automatické aktualizace;\n"
                    "  když příkaz `claude` nejde spustit, stejné příkazy jdou v Claude Code přes /plugin)")
-        else:                                       # nakopírovaný ručně (~/.claude/skills/rodokmen …)
-            jak = (f"ručně nakopírovaný skill ({SKILL}): stáhnout novou verzi z https://github.com/sarsonj/rodokmen-skill\n"
-                   "  (Code → Download ZIP), složkou skills/rodokmen nahradit tu stávající a restartovat Claude")
+        else:                                       # nakopírovaný ručně (~/.claude/skills/ck-pedigree …)
+            jak = (f"ručně nakopírovaný skill ({SKILL}): stáhnout novou verzi z https://github.com/peter-pfeifer/ck-pedigree\n"
+                   "  (Code → Download ZIP), složkou skills/ck-pedigree nahradit tu stávající a restartovat Claude")
         print(f"→ NOVA_VERZE_SKILLU: vyšla verze {gh}, nainstalovaný skill je {skill}. Řekni to uživateli jednou větou a poraď,\n"
               f"  jak skill aktualizovat – {jak}. Projekt aktualizuj až z nového skillu.")
     elif projekt_dir and p and s and p > s:

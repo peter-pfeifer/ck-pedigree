@@ -3,11 +3,11 @@
 Založí ukázkový projekt v dočasné složce, spustí export s otázkou i pro otevřený web a bránu vyzkouší v Node
 s napodobeným env.ASSETS (statické soubory Cloudflare). Na Cloudflare nechodí. Potřebuje Node.js.
 Z kořene repozitáře:
-  python3 -I tests/web/test_cloudflare.py skills/rodokmen
+  python3 -I tests/web/test_cloudflare.py skills/ck-pedigree
 """
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
-SKILL = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/rodokmen")
+SKILL = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "skills/ck-pedigree")
 vysledky = []
 
 

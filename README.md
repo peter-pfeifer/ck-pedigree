@@ -1,4 +1,9 @@
-# Rodokmen – skill pro Claude Code
+# ck-pedigree – skill pro Claude Code
+
+> **ck-pedigree** je upravená verzia skillu [rodokmen](https://github.com/sarsonj/rodokmen-skill) od Jindřicha Šaršona
+> (licencia MIT). Pridáva nástroje a postupy z dlhodobého skutočného pátrania (Slovensko a Uhorsko, SOA Třeboň, MZA,
+> FamilySearch, nasadenie webu cez SFTP…). Zlepšenia, ktoré sa hodia všetkým, posielam pôvodnému autorovi.
+> Pôvodné texty sú po česky, nové časti po slovensky.
 
 ![Rodokmen z matrik a rodinný web – vějíř předků, mapa a zajímavosti](docs/banner.jpg)
 
@@ -9,7 +14,7 @@ znalost rodiny a rozhodujete.
 
 Vznikl při skutečném hledání předků jedné rodiny.
 
-**Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
+**Pôvodný autor:** Jindřich Šaršon ([GitHub](https://github.com/sarsonj), skill [rodokmen](https://github.com/sarsonj/rodokmen-skill)) · **Správca ck-pedigree:** [peter-pfeifer](https://github.com/peter-pfeifer)
 
 **Aktuální verze: 0.11.1 (vydána 25. 11. 2026).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
 podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Instalace](#instalace), přehled změn
@@ -34,11 +39,11 @@ po verzích v [CHANGELOG.md](CHANGELOG.md).
 > podklad.
 >
 > **Jste genealog nebo zkušený badatel?** Budu rád za kritiku. Když uvidíte chybu v postupu, ve čtení nebo v tom,
-> co skill radí, [založte issue](https://github.com/sarsonj/rodokmen-skill/issues) nebo mi napište. Vaše zkušenost
+> co skill radí, [založte issue](https://github.com/peter-pfeifer/ck-pedigree/issues). Vaše zkušenost
 > je přesně to, co AI chybí.
 
 **Přečetla AI něco špatně, něco nefunguje nebo jste narazili na jiný problém?**
-[Založte prosím issue na GitHubu →](https://github.com/sarsonj/rodokmen-skill/issues/new)
+[Založte prosím issue na GitHubu →](https://github.com/peter-pfeifer/ck-pedigree/issues/new)
 (víc v části [Zpětná vazba](#zpětná-vazba-a-vaše-zkušenosti)).
 
 ## Jak vypadá web
@@ -78,17 +83,17 @@ S jiným nebo slabším modelem počítejte s víc chybami ve čtení starého p
 ### Varianta A – jako plugin (doporučeno)
 V Claude Code napište:
 ```
-/plugin marketplace add sarsonj/rodokmen-skill
-/plugin install rodokmen@rodokmen-skill
+/plugin marketplace add peter-pfeifer/ck-pedigree
+/plugin install ck-pedigree@ck-pedigree
 ```
 Pak Claude Code restartujte (do běžící relace se nový plugin nenačte).
 **Aktualizace.** Claude Code u pluginů od jiných autorů než Anthropic nové verze sám nehlídá. Máte dvě možnosti:
-- **Automaticky (doporučuji):** jednou v `/plugin` na kartě **Marketplaces** vyberte `rodokmen-skill` a zapněte
+- **Automaticky (doporučuji):** jednou v `/plugin` na kartě **Marketplaces** vyberte `ck-pedigree` a zapněte
   automatické aktualizace (Enable auto-update). Nová verze se pak stáhne při spuštění Claude Code.
 - **Ručně:** v terminálu (nebo v Claude Code s `!` na začátku)
   ```
-  claude plugin marketplace update rodokmen-skill
-  claude plugin update rodokmen@rodokmen-skill
+  claude plugin marketplace update ck-pedigree
+  claude plugin update ck-pedigree@ck-pedigree
   ```
   O nových verzích se dozvíte přes **Watch → Custom → Releases** na GitHubu.
 
@@ -97,8 +102,11 @@ na novou verzi (vaše data i vlastní úpravy webu a nástrojů zůstanou, změn
 
 ### Varianta B – ručně
 Stáhněte repozitář (zelené tlačítko **Code → Download ZIP** na GitHubu, nebo `git clone`) a zkopírujte složku
-`skills/rodokmen` do `~/.claude/skills/` (na Windows `C:\Users\<jméno>\.claude\skills\`). Výsledek:
-`~/.claude/skills/rodokmen/SKILL.md`.
+`skills/ck-pedigree` do `~/.claude/skills/` (na Windows `C:\Users\<jméno>\.claude\skills\`). Výsledek:
+`~/.claude/skills/ck-pedigree/SKILL.md`.
+
+**Neinštalujte ho súčasne s pôvodným skillom rodokmen** – oba reagujú na tie isté požiadavky. Pri prechode
+z rodokmenu najprv pôvodný skill odinštalujte; rozpracovaný projekt potom Claude aktualizuje na ck-pedigree.
 
 Pak Claude Code restartujte.
 
@@ -106,7 +114,7 @@ Pak Claude Code restartujte.
 1. Spusťte Claude Code (klidně v domovské složce) a napište třeba:
    > Chci udělat rodokmen své rodiny.
 
-   nebo přímo `/rodokmen`.
+   nebo přímo `/ck-pedigree`.
 2. Claude zkontroluje programy, založí složku projektu (např. `~/Rodokmen`) a začne se ptát na rodinu.
    Připravte si, co víte o rodičích, prarodičích a pradědečcích, a rodinné dokumenty (rodné a oddací listy, parte,
    fotky, kroniky) – stačí vyfotit mobilem.
@@ -131,7 +139,7 @@ O mladší údaje se žádá na matričním úřadě. Claude vám řekne, kdy to
 
 ## Co je v repozitáři
 ```
-skills/rodokmen/
+skills/ck-pedigree/
   SKILL.md           průvodce pro Clauda (fáze, pravidla)
   reference/         podrobné návody: příprava počítače, čtení matrik, portály archivů, metodika
                      (spojování záznamů, mrtvé body, prameny mimo ČR), formát dat, web, soukromí
@@ -171,11 +179,11 @@ Windows a staršího ImageMagicku, postupy pro MZA Brno a ZA Opava, bezpečná �
 a průběžně zapracovávám – ne každou hned a ne každou doslova, aby skill zůstal jednoduchý pro všechny.
 
 **Chyby a problémy** – AI špatně přečetla zápis, spojila nesprávné lidi, nějaký krok nefunguje nebo spadl nástroj –
-prosím [založte jako issue na GitHubu](https://github.com/sarsonj/rodokmen-skill/issues/new) (stačí bezplatný účet).
+prosím [založte jako issue na GitHubu](https://github.com/peter-pfeifer/ck-pedigree/issues/new) (stačí bezplatný účet).
 Popište, co se stalo, a pokud jde o čtení zápisu, přidejte odkaz na snímek v archivu. Issues jsou veřejné, proto
 do nich nepište údaje o žijících lidech.
 
-Budu rád i za další zkušenosti. Napište mi na **sarsonj@gmail.com**, co fungovalo, co ne, jaký archiv jste použili, co vám na webu chybělo.
+Budu rád i za další zkušenosti. Napište je jako [issue na GitHubu](https://github.com/peter-pfeifer/ck-pedigree/issues/new) (bez údajů o žijících lidech) – co fungovalo, co ne, jaký archiv jste použili, co vám na webu chybělo.
 Užitečné změny rád zapracuji do skillu, aby je měli k dispozici i ostatní. Další verze tak bude lepší pro každého,
 kdo hledá své předky.
 
