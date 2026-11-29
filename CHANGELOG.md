@@ -6,7 +6,11 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
-## Nevydané
+## 0.13.0 – 29. 11. 2026
+
+Prípady sporných totožností: keď o otázke na karte kandidátov rozhoduje viac zápisov (menovci, dve rodiny jedného
+priezviska, kmotri a domy), Claude vedie k nej prehľad výskytov, dokladov a prečítaných úsekov kníh. Projekt bez
+prípadov funguje ako doteraz – nič netreba prevádzať.
 
 - **Prípady sporných totožností – nový `tools/pripad.py`:** ku karte kandidátov (riadok `- **Prípad:** <id>`) súbor
   `data/pripady/<id>.json` s výskytmi osôb v zápisoch a ich priradením kandidátom (`nepriradeny` / `mozny` /
