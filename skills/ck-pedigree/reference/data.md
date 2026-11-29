@@ -52,6 +52,13 @@ P = {
   Doložený údaj neprenášaj na celú vetvu: doložený praprarodič za neistým spojením je stále neistý predok.
 - `LINES = {8: ("Novákové", "Kováři z Holic…"), …}` – jen čísla 8–15; název rodu = příjmení v množném čísle. Vyplň hned, jak znáš pradědečka nebo prababičku – bez LINES web neukáže rody a nepřijde rada k příběhu.
 - `SIDE` – sourozenci a další příbuzní: `dict(k=<číslo předka>, n="Josef Novák (1865–1920)", t="text", r=[klíče])`.
+  Nepovinne `id="s_marta"` (odkaz z `RODINY`), `sex="M"` alebo `"F"` (pohlavie v GEDCOM; inak sa odhadne z textu „syn/dcera/bratr/sestra“, alebo `U`),
+  `cz`, `varianty` ako pri osobe (alternatívne mená v GEDCOM). Na webe sa `id` a `sex` neukazujú.
+- `RODINY` – (nepovinné, ck-pedigree) rodiny, ktoré z čísel osôb nevyplynú; len pre export do GEDCOM:
+  `RODINY = [dict(husb=2, wife="s_marta", deti=["s_lida", "s_hana"]), dict(husb=1, wife="s_vera", deti=[], rozvod=True, misto="Holice")]`.
+  `husb`, `wife` a `deti` sú čísla osôb z `P` alebo `id` zo `SIDE`; `rozvod=True` pridá rozvod (`DIV`), `misto` je miesto sobáša.
+  Rodina s dvojicou, ktorá už rodinu má (napr. 2 × 3), sa nezdvojí, len sa do nej doplnia deti. `kontrola.py` hlási chybou
+  neznáme číslo osoby, neznáme `id` a duplicitné `id` v `SIDE`, `sex` mimo M/F upozorní.
 - `ISSUES` – dvojice `("Otázka", "Vyřešeno: … / Hypotéza: … / Otevřené: …")` → stránka „Co hledáme“ (vyřešené se skryjí).
   Jde na web – nepiš sem citlivé věci (příčiny úmrtí, rodinné spory) bez souhlasu.
 - `HYPOTEZY` – `dict(rod=8, nadpis="…", text="…", polozky=[("jméno", "text")], zaznamy=[klíče])` → stránka rodu.
@@ -163,7 +170,7 @@ FTB nenačte).
   v místě, např. „Obora č.21“). Každý dům je pak pro MyHeritage samostatné místo (rozpoznání místa a mapa ho
   mohou vynechat) – proto to není výchozí; bez volby je čp. jen v adrese (Gramps ji zobrazí).
 - **Gramps:** importovat rozbalený `.ged`.
-Volby: `--bez-obrazku` (jen `pracovni/rodokmen.ged`), `--plne-rozliseni` (i výřezy ze `zdroje/`), `--vystup <soubor>`,
+Volby: `--url`, `--ciste` (viz níže), `--bez-obrazku` (jen `pracovni/rodokmen.ged`), `--plne-rozliseni` (i výřezy ze `zdroje/`), `--vystup <soubor>`,
 `--koren <číslo>` (jen tato osoba a její předci, např. `--koren 3` = maminčina strana jako samostatný strom; čísla osob
 zůstanou, aliasy `SAME` z jiné větve se přiberou i s předky; výchozí soubor `pracovni/rodokmen_koren3.zip`).
 Existující soubor nástroj nepřepíše (jen s `--prepsat`), do `web/` nezapíše a hlídá příponu (`.zip`, s `--bez-obrazku` `.ged`).
@@ -173,6 +180,22 @@ U `--slozka` nahradí `--prepsat` jen `rodokmen.ged` a `media/`; složku s jiný
   `před` → BEF, `po` → AFT, `mezi … a …` → BET), obec podle `mista.json` (název z OpenStreetMap a souřadnice),
   `čp.` do adresy, závorky do poznámky. Ostatní fakta jsou povolání nebo poznámka. `SIDE` → poznámka u osoby,
   stav `st` → kvalita citací a poznámka „Původ údajů“. `LINES`, `ISSUES` a `HYPOTEZY` se nevyvážejí.
+- **Bočné príbuzní v rodinách:** `SIDE` sa z textu zaradí do rodiny („syn/dcera/dítě … (N)“ = dieťa osoby N, pri predkovi v rodine
+  s partnerom N^1; „bratr/sestra/sourozenec … (N)“ = súrodenec osoby N) a v súbore je ako osoba; neistý vzťah („možná“, „kandidát“,
+  „nevlastní“, „?“) sa nepripojí a ostane poznámkou pri osobe. Výslovne cez `RODINY` (pozri vyššie). Žijúci a nedávno zomretí
+  sú chránení aj tu; s `--koren` idú rodiny z `RODINY` len tie, v ktorých je niekto z vybranej vetvy. S `--rozdil` sa
+  bočné príbuzní do rodín nezaraďujú.
+- **`--url`:** každý zápis z matriky je samostatný zdroj s odkazom na snímku: citácia má `PAGE` = adresa snímky (pole `odkaz`
+  zápisu, inak `url` zväzku) a zdroj sa volá „<názov zápisu> — <adresa>“ – MyHeritage ukáže odkaz priamo v profile osoby.
+  Bez voľby sa nič nemení.
+- **`--ciste`:** čistý export – bez poznámok (`NOTE`), udalosti len s dátumom a miestom (a len keď ich poznáme), bez bočných
+  príbuzných s neistým vzťahom (do súboru len tí, čo sú zaradení do rodiny). Ochrana žijúcich ostáva.
+- **Alternatívne mená a poznámka:** `cz` a `varianty` (pri osobe aj v `SIDE`) → ďalší `NAME` s `TYPE aka`; prívlastok „starší / st. /
+  mladší / ml.“ ide do `NSFX`, nie do priezviska. `note` po oddieloch sa do `NOTE` zapíše ako prostý text „Nadpis: text …“.
+- **`ged_potomci.py`:** z hotového `.ged` vyberie osobu a všetkých jej potomkov (aj s manželmi a manželkami):
+  `python3 -I tools/ged_potomci.py pracovni/rodokmen.ged 16 pracovni/potomci.ged` (číslo osoby alebo `@I16@`; `--bez-partnerov` = len
+  pokrvní potomkovia). Vstup je `.ged` (export s `--bez-obrazku`, alebo `rodokmen.ged` zo zložky po `--slozka`); z rodín ostanú len tie,
+  v ktorých je rodičom potomok, zdroje len tie, na ktoré sa vybrané osoby odvolávajú.
 - Prameny: svazek = `SOUR` (archiv jako `REPO`), zápis = citace se snímkem, shrnutím, přepisem a výřezem. Zápis se cituje
   u události jen při shodě druhu a roku – křest syna v `r` otce není otcovo narození, ten se cituje u osoby.
 - **Soukromí:** žijící (poznámka „Žijící…“, bez úmrtí a narození v posledních 100 letech) a zemřelí před méně než 30 lety

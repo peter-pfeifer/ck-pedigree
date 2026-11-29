@@ -25,7 +25,15 @@ Použití (z kořene projektu, na Windows `python -I -X utf8 tools/ged_export.py
                        stromu, ke kterým se nové připojují; jméno a data ze stromu) + přehled pracovni/rozdil_zmeny.md
                        (výchozí výstup pracovni/rozdil…); vazbu ged dá ged_import.py --ged-id
   … --se-zmenenymi     s --rozdil i osoby ze stromu s novými zápisy a obrázky (každá = ruční spojení ve FTB)
+  … --url              každý zápis z matriky je zdroj s odkazem na snímek: citace má PAGE = adresa snímku (pole `odkaz`
+                       zápisu, jinak `url` svazku) a zdroj se jmenuje „<název zápisu> — <adresa>“ (MyHeritage ukáže
+                       odkaz přímo v profilu osoby); bez volby se nic nemění
+  … --ciste            čistý export: bez poznámek (NOTE), události jen s datem a místem (a jen když je známe) a bez
+                       bočních příbuzných s nejistým vztahem (do souboru jen ti, kdo jsou zařazeni do rodiny);
+                       ochrana žijících zůstává
 
+Boční příbuzní (SIDE) se zařadí do rodin: „syn/dcera/dítě … (N)“ = dítě osoby N, „bratr/sestra/sourozenec … (N)“ =
+sourozenec osoby N (nejistý vztah se nepřipojí); výslovně přes seznam RODINY v osoby.py (viz reference/data.md).
 Čte data/osoby.py, zaznamy.json, svazky.json, prepisy.json, mista.json, dokumenty.json a obrázky z vyrezy/ (zdroje/).
 Rodiny odvozuje z Kekulého čísel, fakta (`* 14. 2. 1890 Holice čp. 112`) převádí na události GEDCOM.
 Zápis z matriky cituje u události jen tehdy, když sedí druh i rok (křest syna v `r` otce není otcovo narození);
@@ -69,9 +77,129 @@ def jload(name, default):
 def load_people():
     ns = {}
     exec(open(os.path.join(DATA, "osoby.py"), encoding="utf-8-sig").read(), ns)
-    for name, default in (("P", {}), ("SIDE", []), ("SAME", {})):
+    for name, default in (("P", {}), ("SIDE", []), ("SAME", {}), ("RODINY", [])):
         ns.setdefault(name, default)
     return ns
+
+
+def note_text(n):
+    """Poznámka osoby: řetězec, nebo seznam oddílů [(nadpis, text | [odrážky]), …] → prostý text „Nadpis: text …“."""
+    if isinstance(n, str) or not n:
+        return n or ""
+    return " ".join(h + ": " + (" ".join(x) if isinstance(x, (list, tuple)) else x) for h, x in n)
+
+
+SUFFIX = re.compile(r"(?i)(starší|mladší|st\.|ml\.|senior|junior|sen\.|jun\.)")
+
+
+def clean_name(n):
+    return re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", n).replace("?", "")).strip()
+
+
+def split_name(n):
+    """„Josef Novák starší“ → („Josef“, „Novák“, „starší“); přívlastek starší/st./mladší/ml. není příjmení (je to NSFX)."""
+    parts = n.split()
+    nsfx = ""
+    if len(parts) >= 3 and SUFFIX.fullmatch(parts[-1]):
+        nsfx = parts.pop()
+    if len(parts) <= 1:
+        return (parts[0] if parts else ""), "", nsfx
+    return " ".join(parts[:-1]), parts[-1], nsfx
+
+
+def name_lines(given, surname, nsfx="", typ=None):
+    """NAME s GIVN, SURN a NSFX (a případně TYPE)."""
+    val = f"{given} /{surname}/" + (f" {nsfx}" if nsfx else "")
+    L = ["1 NAME " + val.replace("  ", " ")]
+    if typ:
+        L.append(f"2 TYPE {typ}")
+    if given:
+        L.append(f"2 GIVN {given}")
+    if surname:
+        L.append(f"2 SURN {surname}")
+    if nsfx:
+        L.append(f"2 NSFX {nsfx}")
+    return L
+
+
+def rid(x):
+    """Odkaz na osobu: číslo z osoby.py → @I<číslo>@, boční příbuzný (klíč „X<pořadí>“) → @X<pořadí>@."""
+    return f"@I{x}@" if isinstance(x, int) else f"@{x}@"
+
+
+# Boční příbuzní do rodin – vzory vztahu v textu SIDE (jméno `n` a text `t`)
+UNSURE = re.compile(r"možná|možno|snad|kandidát|nevlastn|\bnení\b|\bnie je\b|\bne\b|\?", re.I)
+CHILD = re.compile(r"\b(syn|dcera|dcéra|dítě|dieťa|synek|dcerka)\b[^()\n]{0,80}?\((\d+)\)", re.I)
+SIB = re.compile(r"\b(bratr|brat|sestra|sourozen\w*|súroden\w*)\b[^()\n]{0,80}?\((\d+)\)", re.I)
+SEX_WORD = {"syn": "M", "synek": "M", "bratr": "M", "brat": "M", "dcera": "F", "dcéra": "F", "dcerka": "F", "sestra": "F"}
+
+
+def side_relation(s):
+    """(„child“, N, pohlaví) = dítě osoby N, („sib“, N, pohlaví) = sourozenec osoby N podle textu n a t; nejistý vztah
+    (UNSURE) nebo žádný → None. „pravděpodobně bratr“ se připojí."""
+    for text in (s.get("n", ""), s.get("t", "")):
+        best = None
+        for kind, rx in (("child", CHILD), ("sib", SIB)):
+            m = rx.search(text)
+            if m and (best is None or m.start() < best[2].start()):
+                best = (kind, int(m.group(2)), m)
+        if best:
+            kind, x, m = best
+            win = text[max(0, m.start() - 30):m.end()]
+            if UNSURE.search(win.replace("?", "")) or "?" in m.group(0):
+                return None
+            return kind, x, SEX_WORD.get(m.group(1).lower(), "U")
+    head = re.split(r",", s.get("n", ""), maxsplit=1)
+    if len(head) == 2 and s.get("k") and not UNSURE.search(head[1]):
+        m = re.search(r"\b(bratr|brat|sestra)\b", head[1], re.I)
+        if m:
+            return "sib", s["k"], SEX_WORD[m.group(1).lower()]
+    return None
+
+
+def side_name(n):
+    """Jméno bočního příbuzného bez popisu: „Marie Nováková, rozená Pokorná (1858)“ → (křestní, příjmení, přípona, rodné)."""
+    n = re.sub(r"\s*\([^)]*\)", "", n).strip()
+    m = re.match(r"^(.*?),\s*(?:rodená|rodena|rozená|roz\.)\s+(\S+)", n)
+    maiden = None
+    if m:
+        n, maiden = m.group(1), m.group(2)
+    else:
+        n = re.split(r"\s+[–—-]\s+|,|;|:", n)[0]
+    given, sur, nsfx = split_name(n.strip())
+    return given, sur, nsfx, maiden
+
+
+def side_group(s):
+    """Záznam SIDE, který není jedna osoba (skupina sourozenců, pár, upozornění „POZOR – jiný pár“)."""
+    n = s.get("n", "")
+    head = re.sub(r"\s*\([^)]*\)", "", n)
+    head = re.split(r"\s+[–—-]\s+|;|:", head)[0]
+    sur = side_name(n)[1]
+    return (n.strip().upper().startswith("POZOR") or not sur or "×" in head
+            or re.search(r"\s(?:a|i)\s+[A-ZÁČĎÉÍŇÓŘŠŤÚŮÝŽ]|\brodina\b", head) is not None
+            or re.search(r"\),\s*[A-ZÁČĎÉÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]+\s*\(", n) is not None)
+
+
+def side_facts(s):
+    """Fakty bočního příbuzného: z pole f, jinak ze závorky ve jménu „(* 17. 7. 1858 Holice, † 1927)“ nebo „(1865–1920)“."""
+    out = list(s.get("f", []))
+    n = s.get("n", "")
+    if not any(x.strip().startswith("*") for x in out):
+        m = re.search(r"\(\s*\*\s*([^,;)]+)", n)
+        if m:
+            out.append("* " + m.group(1).strip())
+        else:
+            m = re.search(r"\(\s*(?:asi\s+)?(\d{4})\s*[–-]\s*(\d{4})\s*\)", n)
+            if m:
+                out.append("* " + m.group(1))
+                if not any(x.strip().startswith("†") for x in out):
+                    out.append("† " + m.group(2))
+    if not any(x.strip().startswith("†") for x in out):
+        m = re.search(r"†\s*([^,;)]+)", n)
+        if m:
+            out.append("† " + m.group(1).strip())
+    return out
 
 
 def placeholder(p):
@@ -245,7 +373,7 @@ def life_years(p, events):
 
 
 def is_protected(p, events, now):
-    if (p.get("note") or "").strip().lower().startswith("žijící"):
+    if note_text(p.get("note")).strip().lower().startswith("žijící"):
         return True
     by, dy, died = life_years(p, events)
     if died:
@@ -268,9 +396,11 @@ def side_protected(n, now):
 # ---------- export ----------
 
 class Export:
-    def __init__(self, with_images=True, full_res=False, living=False, now=None, root=None, cp_in_place=False):
+    def __init__(self, with_images=True, full_res=False, living=False, now=None, root=None, cp_in_place=False,
+                 url=False, clean=False):
         self.with_images, self.full_res, self.living, self.root = with_images, full_res, living, root
         self.cp_in_place = cp_in_place
+        self.url_mode, self.clean = url, clean   # --url: odkaz na snímek v citaci a názvu zdroje; --ciste: bez poznámek
         self.now = now or datetime.date.today().year
         self.media = {}            # cesta v ZIP → zdrojový soubor
         self.file_base = None      # s --slozka: FILE jako absolutní cesta do této složky (FTB relativní nenačte)
@@ -291,6 +421,7 @@ class Export:
     def load(self):
         ns = load_people()
         self.P, self.SAME, self.SIDE = ns["P"], dict(ns["SAME"]), ns["SIDE"]
+        self.RODINY = ns["RODINY"]
         if 1 not in self.P:
             sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
         self.places = Places(jload("mista.json", {}))
@@ -397,6 +528,12 @@ class Export:
         self.fams = []
         for n, ((fa, mo), kids) in enumerate(sorted(fams.items(), key=lambda x: min(x[1])), 1):
             self.fams.append(dict(id=f"@F{n}@", h=fa, w=mo, c=sorted(set(kids))))
+        self.index_fams()
+        self.side, self.sidep = [], {}
+        if not self.diff_path:
+            self.side_families()
+
+    def index_fams(self):
         self.famc, self.fams_of = {}, {}
         for f in self.fams:
             for c in f["c"]:
@@ -405,10 +542,107 @@ class Export:
                 if x:
                     self.fams_of.setdefault(x, []).append(f["id"])
 
+    # --- boční příbuzní v rodinách (SIDE a RODINY) ---
+    def side_families(self):
+        """Do rodin zařadí boční příbuzné: výslovně podle RODINY, jinak podle textu SIDE („syn … (N)“, „bratr … (N)“).
+        Kdo je zařazen, je v souboru jako osoba (klíč „X<pořadí v SIDE>“); ostatní zůstávají jen poznámkou u osoby."""
+        ids = {}
+        for i, s in enumerate(self.SIDE, 1):
+            if s.get("id") and s["id"] not in ids:
+                ids[s["id"]] = f"X{i}"
+        sex_hint = {}
+
+        def ref(x):
+            if isinstance(x, int):
+                return self.canon(x)
+            return ids.get(x)
+
+        def new_fam(h, w, kids):
+            f = dict(id=f"@F{len(self.fams) + 1}@", h=h, w=w, c=list(dict.fromkeys(kids)))
+            self.fams.append(f)
+            return f
+
+        used, rod_ids = set(), set()
+        for rd in self.RODINY:
+            if not isinstance(rd, dict):
+                continue
+            rod_ids |= {x for x in [rd.get("husb"), rd.get("wife"), *rd.get("deti", [])] if isinstance(x, str)}
+            h, w = ref(rd.get("husb")), ref(rd.get("wife"))
+            kids = [c for c in (ref(x) for x in rd.get("deti", [])) if c]
+            members = [m for m in (h, w, *kids) if m]
+            if self.root is not None and not any(isinstance(m, int) for m in members):
+                continue    # --koren: rodina bez nikoho z vybrané větve
+            fam = next((f for f in self.fams if (f["h"], f["w"]) == (h, w) and (h or w)), None)
+            if fam is None:
+                if not ((h or w) and (kids or (h and w))):
+                    continue
+                fam = new_fam(h, w, [])
+            for c in kids:
+                if c not in fam["c"]:
+                    fam["c"].append(c)
+            if rd.get("rozvod"):
+                fam["rozvod"] = True
+            if rd.get("misto"):
+                fam["misto"] = str(rd["misto"])
+            if h and isinstance(rd.get("husb"), str):
+                sex_hint.setdefault(h, "M")
+            if w and isinstance(rd.get("wife"), str):
+                sex_hint.setdefault(w, "F")
+            used |= {m for m in members if isinstance(m, str)}
+        self.index_fams()
+        sibs = {}
+        for i, s in enumerate(self.SIDE, 1):
+            key = f"X{i}"
+            if key in used or s.get("id") in rod_ids or side_group(s):
+                continue
+            rel = side_relation(s)
+            x = self.canon(rel[1]) if rel else None
+            if x is None:
+                continue
+            kind, _, hint = rel
+            fam = None
+            if kind == "child":
+                mine = [f for f in self.fams if x in (f["h"], f["w"])]
+                fam = next((f for f in mine if self.canon(x ^ 1) in (f["h"], f["w"])), mine[0] if mine else None)
+            elif self.famc.get(x):
+                fam = next(f for f in self.fams if f["id"] == self.famc[x][0])
+            else:
+                fam = sibs.get(x) or new_fam(None, None, [x])    # rodiče nejsou známi: rodina jen se sourozenci
+                sibs[x] = fam
+            if fam is None:
+                continue
+            fam["c"].append(key)
+            used.add(key)
+            sex_hint.setdefault(key, hint)
+        self.index_fams()
+        for i, s in enumerate(self.SIDE, 1):
+            key = f"X{i}"
+            if key in self.famc or key in self.fams_of:
+                self.prepare_side(key, s, sex_hint.get(key, "U"))
+                self.side.append(key)
+
+    def prepare_side(self, key, s, hint):
+        given, sur, nsfx, maiden = side_name(s.get("n", ""))
+        events = [e for e in (parse_fact(f, self.places) for f in side_facts(s)) if e and e["tag"] in ("BIRT", "DEAT")]
+        by, dy, died = life_years({"y": ""}, events)
+        text = (s.get("n", "") + " " + (s.get("t") or "")).lower()
+        if died:
+            prot = dy is not None and self.now - dy < PROTECT_DEATH_YEARS
+        else:
+            prot = by is not None and self.now - by < LIVING_BIRTH_YEARS
+        prot = not self.living and (prot or side_protected(s.get("n", ""), self.now) or "žijící" in text or "žijúci" in text)
+        recs = [r for r in s.get("r", []) if r in self.recs]
+        sex = s.get("sex") if s.get("sex") in ("M", "F") else hint
+        self.sidep[key] = dict(s=s, name=(given, sur, nsfx, maiden), recs=recs, sex=sex)
+        self.info[key] = dict(events=events, free=[], marr=[], protected=prot, recent=prot, died=died)
+        if prot:
+            self.stats["protected"] += 1
+            self.stats["rec_protected"].update(recs)
+
     def marriage(self, f):
         """Sňatek páru: fakt „×“ jmenující partnera; z obou vezme nejpřesnější datum a místo."""
         h, w = f["h"], f["w"]
-        if not h or not w:
+        if not h or not w or not isinstance(h, int) or not isinstance(w, int):
             return None, []
         cands = []
         for k, other in ((h, w), (w, h)):
@@ -487,7 +721,8 @@ class Export:
         z = self.recs[key]
         out = [f"{level} SOUR {self.sour_id(key)}"]
         page = f"snímek {z['snimek']} – {z.get('nazev', key)}" if z.get("snimek") not in (None, "") else z.get("nazev", key)
-        out += gtext(level + 1, "PAGE", page)
+        url = self.rec_url(key) if self.url_mode else ""
+        out += gtext(level + 1, "PAGE", url or page)
         hidden = key in self.stats["rec_protected"] and not self.living
         date, ok = ged_date(z.get("datum", ""))
         text = "" if hidden else z.get("shrnuti", "")
@@ -509,18 +744,24 @@ class Export:
             out += img
             if self.full_res and not self.prefer_full and os.path.isfile(os.path.join(ZDROJE, key + ".jpg")):
                 out += self.obje(level + 1, key, z.get("nazev", key) + " (plné rozlišení)", ZDROJE, "plne/")
-        if z.get("odkaz"):
+        if z.get("odkaz") and not self.clean and url != z["odkaz"].strip():
             out += gtext(level + 1, "NOTE", "Odkaz na snímek: " + z["odkaz"])
-        if note:
+        if note and not self.clean:
             out += gtext(level + 1, "NOTE", note)
         if st in QUAY:
             out.append(f"{level + 1} QUAY {QUAY[st]}")
         return out
 
+    def rec_url(self, key):
+        """Adresa snímku zápisu (pole `odkaz`), jinak adresa svazku (`url`); prázdná, když ji zápis nemá."""
+        z = self.recs[key]
+        sv = self.svazky.get(z.get("svazek") or "") or {}
+        return (z.get("odkaz") or sv.get("url") or "").strip()
+
     def sour_id(self, key):
         z = self.recs[key]
         sv = z.get("svazek") or ""
-        sk = sv if sv in self.svazky and not self.source_per_record else "zapis:" + key
+        sk = sv if sv in self.svazky and not (self.source_per_record or self.url_mode) else "zapis:" + key
         if sk not in self.sources:
             self.sources[sk] = f"@S{len(self.sources) + 1}@"
         return self.sources[sk]
@@ -540,7 +781,7 @@ class Export:
             if "lat" in pl and "lon" in pl:
                 out += [f"{level + 2} MAP", f"{level + 3} LATI {coord(pl['lat'], 'N', 'S')}",
                         f"{level + 3} LONG {coord(pl['lon'], 'E', 'W')}"]
-        if e["addr"]:
+        if e["addr"] and not self.clean:
             out.append(f"{level + 1} ADDR {e['addr']}")
         return out, recs
 
@@ -553,16 +794,8 @@ class Export:
             L += [f"1 NAME {'Chráněná osoba' if inf['died'] else 'Žijící osoba'}", f"1 SEX {self.sex(k)}", "1 RESN privacy"]
             L += [f"1 FAMC {x}" for x in self.famc.get(k, [])] + [f"1 FAMS {x}" for x in self.fams_of.get(k, [])]
             return L
-        clean = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", p["n"]).replace("?", "")).strip()
-        parts = clean.split()
-        given, surname = " ".join(parts[:-1]), parts[-1] if parts else ""
-        if len(parts) == 1:
-            given, surname = parts[0], ""
-        L += [f"1 NAME {given} /{surname}/".replace("  ", " ")]
-        if given:
-            L.append(f"2 GIVN {given}")
-        if surname:
-            L.append(f"2 SURN {surname}")
+        given, surname, nsfx = split_name(clean_name(p["n"]))
+        L += name_lines(given, surname, nsfx)
         st = p.get("st", "unk")
         self._cited = []
         by_event, used = self.match_records(k)
@@ -573,40 +806,56 @@ class Export:
                 L += [f"1 NAME {given} /{m[1]}/", "2 TYPE married"]
                 continue
             free_out.append(f)
+        # další podoby jména: česká podoba (cz) a tvary ze zápisů (varianty) jako alternativní jména (TYPE aka)
+        seen = {(given, surname, nsfx)}
+        for alt in ([p["cz"]] if p.get("cz") else []) + list(p.get("varianty") or []):
+            a3 = split_name(clean_name(alt))
+            if a3 not in seen and (a3[0] or a3[1]):
+                seen.add(a3)
+                L += name_lines(*a3, typ="aka")
         L.append(f"1 SEX {self.sex(k)}")
+        deferred = []
         for e in inf["events"]:
+            if self.clean and not (e["date"] or e["plac"]):
+                deferred += by_event.get(id(e), [])   # čistý export: událost bez data a místa se nevypisuje
+                continue
             ev, _ = self.event_lines(e, [], st)
             L += ev
-            if e["tag"] == "DEAT" and e["extra"]:
+            if self.clean:
+                pass
+            elif e["tag"] == "DEAT" and e["extra"]:
                 if inf["recent"]:
                     self.stats["causes_skipped"] += 1
                 else:
                     L += gtext(2, "CAUS", e["extra"])
             elif e["extra"]:
                 e["notes"].append(e["extra"])
-            for n in e["notes"]:
-                L += gtext(2, "NOTE", n)
+            if not self.clean:
+                for n in e["notes"]:
+                    L += gtext(2, "NOTE", n)
             for r in by_event.get(id(e), []):
                 L += self.citation(2, r, st)
+        for r in deferred:
+            L += self.citation(1, r, st)
         for f in free_out:
             low = f.lower()
             if len(f) <= 60 and not re.search(r"\d", f) and not low.startswith(NOT_OCCU):
                 L += gtext(1, "OCCU", f)
-            else:
+            elif not self.clean:
                 L += gtext(1, "NOTE", f)
         for e in inf["marr"]:
-            if not e.get("used"):
+            if not e.get("used") and not self.clean:
                 L += gtext(1, "NOTE", "Sňatek: " + e["raw"].lstrip("× ").strip())
-        if st != "doc":
+        if st != "doc" and not self.clean:
             L += gtext(1, "NOTE", "Původ údajů: " + STATUS.get(st, st))
-        if p.get("note"):
+        if p.get("note") and not self.clean:
             if inf["recent"]:
                 self.stats["notes_skipped"] += 1
             else:
-                L += gtext(1, "NOTE", p["note"])
-        for s in self.SIDE:
-            if self.canon(s.get("k")) != k:
-                continue
+                L += gtext(1, "NOTE", note_text(p["note"]))
+        for i, s in enumerate(self.SIDE, 1):
+            if self.canon(s.get("k")) != k or f"X{i}" in self.side or self.clean:
+                continue    # zařazený boční příbuzný je osoba v rodině; v čistém exportu nezařazení vypadnou
             if not self.living and side_protected(s.get("n", ""), self.now):
                 self.stats["side_skipped"] += 1
                 continue
@@ -631,25 +880,67 @@ class Export:
         L += [f"1 FAMC {x}" for x in self.famc.get(k, [])] + [f"1 FAMS {x}" for x in self.fams_of.get(k, [])]
         return L
 
+    def side_lines(self, key):
+        """Boční příbuzný zařazený do rodiny (SIDE, RODINY) jako osoba @X<pořadí>@; chráněný jen jako „Žijící osoba“."""
+        sd, inf = self.sidep[key], self.info[key]
+        s = sd["s"]
+        L = [f"0 @{key}@ INDI"]
+        links = [f"1 FAMC {x}" for x in self.famc.get(key, [])] + [f"1 FAMS {x}" for x in self.fams_of.get(key, [])]
+        if inf["protected"]:
+            return L + [f"1 NAME {'Chráněná osoba' if inf['died'] else 'Žijící osoba'}", f"1 SEX {sd['sex']}",
+                        "1 RESN privacy"] + links
+        given, sur, nsfx, maiden = sd["name"]
+        if maiden:    # „rozená“: rodné příjmení je hlavní jméno, příjmení po sňatku druhé
+            L += name_lines(given, maiden, nsfx, "birth") + name_lines(given, sur, nsfx, "married")
+        else:
+            L += name_lines(given, sur, nsfx)
+        seen = {(given, sur, nsfx)}
+        for alt in ([s["cz"]] if s.get("cz") else []) + list(s.get("varianty") or []):
+            a3 = split_name(clean_name(alt))
+            if a3 not in seen and (a3[0] or a3[1]):
+                seen.add(a3)
+                L += name_lines(*a3, typ="aka")
+        L.append(f"1 SEX {sd['sex']}")
+        st = s.get("st", "unk")
+        self._cited = []
+        for e in inf["events"]:
+            if self.clean and not (e["date"] or e["plac"]):
+                continue
+            L += self.event_lines(e, [], st)[0]
+        if not self.clean:
+            L += gtext(1, "NOTE", s.get("n", "") + (" – " + s["t"] if s.get("t") else ""))
+        for r in sd["recs"]:
+            L += self.citation(1, r, st)
+        cited, self._cited = self._cited, None
+        if self.cutouts_on_person:
+            for r in dict.fromkeys(cited):
+                L += self.obje(1, r, self.recs[r].get("nazev", r))
+        return L + links
+
     def family_lines(self, f):
         L = [f"0 {f['id']} FAM"]
         if f["h"]:
-            L.append(f"1 HUSB @I{f['h']}@")
+            L.append(f"1 HUSB {rid(f['h'])}")
         if f["w"]:
-            L.append(f"1 WIFE @I{f['w']}@")
-        L += [f"1 CHIL @I{c}@" for c in f["c"]]
+            L.append(f"1 WIFE {rid(f['w'])}")
+        L += [f"1 CHIL {rid(c)}" for c in f["c"]]
         prot = any(x and self.info[x]["protected"] for x in (f["h"], f["w"]))
         if prot:
             L.append("1 RESN privacy")
-        elif f.get("marr"):
-            e = f["marr"]
-            st = "doc" if all(self.P[x].get("st") == "doc" for x in (f["h"], f["w"])) else "prob"
-            ev, _ = self.event_lines(e, [], st)
-            L += ev
-            for n in e["notes"] + ([e["extra"]] if e["extra"] else []):
-                L += gtext(2, "NOTE", n)
-            for r in f["mrecs"]:
-                L += self.citation(2, r, st)
+        else:
+            e = f.get("marr")
+            if e:
+                pair = [x for x in (f["h"], f["w"]) if isinstance(x, int)]
+                st = "doc" if len(pair) == 2 and all(self.P[x].get("st") == "doc" for x in pair) else "prob"
+                ev, _ = self.event_lines(e, [], st)
+                L += ev
+                if not self.clean:
+                    for n in e["notes"] + ([e["extra"]] if e["extra"] else []):
+                        L += gtext(2, "NOTE", n)
+                for r in f["mrecs"]:
+                    L += self.citation(2, r, st)
+            if f.get("rozvod"):
+                L.append("1 DIV Y")
         return L
 
     def documents(self):
@@ -690,7 +981,10 @@ class Export:
                 z = self.recs[key]
                 sv = self.svazky.get(z.get("svazek") or "")
                 title = z.get("nazev", key)
-                if sv:
+                url = self.rec_url(key) if self.url_mode else ""
+                if url:
+                    title += " — " + url    # MyHeritage ukáže odkaz na snímek přímo v profilu
+                elif sv:
                     title += ", " + (sv.get("svazek") or z["svazek"])
                     if z.get("snimek") not in (None, ""):
                         title += f", snímek {z['snimek']}"
@@ -719,7 +1013,7 @@ class Export:
                 L.append(f"2 CALN {m[1].strip()}")
         note = "; ".join(x for x in (sv.get("popis", ""), ("portál " + sv["portal"]) if sv.get("portal") else "",
                                      ("odkaz: " + sv["url"]) if sv.get("url") else "") if x)
-        if note:
+        if note and not self.clean:
             L += gtext(1, "NOTE", note)
         return L
 
@@ -955,6 +1249,15 @@ class Export:
             L += [f"- {k} {self.P[k]['n']}: {c}" for k, c in rozpory]
         return "\n".join(L) + "\n"
 
+    def marriage_place(self, e, misto):
+        """Místo sňatku z RODINY (`misto`): doplní se ke sňatku z faktů, nebo vznikne sňatek jen s místem."""
+        if e and e["plac"]:
+            return e
+        name, entry, left = self.places.find(misto)
+        plac, place = (Places.plac(name, entry), entry) if name and not left else (misto, None)
+        base = e or dict(tag="MARR", date="", date_ok=True, date_text="", addr=None, notes=[], extra="", raw="", year=None)
+        return dict(base, plac=plac, place=place)
+
     def build(self):
         self.load()
         self.prepare()
@@ -966,6 +1269,10 @@ class Export:
             e, recs = self.marriage(f)   # i u chráněného páru – fakty „×“ se tím označí jako použité (nejdou do poznámek)
             if any(x and self.info[x]["protected"] for x in (f["h"], f["w"])):
                 e, recs = None, []
+            if f.get("misto") and not any(x and self.info[x]["protected"] for x in (f["h"], f["w"])):
+                e = self.marriage_place(e, f["misto"])
+            if self.clean and e and not (e["date"] or e["plac"]):
+                e, recs = None, []    # čistý export: sňatek bez data a místa se nevypisuje (zápisy cituje osoba)
             f["marr"], f["mrecs"] = e, recs if e else []
         self.documents()
         verze = ""
@@ -985,6 +1292,8 @@ class Export:
                 L += self.anchor_lines(k) if anchor_only else self.changed_lines(k)
             else:
                 L += self.person_lines(k)
+        for key in self.side:
+            L += self.side_lines(key)
         for f in self.fams:
             L += self.family_lines(f)
         L += self.sources_lines()
@@ -999,7 +1308,7 @@ def main(argv=None):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
-    known = {"--bez-obrazku", "--plne-rozliseni", "--zijici", "--vystup", "--koren", "--prepsat", "--slozka",
+    known = {"--url", "--ciste", "--bez-obrazku", "--plne-rozliseni", "--zijici", "--vystup", "--koren", "--prepsat", "--slozka",
              "--cp-v-miste", "--rozdil", "--se-zmenenymi"}
     out, root = None, None
     if "--vystup" in argv:
@@ -1029,7 +1338,7 @@ def main(argv=None):
     if folder and "--bez-obrazku" in argv:
         sys.exit("--slozka a --bez-obrazku nejdou spolu: složka je pro obrázky; samotný .ged dá --bez-obrazku.")
     ex = Export(with_images="--bez-obrazku" not in argv, full_res="--plne-rozliseni" in argv, living="--zijici" in argv,
-                root=root, cp_in_place="--cp-v-miste" in argv)
+                root=root, cp_in_place="--cp-v-miste" in argv, url="--url" in argv, clean="--ciste" in argv)
     if diff:
         ex.diff_path, ex.with_changed = diff, "--se-zmenenymi" in argv
         if not any(p.get("ged") for p in load_people()["P"].values()):
@@ -1114,6 +1423,8 @@ def main(argv=None):
             print(f"  POZOR: {len(dd['occupied'])} nových osob je na místě, kde strom už někoho má (jiný předek, nebo "
                   f"nespárovaná tatáž osoba): {', '.join(map(str, sorted(dd['occupied'])))} – projděte s uživatelem "
                   "v přehledu změn, než soubor naimportuje.")
+    if ex.side:
+        print(f"  boční příbuzní zařazení do rodin: {len(ex.side)} (SIDE a RODINY)")
     print(f"  {len(ex.persons)} osob, {len(ex.fams)} rodin, {len(ex.sources)} pramenů ({'zápisů' if ex.source_per_record else 'svazků'}), {n_rec} citací zápisů, "
           f"{len(ex.media)} obrázků")
     if folder:

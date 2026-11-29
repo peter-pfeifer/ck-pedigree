@@ -40,6 +40,12 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **GEDCOM:** `ged_export.py` – `--url` (zápis z matriky = zdroj s odkazom na snímku: `PAGE` je adresa, názov zdroja
+  „zápis — adresa“), `--ciste` (bez poznámok, udalosti len s dátumom a miestom, bez bočných príbuzných s neistým
+  vzťahom), alternatívne mená (`cz`, `varianty` → `NAME`/`TYPE aka`; „starší/ml.“ do `NSFX`), poznámka po oddieloch,
+  bočných príbuzných z `SIDE` zaradí do rodín (dieťa, súrodenec) a nový zoznam `RODINY` v `osoby.py` (`id`/`sex` pri `SIDE`,
+  rozvod, miesto sobáša); ochrana žijúcich platí aj tam. Nový `tools/ged_potomci.py` (osoba a jej potomkovia z hotového
+  `.ged`), `kontrola.py` overí `RODINY`. Test `tests/gedcom/test_ck_gedcom.py`.
 - **Drobnosti:** Cloudflare brána prijíma tiež zoznam odpovedí (staršie šablóny s jednou odpoveďou fungujú ďalej);
   `aron_search.py` upozorní, že index môže obsahovať zrušené zväzky (overiť `aron_img.py … info`); šablóna `.gitignore`
   s `export/` (osobné exporty); SKILL.md radí ukladať do gitu konkrétne súbory, nie `git add -A`; `reference/web.md` –

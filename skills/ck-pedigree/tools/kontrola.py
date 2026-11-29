@@ -174,6 +174,31 @@ def main():
                 err.append(f"boční příbuzný '{s.get('n')}' cituje neexistující zápis '{r}'")
         if not (s.get("t") or "").strip():
             warn.append(f"boční příbuzný '{s.get('n')}' nemá text (t) – na webu bude jen jméno")
+    ids = {}
+    for s in SIDE:
+        if s.get("id"):
+            ids[s["id"]] = ids.get(s["id"], 0) + 1
+        if s.get("sex") not in (None, "M", "F"):
+            warn.append(f"boční příbuzný '{s.get('n')}': sex má být M nebo F, ne {s.get('sex')!r} – export GEDCOM ho vynechá")
+    for i in sorted(x for x, n in ids.items() if n > 1):
+        err.append(f"SIDE: id „{i}“ je u více bočních příbuzných ({ids[i]}×) – RODINY by neměly jednoznačný odkaz")
+    for j, rd in enumerate(ns.get("RODINY", []), 1):
+        if not isinstance(rd, dict):
+            err.append(f"RODINY[{j}]: má být dict(husb=…, wife=…, deti=[…]), ne {type(rd).__name__} {str(rd)[:60]}")
+            continue
+        deti = rd.get("deti") or []
+        if not isinstance(deti, (list, tuple)):
+            err.append(f"RODINY[{j}]: deti mají být seznam, ne {type(deti).__name__}")
+            deti = []
+        for kde, x in [("husb", rd.get("husb")), ("wife", rd.get("wife"))] + [(f"deti[{n}]", c) for n, c in enumerate(deti)]:
+            if x is None:
+                continue
+            if isinstance(x, bool) or not isinstance(x, (int, str)):
+                err.append(f"RODINY[{j}] {kde}: má být číslo osoby nebo id z SIDE, ne {x!r}")
+            elif isinstance(x, int) and x not in P:
+                err.append(f"RODINY[{j}] {kde}: osoba {x} v P neexistuje")
+            elif isinstance(x, str) and x not in ids:
+                err.append(f"RODINY[{j}] {kde}: id „{x}“ není u žádného bočního příbuzného v SIDE")
     for a, c in SAME.items():
         if c not in P:
             err.append(f"SAME: {a} -> {c}, ale osoba {c} neexistuje")
