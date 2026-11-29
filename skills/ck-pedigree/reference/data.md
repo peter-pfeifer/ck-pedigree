@@ -74,6 +74,8 @@ P = {
 - `klic`: malá písmena bez diakritiky, `obec_druh_kdo_rok` (druh: krest, snatek, umrti, index, scitani…). Je to i název obrázku.
 - `druh`: N, O, Z, I (index/rejstřík), S (sčítání), J (jiný pramen).
 - `datum` jako v češtině („14. 2. 1890“, „3/1867“, „1797“) – web podle něj řadí.
+- nepovinné (ck-pedigree) `strana` (strana / fólio, napr. „s. 52“) a `ucastnici` (osoby a roly v zápise) – pozri
+  „Účastníci zápisov a prípady kandidátov“ na konci; na web ani do GEDCOM-u nejdú.
 
 ## `svazky.json`
 `{"1a0b2337": {"archiv": "SOA Zámrsk – Sbírka matrik…", "portal": "ARON", "svazek": "N Holice 1880–1900, sign. …",
@@ -264,3 +266,72 @@ Sila spojenia dieťa → rodič: pole `istota` dieťaťa – `istota=dict(otec="
 `fam`, `mh`, `unk`; ďalšie kľúče ako `narozeni`, `snatek`, `umrti` slúžia na poznámku o istote jednotlivých údajov).
 Bez poľa `istota` sa berie stav `st` rodiča; údaj rodiny (`fam`) pri rodičoch a starých rodičoch (čísla do 15) platí
 ako spoľahlivý. Odpojené vetvy (chýbajúce dieťa) hlási `kontrola.py`.
+
+## Účastníci zápisov a prípady kandidátov (ck-pedigree)
+Pre spornú totožnosť, ktorú rozhoduje viac zápisov (menovci, dve rodiny jedného priezviska, kmotri a domy). Nič z toho
+nie je povinné – projekt bez prípadov a účastníkov funguje ako doteraz. Na web ani do GEDCOM-u nejde nič z toho.
+Pravidlá použitia: `reference/metodika.md` → Prípady kandidátov.
+
+**Účastníci zápisu** – nepovinné pole `ucastnici` v `zaznamy.json`, jedna položka = jedna osoba v jednej roli:
+```json
+"ucastnici": [
+ {"id": "u1", "rola": "dieta", "meno": "Joannes", "citanie": "iste"},
+ {"id": "u2", "rola": "otec", "meno": "Wenceslaus Nowak", "citanie": "iste", "obec": "Holice", "dom": "12",
+  "povolanie": "faber", "citacia": "pater Wenceslaus Nowak faber"},
+ {"id": "u3", "rola": "matka", "meno": "Anna", "citanie": "iste"},
+ {"id": "u4", "rola": "kmotor", "meno": "Josephus Nowak (?)", "citanie": "neiste"},
+ {"id": "u5", "rola": "kmotra", "meno": "Ursula", "citanie": "iste",
+  "vztah": {"k": "u4", "opis": "matka", "citacia": "cum matre sua Ursula"}}],
+"strana": "s. 52"
+```
+- `rola`: `dieta`, `otec`, `matka`, `zenich`, `nevesta`, `otec_zenicha`, `matka_zenicha`, `otec_nevesty`,
+  `matka_nevesty`, `kmotor`, `kmotra`, `svedok`, `zomrely`, `manzel`, `manzelka`, `ina` (pri `ina` povinný `opis`,
+  napr. kupujúci, predávajúci, dedič – zmluvy, testamenty, pozemkové knihy).
+- `meno` v tvare zo zdroja (aj s pádom, napr. „Adami“ = Adamov), neisté čítanie „(?)“, nečitateľné „[nečitateľné]“ –
+  nič nedopĺňaj. `citanie` je istota **čítania** (`iste` / `neiste`), nie istota totožnosti.
+- `vztah` – príbuzenstvo, ktoré rola nevystihuje; `k` je ID účastníka, **ku ktorému** sa viaže („so svojou matkou
+  Uršulou“ = matka kmotra u4, nie dieťaťa ani jeho rodičov). Nepovinné `obec`, `dom`, `povolanie`, `citacia`.
+- `strana` – strana alebo fólio zvlášť od `snimek` (číslo v prehliadači) a `odkaz` (číslo v URL sa môže líšiť).
+- Zápis: `python3 -I tools/pripad.py ucastnici <kľúč> pracovni/x.json` (zoznam účastníkov, alebo
+  `{"ucastnici": […], "strana": "…"}`). ID už zapísaných účastníkov ostávajú; pri inom obsahu toho istého ID nástroj nič
+  nezmení a vypíše rozdiel (`--prepis` = prepísať). `zapis.py --sloucit` na to nepoužívaj – nahradí zoznam celý.
+
+**Prípad** – `data/pripady/<id>.json` ku karte v `data/kandidati.md`, ktorá má riadok `- **Prípad:** <id>`:
+```json
+{"id": "holice-novak-8", "karta": "K1", "osoba": 8,
+ "varianty": [["Novák", "Nowak", "Nowack"], ["Josef", "Joseph", "Josephus"]],
+ "kandidati": [
+  {"id": "josef-1820", "nazov": "Josef Novák * 1820, kováč v Holiciach č. 12", "osoba": 16},
+  {"id": "josef-1818", "nazov": "Josef Novák * 1818 Ostřetín", "vylucene": "#31 – zomrel ako dieťa"},
+  {"id": "vaclav", "nazov": "Václav Novák, kováč v Holiciach č. 12", "typ": "suvisiaca"}],
+ "vyskyty": [
+  {"zapis": "holice_snatek_josef_novak_1849", "ucastnik": "u1", "stav": "potvrdeny", "kandidati": ["josef-1820"],
+   "dovod": "ženích z č. 12, kováč", "doklad": "#12"},
+  {"zapis": "holice_krest_jan_novak_1890", "ucastnik": "u4", "stav": "mozny", "kandidati": ["josef-1820"],
+   "dovod": "kmotor – len meno, čítanie neisté"},
+  {"zapis": "holice_krest_jan_novak_1890", "ucastnik": "u2", "stav": "potvrdeny", "kandidati": ["vaclav"],
+   "dovod": "otec dieťaťa, kováč z č. 12", "doklad": "#40"},
+  {"pracovny": "w1", "ucastnik": "p1", "stav": "nepriradeny", "dovod": "iný dom – overiť"}],
+ "pracovne": [
+  {"id": "w1", "druh": "N", "datum": "3. 5. 1852", "svazek": "1a0b2337", "snimek": 61, "strana": "s. 120",
+   "odkaz": "https://…/file/…", "obec": "Holice", "zdroj": "poznámky z čítania, #40",
+   "ucastnici": [{"id": "p1", "rola": "otec", "meno": "Josephus Nowak", "citanie": "neiste", "dom": "45"}]}],
+ "pokrytie": [
+  {"svazek": "1a0b2337", "snimky": "40-80", "stlpce": ["kmotri"], "popis": "krsty 1845–1855", "dennik": [40]},
+  {"svazek": "4c5d6e7f", "popis": "register sobášov (rozsah snímok neznámy)"}]}
+```
+- `kandidati` – kandidáti otázky (`typ` `kandidat`, predvolené) a súvisiace osoby (`suvisiaca` – súrodenec, rodič,
+  ktorých výskyty pomáhajú rozlíšiť). Vylúčený kandidát ostáva s odkazom na dôvod (`vylucene`); záver a argumenty sú
+  v karte. `osoba` (číslo z `P`) slúži len na zobrazenie – nič neprepája.
+- `vyskyty` – priradenie jedného účastníka (zápis alebo pracovný výskyt + ID účastníka): `nepriradeny` (bez kandidáta),
+  `mozny` (jeden alebo viac kandidátov – nie je doklad), `potvrdeny` (práve jeden kandidát + `dovod` + `doklad`).
+- `pracovne` – výskyt, ktorý ešte nie je v `zaznamy.json` (napr. z poznámok dlhého behu): vlastné `id`, `druh`, `datum`,
+  `svazek`, `snimek` (**číslo v prehliadači**, číslo z URL patrí do `odkaz`), `strana` alebo `poradie` na snímke (dva
+  zápisy na jednej snímke sa inak nerozlíšia). Po zápise do `zaznamy.json` doplň `"zapis": "<kľúč>"` – prehľad ukáže
+  výskyt raz, pod trvalým kľúčom.
+- `pokrytie` – cieľové úseky kníh (`snimky`, nepovinne `stlpce`, `dennik` = len tieto čítania). Čo je prečítané, berie
+  nástroj z `rozsahy.jsonl` (`tools/rozsah.py`); bez `snimky` je pokrytie „neurčené“.
+- `varianty` – skupiny rovnocenných tvarov mena pre `pripad.py hladaj` (+ ženské prípony -in, -ová); totožnosť nedokazujú.
+
+Prípad ukladá len kľúče a ID – odkaz, snímku a stranu berie vždy zo `zaznamy.json` a `svazky.json`, takže oprava
+odkazu sa prejaví bez prepisovania prípadu. Kontrola schémy a prepojení: `python3 -I tools/pripad.py kontrola [<id>]`.

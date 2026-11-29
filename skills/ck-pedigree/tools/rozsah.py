@@ -39,6 +39,7 @@ Príkazy (z koreňa projektu):
 import datetime
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,17 +66,133 @@ def nacitaj():
 
 
 def snimky_mnozina(t):
-    vys = set()
-    for cast in str(t or "").replace(" ", "").split(","):
-        if not cast:
+    """Čísla snímok, ktoré záznam isto pokrýva (nečitateľné časti vynechá – pozri snimky_rozbor)."""
+    return snimky_rozbor(t)[0]
+
+
+def _casti(t):
+    """Rozdelí text snímok podľa „,“ a „;“ mimo zátvoriek."""
+    casti, hlbka, akt = [], 0, ""
+    for ch in t:
+        if ch == "(":
+            hlbka += 1
+        elif ch == ")":
+            hlbka = max(0, hlbka - 1)
+        if ch in ",;" and hlbka == 0:
+            casti.append(akt)
+            akt = ""
+        else:
+            akt += ch
+    casti.append(akt)
+    return [c.strip() for c in casti if c.strip()]
+
+
+def _cisla(s):
+    """„27“ alebo „27-100“ → množina čísel; inak None."""
+    m = re.fullmatch(r"(\d+)(?:-(\d+))?", s.replace(" ", ""))
+    if not m:
+        return None
+    a, b = int(m.group(1)), int(m.group(2) or m.group(1))
+    return set(range(a, b + 1)) if a <= b else None
+
+
+def _neskodna(zatvorka):
+    """Poznámka v zátvorke, ktorá nemení rozsah: strana / fólio, alebo že ide o čísla prehliadača („Image“)."""
+    vnutri = zatvorka.strip()[1:-1].strip().lower()
+    return bool(re.match(r"(pag|s|str|fol)\.?\s*\d", vnutri)) or vnutri in ("image", "image v prehliadači")
+
+
+def _rozsah_casti(c):
+    c = c.replace("–", "-").replace("—", "-")
+    cislo = r"(\d[\d\s-]*?)"
+    m = re.fullmatch(r"URL\s*[\d\s-]+\(\s*(?:Sn[íi]mek|Image)\s*" + cislo + r"\s*\)", c, re.I)
+    if m:   # „URL 26-99 (Snímek 27-100)“ → čísla prehliadača
+        return _cisla(m.group(1))
+    m = re.fullmatch(r"(?:Sn[íi]mek|Image)\s*" + cislo + r"\s*(\(.*\))?", c, re.I)
+    if m:   # „Snímek 383-386 (URL 382-385)“, „Image 19 (pag. 28)“
+        z = m.group(2)
+        if z and not (re.fullmatch(r"\(\s*URL[\d\s-]*\)", z, re.I) or _neskodna(z)):
+            return None
+        return _cisla(m.group(1))
+    m = re.fullmatch(cislo + r"\s*(\(.*\))?", c)
+    if m:   # „141-145“, „517-521 (Image)“; „146 (pravá)“, „20-36 (párne)“, „140-143 (celý film)“ → nečitateľné
+        z = m.group(2)
+        if z and not _neskodna(z):
+            return None
+        return _cisla(m.group(1))
+    return None
+
+
+def snimky_rozbor(t):
+    """(množina čísel snímok, zoznam nečitateľných častí textu).
+
+    Čísla prehliadača („Snímek“, „Image“) majú prednosť pred číslom z adresy URL. Ako nečitateľné (v zostave
+    „neurčené“, nikdy „prečítané“) ostanú: čísla len z URL („URL 373-379“, „244 (URL)“ – posun voči prehliadaču
+    nie je známy), časti s poznámkou, ktorá rozsah zužuje alebo mení číslovanie („146 (pravá)“, „20-36 (párne)“,
+    „140-143 (celý film)“), a iný text („vyhľadávanie“, „9506:426“)."""
+    vys, zle = set(), []
+    for cast in _casti(str(t or "")):
+        r = _rozsah_casti(cast)
+        if r is None:
+            zle.append(cast)
+        else:
+            vys.update(r)
+    return vys, zle
+
+
+def neurcene(svazok, od=None, do=None, zaznamy=None):
+    """Nečitateľné časti snímok pri zväzku: [(text, číslo denníka, typ)]; s od/do len tie, ktorých prvé číslo
+    je v rozsahu (alebo nemajú žiadne číslo)."""
+    vys = []
+    for z in (nacitaj() if zaznamy is None else zaznamy):
+        if z.get("svazok") != svazok:
             continue
-        if "-" in cast:
-            a, b = cast.split("-", 1)
-            if a.isdigit() and b.isdigit():
-                vys.update(range(int(a), int(b) + 1))
-        elif cast.isdigit():
-            vys.add(int(cast))
+        for cast in snimky_rozbor(z.get("snimky"))[1]:
+            m = re.search(r"\d+", cast)
+            if od is not None and m and not od <= int(m.group()) <= do:
+                continue
+            vys.append((cast, z.get("dennik"), z.get("typ")))
     return vys
+
+
+def pokrytie(svazok, snimky, stlpec=None, dennik=None, zaznamy=None):
+    """Pokrytie množiny snímok jedného zväzku pre iné nástroje (pripad.py) – rovnaké pravidlá ako zostava.
+
+    Bez stĺpca: {snímka: typ} (cele, cele-cast, stlpce, mena, neuplne, nahlad, index); so stĺpcom: {snímka: ano |
+    cast | pomocnik} ako zostava --stlpec. dennik = množina čísel denníka (len tieto čítania), None = všetky.
+    Výsledok: {"typ": {…}, "dennik": {snímka: {#…}}, "stlpce": {snímka: {…}}, "neurcene": [(text, #, typ)]}."""
+    snimky = set(snimky)
+    zaznamy = [z for z in (nacitaj() if zaznamy is None else zaznamy) if z.get("svazok") == svazok
+               and (dennik is None or z.get("dennik") in dennik)]
+    naj, kto, stl = {}, {}, {}
+    pri = {"ano": 3, "cast": 2, "pomocnik": 1}
+    for z in zaznamy:
+        if stlpec is None:
+            typ = typ_zaznamu(z)
+            sila = PORADIE.get(typ, -1)
+        else:
+            kryje = stlpce_zoznam(z)
+            if z.get("typ") not in ("cele", "mena") or (kryje is not None and stlpec.lower() not in kryje):
+                continue
+            if z.get("kto") != "ja":
+                typ = "pomocnik"
+            elif str(z.get("rozlisenie", "")).startswith(("polov", "50")) or z.get("cast"):
+                typ = "cast"
+            else:
+                typ = "ano"
+            sila = pri[typ]
+        for s in snimky_mnozina(z.get("snimky")) & snimky:
+            stara = naj.get(s)
+            stara_sila = -1 if stara is None else (PORADIE.get(stara, -1) if stlpec is None else pri[stara])
+            if sila > stara_sila:
+                naj[s], kto[s] = typ, set()
+            if naj[s] == typ:
+                kto[s].add(z.get("dennik"))
+            if stlpec is None and typ == "stlpce":
+                stl.setdefault(s, set()).update(stlpce_zoznam(z) or ())
+    od, do = (min(snimky), max(snimky)) if snimky else (None, None)
+    return {"typ": naj, "dennik": kto, "stlpce": stl,
+            "neurcene": neurcene(svazok, od, do, zaznamy) if snimky else neurcene(svazok, zaznamy=zaznamy)}
 
 
 def pridaj(args):
@@ -154,8 +271,14 @@ def zostava(svazok, od, do):
             print(f"  {typ:8} {zhrn(cisla)}")
     chyba = [s for s in range(od, do + 1) if s not in naj]
     print(f"  NEPREČÍTANÉ {zhrn(chyba) if chyba else '–'}")
+    vypis_neurcene(svazok, od, do)
     print("  (prečítané celé = len „cele“; ostatné riadky nie sú dôkaz, že tam zápis nie je –\n"
           "   reference/metodika.md → Evidencia pátrania)")
+
+
+def vypis_neurcene(svazok, od, do):
+    for text, dennik, typ in neurcene(svazok, od, do):
+        print(f"  NEURČENÉ   „{text}“ ({typ}, #{dennik}) – snímky sa nedajú strojovo prečítať; nepočíta sa ako prečítané")
 
 
 def zostava_stlpec(svazok, od, do, stlpec):
@@ -194,6 +317,7 @@ def zostava_stlpec(svazok, od, do, stlpec):
                     print(f"      sn. {s}: {'; '.join(casti.get(s, []))}")
     chyba = [s for s in range(od, do + 1) if naj.get(s) != "ano"]
     print(f"  {'stĺpec NEPREČÍTANÝ':26} {zhrn([s for s in range(od, do + 1) if s not in naj]) or '–'}")
+    vypis_neurcene(svazok, od, do)
     print(f"  Ďalší krok: {'snímka ' + str(chyba[0]) if chyba else 'stĺpec je v celom rozsahu prečítaný'}")
 
 

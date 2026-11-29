@@ -6,9 +6,15 @@ kým sa neobjaví nový doklad. Pri novom náleze kartu doplň (dátum, číslo 
 a druhé manželstvá rieš spolu na jednej karte. Karty číta `tools/uloha.py`: nadpis karty začína `## ` a obsahuje
 číslo osoby v zátvorke, karta má riadok **Stav:** (otvorená karta zabráni, aby nástroj označil otázku za vyriešenú).
 
+Keď otázku rozhoduje viac zápisov a osôb (menovci, dve rodiny jedného priezviska, kmotri a domy), môže mať karta
+nepovinný riadok **Prípad:** s menom súboru `data/pripady/<id>.json` – výskyty osôb v zápisoch, priradenia
+kandidátom a pokrytie kníh; prehľad `python3 -I tools/pripad.py prehlad <id>` (reference/metodika.md → Prípady
+kandidátov). Karta bez tohto riadku funguje ako doteraz.
+
 Vzor karty (v skutočnej karte bez odsadenia):
 
     ## K1 – Otec Jána Nováka (8), * 1850 Holice
+    - **Prípad:** holice-novak-8      (nepovinné – len keď vedieš aj súbor data/pripady/holice-novak-8.json)
     - **Kandidáti:** Josef Novák (16), * 1820, kováč v Holiciach č. 12.
     - **Za:** sobáš 1849 – ženích Josef Novák z č. 12; krstní kmotri Jána sú Novákovci z č. 12.
     - **Proti:** krst Jána otca nemenuje (nemanželský?).

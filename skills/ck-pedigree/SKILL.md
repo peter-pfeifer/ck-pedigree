@@ -122,6 +122,9 @@ Pravidla, která chrání kvalitu:
 - **Evidencia pátrania (ck-pedigree):** „prejdené“ je len rozsah prečítaný celý (náhľad ani index nie sú dôkaz);
   sporné totožnosti na kartách `data/kandidati.md` (zamietnuté sa nevracajú), farnosť v roku udalosti v
   `data/farnosti.json` so zdrojom, istota jednotlivých údajov v poli `istota` – `reference/metodika.md` → Evidencia pátrania.
+  Kartu, ktorú rozhoduje viac zápisov (menovci, dve rodiny jedného priezviska), veď aj ako **prípad**: riadok
+  `- **Prípad:** <id>`, súbor `data/pripady/<id>.json`, osoby a roly v zápisoch `tools/pripad.py ucastnici`, prehľad
+  dokladov, priradení a pokrytia `pripad.py prehlad <id>` (nič nezlučuje ani nemení osoby) – `metodika.md` → Prípady kandidátov.
 - **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
   (jméno, místo, rok). Snadno „objevíš“ něco, co už v datech je.
 - **Zápis do dat:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` přes `python3 -I tools/zapis.py <soubor> <klíč> pracovni/x.json`
@@ -287,7 +290,7 @@ připomeň uživateli, že je může poslat správci skillu:
   v projekte môžu ležať osobné exporty, `.env` s heslami a pracovné súbory (ck-pedigree).
 
 ## Soubory projektu
-`data/`: `STAV.md` (vstupní bod; pravidla používateľa), `plan.md` (jediný plán odložených úloh), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
+`data/`: `STAV.md` (vstupní bod; pravidla používateľa), `plan.md` (jediný plán odložených úloh), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`, `pripady/` (nepovinné prípady ku kartám kandidátov),
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
 `zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
@@ -318,6 +321,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh; chybějící výřezy souhrnně podle archivu (`--obrazky` po zápisech) |
 | `rozsah.py` | evidencia prečítaných rozsahov (`pridaj`, `vypis`, `zostava ZVÄZOK OD DO [--stlpec kmotri]`) – `metodika.md` |
 | `uloha.py` | pred hľadaním: je úloha otvorená, čiastočne hotová, na overenie, alebo vyriešená? – `metodika.md` |
+| `pripad.py` | prípady sporných totožností: `prehlad`, `hladaj` (aj varianty mena), `kontrola`, `ucastnici` (osoby a roly v zápise) – `data.md`, `metodika.md` |
 | `kontrola_plus.py` | rozšírená kontrola: duplicitné čísla, rodič na zlom mieste, veky, zastarané „nenájdený“, istota spojení (`--vsetko`) |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |

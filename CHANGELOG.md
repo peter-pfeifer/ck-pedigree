@@ -8,6 +8,18 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 
 ## Nevydané
 
+- **Prípady sporných totožností – nový `tools/pripad.py`:** ku karte kandidátov (riadok `- **Prípad:** <id>`) súbor
+  `data/pripady/<id>.json` s výskytmi osôb v zápisoch a ich priradením kandidátom (`nepriradeny` / `mozny` /
+  `potvrdeny` s dokladom). `prehlad` ukáže doklady pri kandidátoch, rodičov a manželov len z rolí a výslovných vzťahov
+  v tom istom zápise, vylúčených kandidátov, opakujúce sa mená a domácnosti (len pozorovanie) a pokrytie kníh
+  z `rozsahy.jsonl`; `hladaj` nájde meno aj vo variantoch; `kontrola` overí schému a prepojenia; `ucastnici` zapíše
+  osoby a roly k zápisu (nové nepovinné polia `ucastnici` a `strana` v `zaznamy.json`, ID ostávajú, pri spore zastaví).
+  Nič nezlučuje, nemení osoby ani web a GEDCOM. Inšpirácia: forky VPrazak, srameko (kmotri.py), vmi43 (indexy.py).
+- `rozsah.py`: snímky „URL 26-99 (Snímek 27-100)“ a „Image …“ sa čítajú číslami prehliadača; čo sa nedá strojovo
+  prečítať (len URL, „146 (pravá)“, „20-36 (párne)“), zostava ukáže ako **NEURČENÉ** – predtým to ticho vypadlo
+  a úsek vyzeral ako neprečítaný.
+- `uloha.py`: pri karte s prípadom ukáže príkaz na prehľad; chýbajúci alebo pokazený súbor prípadu ohlási.
+- Šablóna `data/kandidati.md`: vzor karty s riadkom **Prípad:**.
 - Oprava: kontrola novej verzie (`verze.py`) si pamätá aj adresu repozitára – po prechode z pôvodného skillu
   už nehlási 24 hodín verziu zo starého repozitára.
 

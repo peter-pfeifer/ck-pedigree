@@ -103,6 +103,9 @@ alebo s `stlpce=kmotri` vybrané stĺpce), `index`, `nahlad`, `neuplne` (nečita
 čiastočnej snímke. Pred ďalším hľadaním v tej istej knihe: `rozsah.py zostava ZVÄZOK OD DO` ukáže po snímkach najlepšie
 pokrytie a **NEPREČÍTANÉ** medzery (celé čítanie pomocníka, v polovičnom rozlíšení alebo len časti snímky nepočíta ako
 „cele“); pri hľadaní kmotra alebo svedka `… --stlpec kmotri`. Číslo osoby v zátvorke v `hladane` prepojí záznam s osobou.
+Snímky zapisuj číslami z prehliadača; ak sa líšia od adresy URL, `snimky="URL 26-99 (Snímek 27-100)"` – nástroj berie
+čísla prehliadača („Snímek“, „Image“). Čo sa nedá strojovo prečítať (len čísla z URL, „146 (pravá)“, „20-36 (párne)“,
+voľný text), zostava vypíše ako **NEURČENÉ** – nepočíta sa ako prečítané; časť snímky patrí do `cast`, nie do `snimky`.
 
 **`tools/uloha.py` – je to ešte otvorené?** Pred každým hľadaním a pred návrhom ďalšej práce:
 `python3 -I tools/uloha.py 8 krst` (`krst | sobas | umrtie | rodicia`). Vypíše fakty, zápisy, istotu, karty kandidátov,
@@ -116,6 +119,26 @@ neprenáša na celú vetvu (`tools/kontrola_plus.py` ukáže doložené osoby za
 **Karty kandidátov – `data/kandidati.md`.** Každá sporná totožnosť má kartu (Otázka · Kandidáti · Za · Proti ·
 Zamietnuté · Rozhodne · Stav · Denník; vzor je v hlavičke súboru). Zamietnuté hypotézy sa do plánov nevracajú bez
 nového dokladu.
+
+**Prípady kandidátov – `tools/pripad.py`.** Keď kartu rozhoduje viac zápisov (menovci, dve rodiny jedného priezviska
+v jednej knihe, kmotri, domy), veď k nej prípad – riadok `- **Prípad:** <id>` na karte a súbor `data/pripady/<id>.json`
+(schéma a príklad: `reference/data.md` → Účastníci zápisov a prípady kandidátov):
+1. pri zápisoch, ktoré otázku rozhodujú, zapíš účastníkov a roly – `pripad.py ucastnici <kľúč> pracovni/x.json`; meno
+   tak, ako je v zdroji, s neistotou čítania; výskyt, ktorý ešte nie je zápisom, ulož v prípade ako pracovný;
+2. v súbore prípadu priraď výskyty kandidátom: `potvrdeny` len s dokladom (zápis, číslo denníka), inak `mozny` alebo
+   `nepriradeny`; priraďuješ ty, nástroj nič nevyvodzuje;
+3. pred rozhodnutím a pri návrhu ďalšieho hľadania `pripad.py prehlad <id>`; meno vo všetkých tvaroch
+   `pripad.py hladaj <id> <meno> [--rola kmotor] [--obec …]`; po úprave `pripad.py kontrola`.
+
+Pravidlá: **istota čítania a istota totožnosti sú dve rôzne veci** – čitateľné meno môže patriť menovcovi. Rodičov
+a manželov prehľad berie len z rolí a výslovných vzťahov v tom istom zápise a len z potvrdených výskytov; vzťah sa
+viaže k osobe v `vztah.k` (matka kmotra nie je matka dieťaťa ani kandidáta) a záznam o otcovi nedokladá matku.
+Rovnaké meno, priezvisko či dom sú v prehľade len pozorovanie – nič nezlučujú. Pracovné poznámky často nesú číslo
+z URL – do prípadu patrí číslo snímky v prehliadači (`snimek`), URL do `odkaz`. „bez zhody v evidovaných výskytoch“
+hovorí len o zápisoch s účastníkmi, nie o knihe – o tom rozhoduje pokrytie z `rozsah.py`. Nástroj nemení osoby
+(`st`, `istota`, `SIDE`, `RODINY`, `SAME`), karty ani web – zmenu v rodokmeni zapíšeš ty, po súhlase používateľa.
+`uloha.py` pri karte s prípadom ukáže príkaz na prehľad. Staré zápisy sa automaticky neprevádzajú – účastníkov dopĺňaj
+len pri zápisoch, ktoré prípad potrebuje.
 
 **Historické farnosti – `data/farnosti.json`.** Pred otvorením knihy over obec, jej historický názov a **farskú
 príslušnosť v roku udalosti** (fary sa delili a spájali; obec mohla patriť inam než dnes) a ulož so zdrojom:

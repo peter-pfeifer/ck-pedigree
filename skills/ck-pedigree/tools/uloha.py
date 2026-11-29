@@ -117,6 +117,20 @@ def main():
         nadpis = blok.split("\n", 1)[0]
         if re.search(rf"\({k}\)", nadpis):
             print(f"  KARTA: {nadpis}")
+            prip = re.search(r"\*\*Pr[íi]pad:\*\*\s*`?([\w.-]+)`?", blok)
+            if prip:   # prípad s výskytmi osôb v zápisoch (tools/pripad.py) – len informácia, stav úlohy nemení
+                pid, kid = prip.group(1), (re.match(r"## (K\d+)", nadpis) or [None, None])[1]
+                pp = os.path.join(DATA, "pripady", pid + ".json")
+                if not os.path.exists(pp):
+                    print(f"    ⚠ prípad {pid}: súbor data/pripady/{pid}.json neexistuje")
+                else:
+                    try:
+                        pd = json.load(open(pp, encoding="utf-8-sig"))
+                        if not isinstance(pd, dict) or pd.get("id") != pid or pd.get("karta") != kid:
+                            print(f"    ⚠ prípad {pid}: súbor neukazuje späť na kartu {kid} (pole id / karta)")
+                    except ValueError as e:
+                        print(f"    ⚠ prípad {pid}: data/pripady/{pid}.json nejde prečítať ({e})")
+                    print(f"    prípad: {pid} → python3 -I tools/pripad.py prehlad {pid}")
             for riadok in blok.splitlines():
                 if "Zamietnut" in riadok and not riadok.split(":", 1)[-1].strip(" *").startswith("–"):
                     print("   ", riadok.strip()[:250])
