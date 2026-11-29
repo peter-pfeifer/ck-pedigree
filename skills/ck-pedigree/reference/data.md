@@ -1,7 +1,8 @@
 # Formát dat projektu
 
 Všechna data jsou v `data/`. Web se z nich generuje (`npm run data`), nikdy needituj `web/src/data/site.json` ručně.
-Po změnách spusť `python3 -I tools/kontrola.py`. Ukázku vyplněných dat má `SKILL_DIR/template/ukazka/`.
+Po změnách spusť `python3 -I tools/kontrola.py` a `python3 -I tools/kontrola_plus.py` (viz Kontroly dát na konci).
+Ukázku vyplněných dat má `SKILL_DIR/template/ukazka/`.
 Položky do JSON souborů přidávej a měň přes `python3 -I tools/zapis.py` (zachová formát souboru, viz SKILL.md).
 
 ## `osoby.py` – předci
@@ -206,3 +207,27 @@ GEDCOM do existujícího stromu nesloučí a obrázky nenačte.
    FTB při importu nic sám nespojí (ověřeno: ani podle `_UID`), spojení kotev je vždy ruční.
 5. Po Sync znovu Export GEDCOM z FTB do `dokumenty/` (`strom_<datum>.ged`), znovu `--ged-id --zapsat` (nové osoby dostanou `ged`)
    a do `data/STAV.md` zapsat, který strom platí. Bez toho by se příště tvářily jako nové.
+
+## Kontroly dát (ck-pedigree)
+Po každej zmene dát dva nástroje, oba len čítajú:
+
+**`tools/kontrola.py`** – formát a väzby (chýbajúce polia, zväzky, prepisy, odkazy na zápisy, čísla domov, mapa,
+citlivé údaje na webe…). Chýbajúce **výrezy** vypíše súhrnne podľa archívu s radou, ako výrez urobiť (MZA,
+FamilySearch, ZA Opava, SOA Třeboň – zo snímky obrazovky v prehliadači; eBadatelna – `tools/ebadatelna.py`); zápisy,
+pri ktorých výrez ide urobiť hneď nástrojom (ARON, Porta fontium, Matricula, iné), vypíše menami. Chýbajúce rámčeky
+počtom. `--obrazky` vypíše všetko po zápisoch. Poznámka osoby môže byť text alebo zoznam oddielov
+`[(nadpis, text | [odrážky]), …]` – kontrola číta oboje.
+
+**`tools/kontrola_plus.py`** – obsahová kontrola; chyby (kód 1) oprav, upozornenia preveď:
+| Čo hlási | Prečo |
+|---|---|
+| **CHYBA** osoba N je v `osoby.py` dvakrát | Python druhý záznam ticho prepíše – prvý by sa stratil |
+| text „otec/matka X (N)“, ale N nie je v strome rodič ani dieťa osoby; „otec“ s nepárnym číslom | preklep v čísle, alebo osoba na zlom mieste vo vetve |
+| rodič mal pri narodení dieťaťa menej ako ~14 r., matka viac ako ~52, otec viac ako ~75; rodič mŕtvy pred narodením; vek nad 105; **CHYBA** úmrtie pred narodením | zlé ztotožnenie alebo preklep v roku (pri „asi“ a „?“ väčšia tolerancia) |
+| „sňatek nenalezen / sobáš nenájdený“, hoci osoba aj manžel(ka) citujú zápis sobáša | zastaraná poznámka – opraviť text |
+| súhrn „N doložených osôb je oddelených neistým spojením“ (`--vsetko` = zoznam) | doložená osoba za neistým spojením rodič – dieťa: istota vetvy je len taká, ako jej najslabší článok |
+
+Sila spojenia dieťa → rodič: pole `istota` dieťaťa – `istota=dict(otec="doc", matka="prob")` (hodnoty `doc`, `prob`,
+`fam`, `mh`, `unk`; ďalšie kľúče ako `narozeni`, `snatek`, `umrti` slúžia na poznámku o istote jednotlivých údajov).
+Bez poľa `istota` sa berie stav `st` rodiča; údaj rodiny (`fam`) pri rodičoch a starých rodičoch (čísla do 15) platí
+ako spoľahlivý. Odpojené vetvy (chýbajúce dieťa) hlási `kontrola.py`.

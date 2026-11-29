@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Kontrola konzistence dat rodokmenu. Spouštějte po každé větší změně a před stavbou webu.
 
-Použití: kontrola.py
+Použití: kontrola.py [--obrazky]
 Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco chybí, doplnit).
 Návratový kód 1, pokud jsou chyby.
+Chybějící výřezy a rámečky vypíše souhrnně podle archivu (s radou, jak výřez udělat); zápisy, u kterých
+výřez udělat jde hned (ARON, Porta fontium, Matricula, jiné), vypíše jménem.
+  --obrazky   vypíše každý zápis bez výřezu nebo rámečku zvlášť
+Další kontroly (duplicitní čísla, věky, rodič na špatném místě, istota spojení): tools/kontrola_plus.py
 """
 import datetime, json, os, re, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
@@ -14,6 +18,56 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+
+
+OBRAZKY = "--obrazky" in sys.argv
+# Kde a jak výřez udělat – podle archivu zápisu (podmínky archivů viz reference/portaly.md)
+RADA_ARCHIV = {
+    "MZA": "MZA – výřez jen ze snímku obrazovky v prohlížeči",
+    "FamilySearch": "FamilySearch – výřez ze snímku obrazovky v prohlížeči",
+    "ZA Opava": "ZA Opava – výřez ze snímku obrazovky v prohlížeči",
+    "SOA Třeboň": "SOA Třeboň (DigiArchiv) – výřez ze snímku obrazovky v prohlížeči",
+    "SOA Praha (eBadatelna)": "SOA Praha (eBadatelna) – výřez ze snímku uloženého z prohlížeče (tools/ebadatelna.py)",
+}
+VYPSAT_JMENEM = ("ARON (SOA Zámrsk)", "Porta fontium", "Matricula", "jiné")   # výřez jde udělat hned nástrojem
+
+
+def archiv_zapisu(z, svazky):
+    """Archiv zápisu podle odkazu a svazku – kvůli výřezům (kde a jak snímek uložit)."""
+    u = (z.get("odkaz") or "") + " " + json.dumps(svazky.get(z.get("svazek", ""), {}), ensure_ascii=False)
+    for znak, nazev in (("digi.ceskearchivy.cz", "SOA Třeboň"), ("Třeboň", "SOA Třeboň"), ("mza.cz", "MZA"),
+                        ("familysearch", "FamilySearch"), ("matricula", "Matricula"),
+                        ("vychodoceskearchivy", "ARON (SOA Zámrsk)"), ("portafontium", "Porta fontium"),
+                        ("digi.archives.cz", "ZA Opava"), ("soapraha", "SOA Praha (eBadatelna)")):
+        if znak.lower() in u.lower():
+            return nazev
+    return "jiné"
+
+
+def obrazky_souhrn(bez_vyrezu, bez_ramecku, svazky, warn):
+    """Chybějící výřezy a rámečky souhrnně podle archivu; kde výřez jde udělat hned, vypíše zápisy jménem."""
+    skup = {}
+    for z in bez_vyrezu:
+        a = archiv_zapisu(z, svazky)
+        skup.setdefault(RADA_ARCHIV.get(a, a), []).append(z.get("klic", "?"))
+    if bez_vyrezu:
+        warn.append(f"chybí výřez u {len(bez_vyrezu)} zápisů – podle archivu"
+                    + ("" if OBRAZKY else " (po zápisech: kontrola.py --obrazky)") + ":")
+        for a in sorted(skup, key=lambda s: (s not in VYPSAT_JMENEM, s)):
+            kl = skup[a]
+            podrobne = OBRAZKY or a in VYPSAT_JMENEM or len(kl) <= 3
+            warn.append(f"  · {a}: {len(kl)}" + (": " + ", ".join(kl) if podrobne else ""))
+    if bez_ramecku:
+        warn.append(f"chybí rámeček u {len(bez_ramecku)} zápisů s výřezem (tools/ramecek.py)"
+                    + (": " + ", ".join(z.get("klic", "?") for z in bez_ramecku) if OBRAZKY or len(bez_ramecku) <= 3
+                       else " – seznam: kontrola.py --obrazky"))
+
+
+def note_text(n):
+    """Poznámka osoby: řetězec, nebo seznam oddílů [(nadpis, text | [odrážky]), ...] -> prostý text."""
+    if isinstance(n, str) or not n:
+        return n or ""
+    return " ".join(h + ": " + (" ".join(x) if isinstance(x, (list, tuple)) else x) for h, x in n)
 
 
 def jload(name, default):
@@ -116,6 +170,7 @@ def main():
 
     cited = ({r for p in P.values() for r in p.get("r", [])} | {r for s in SIDE for r in s.get("r", [])}
              | {r for h in ns.get("HYPOTEZY", []) if isinstance(h, dict) for r in h.get("zaznamy", [])})
+    bez_vyrezu, bez_ramecku = [], []
     for z in zaz:
         k = z.get("klic", "?")
         for f in ("klic", "druh", "datum", "nazev", "shrnuti"):
@@ -128,13 +183,14 @@ def main():
         if not z.get("odkaz") and not svazky.get(z.get("svazek", ""), {}).get("url"):
             warn.append(f"zápis {k}: chybí odkaz na snímek (pole 'odkaz')")
         if not os.path.exists(os.path.join(ROOT, "vyrezy", k + ".jpg")):
-            warn.append(f"zápis {k}: chybí výřez vyrezy/{k}.jpg")
+            bez_vyrezu.append(z)
         elif k not in hl:
-            warn.append(f"zápis {k}: chybí rámeček (tools/ramecek.py)")
+            bez_ramecku.append(z)
         if k not in prep:
             warn.append(f"zápis {k}: chybí přepis a překlad v data/prepisy.json")
         if k not in cited:
             warn.append(f"zápis {k}: necituje ho žádná osoba (doplnit do 'r' u osoby nebo bočního příbuzného)")
+    obrazky_souhrn(bez_vyrezu, bez_ramecku, svazky, warn)
 
     znamy = [k for k in range(8, 16) if P.get(k, {}).get("st") in ("doc", "prob")]
     chybi = [f"{k} ({P[k].get('n', '?')})" for k in znamy if k not in LINES]
@@ -294,7 +350,7 @@ def main():
     texty = [("ISSUES", i if isinstance(i, str) else " ".join(map(str, i.values() if isinstance(i, dict) else i)))
              for i in ns.get("ISSUES", []) if isinstance(i, (str, tuple, list, dict))]
     for k, p in P.items():
-        text = " ".join(p.get("f", [])) + " " + p.get("note", "")
+        text = " ".join(p.get("f", [])) + " " + note_text(p.get("note", ""))
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]
         texty.append((f"osoba {k}", text + (f" {hranice}" if roky and min(roky) >= 1870 or k < 8 else "")))
     texty += [(f"boční příbuzný {s.get('n')}", s.get("n", "") + " " + s.get("t", "")) for s in SIDE]

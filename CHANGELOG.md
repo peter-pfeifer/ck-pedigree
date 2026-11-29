@@ -21,6 +21,11 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   overuje kľúč servera (prvé spojenie potvrdzuje používateľ cez `--prijmi-kluc`), knižnicu paramiko si nainštaluje sám,
   po nahratí overí, že web chráni rodinná otázka (inak varovanie „web je VEREJNÝ“). Návod `reference/web.md` →
   Vlastný hosting cez FTP/SFTP. Test `tests/nasadenie/test_ftp.py` (miestne FTP, SFTP a web servery).
+- **Kontroly dát:** nový `tools/kontrola_plus.py` – duplicitné čísla osôb (Python by druhú ticho prepísal), rodič
+  na zlom mieste vo vetve podľa textu „otec X (N)“, nepravdepodobné veky a časové rozpory, zastarané „sobáš
+  nenájdený“, doložené osoby za neistým spojením rodič – dieťa (pole `istota`). `kontrola.py` hlási chýbajúce výrezy
+  súhrnne podľa archívu s radou, ako výrez urobiť (`--obrazky` = po zápisoch), a číta aj poznámku rozdelenú na oddiely.
+  Návod `reference/data.md` → Kontroly dát, SKILL.md krok 7. Testy `tests/kontrola/test_plus.py`, `test_vyrezy.py`.
 
 ## 0.11.1 – 25. 11. 2026
 
