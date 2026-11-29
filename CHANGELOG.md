@@ -6,6 +6,11 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## Nevydané
+
+- Oprava: kontrola novej verzie (`verze.py`) si pamätá aj adresu repozitára – po prechode z pôvodného skillu
+  už nehlási 24 hodín verziu zo starého repozitára.
+
 ## 0.12.0 – 29. 11. 2026
 
 Prvé vydanie **ck-pedigree** – upravenej verzie skillu rodokmen 0.11.1 (Jindřich Šaršon). Projekt založený pôvodným

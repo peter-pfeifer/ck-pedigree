@@ -51,7 +51,8 @@ def github():
     try:
         with open(CACHE, encoding="utf-8") as f:
             c = json.load(f)
-        if time.time() - c.get("cas", 0) < DEN and cislo(c.get("verze")):
+        # ck-pedigree: mezipaměť platí jen pro tutéž adresu (po přechodu z jiného skillu nebo s RODOKMEN_VERZE_URL)
+        if time.time() - c.get("cas", 0) < DEN and cislo(c.get("verze")) and c.get("url") == URL:
             return c["verze"]
     except (OSError, ValueError, AttributeError):
         pass
@@ -66,7 +67,7 @@ def github():
     try:
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
         with open(CACHE, "w", encoding="utf-8") as f:
-            json.dump({"cas": time.time(), "verze": verze}, f)
+            json.dump({"cas": time.time(), "verze": verze, "url": URL}, f)
     except OSError:
         pass
     return verze
