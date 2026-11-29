@@ -40,6 +40,11 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **Organizácia práce:** nová šablóna `data/plan.md` – jediný plán odložených a navrhnutých úloh (časti podľa druhu
+  úlohy, hotové do časti 8); `STAV.md` – oddiel Pravidla ako jediné miesto trvalých pokynov používateľa, krátke
+  „Rozpracováno“ (staršie do `STAV_archiv.md`), v prehľade súborov nové súbory evidencie a SOA Třeboň. SKILL.md → Fáze 2 →
+  Organizácia práce: samostatný (nočný) beh bez otázok, priebežný záznam `priebeh.md` a pokračovanie po páde, limit
+  používania, formát návrhov Tvrdenie – Doklad – Úsudok – Stav.
 - **Návody:** praktické postrehy z dlhodobého pátrania. `reference/portaly.md`: nové sekcie Uhorsko a Slovensko (MNL súpisy,
   Hungaricana, kataster, Slovakiana), matriky-index a FONTES; bloky Doplnky pre SOA Třeboň, eBadatelna, ZA Opava, MZA,
   FamilySearch (Image Index, JSON API, registre) a všeobecné tipy pre prehliadač. `reference/matriky.md`: pasce čítania

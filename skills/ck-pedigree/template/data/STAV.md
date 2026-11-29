@@ -19,6 +19,10 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 | `data/udaje_od_rodiny.md` | Co řekla rodina, rodinné dokumenty. |
 | `data/zajimavosti.md`, `data/pribeh.md` | Texty na web. |
 | `data/archivni_dotazy.md` | Co by šlo zjistit jen v archivu. |
+| `data/plan.md` | Jediný plán odložených a navrhnutých úloh (ck-pedigree). |
+| `data/rozsahy.jsonl`, `data/kandidati.md`, `data/farnosti.json` | Prečítané rozsahy, karty sporných totožností, historické farnosti (`reference/metodika.md` → Evidencia pátrania). |
+| `data/digiarchiv_na_stiahnutie.md`, `data/digiarchiv_stiahnute.md` | SOA Třeboň: snímky, ktoré stiahne používateľ, a denník stiahnutí (`tools/trebon_rucne.py`). |
+| `data/STAV_archiv.md` | Staršie záznamy „Rozpracováno“ (tu nechať len posledné). |
 | `data/mista.json`, `data/dokumenty.json`, `data/web.json` | Mapa, rodinné fotky a dokumenty, nastavení webu. |
 | `vyrezy/`, `zdroje/` | Výřezy zápisů pro web (1800 px) a v plném rozlišení. |
 | `dokumenty/` | Rodinné dokumenty a fotky od uživatele (originály). |
@@ -26,6 +30,9 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 | `web/` | Rodinný web. `cd web && npm run nahled` (data + sestavení + náhled); po změně dat stačí `npm run data && npm run build`. |
 
 ## Pravidla
+Jediné miesto **trvalých pokynov používateľa** (ck-pedigree): nový alebo zmenený pokyn sem s dátumom a jeho
+slovami; pamäť Claude Code ich neopakuje, len odkazuje sem. Otvorené úlohy sú v `data/plan.md`.
+
 1. Než něco ohlásím jako nové, prohledám `osoby.py`, `zaznamy.json` a `research_log.md` (jméno, místo, rok).
 2. Údaj je „doloženo“ (doc) jen tehdy, když jsem ho přečetl přímo na snímku. Čtení od pomocníků ověřím sám.
 3. Každé hledání (i neúspěšné) zapíšu do `research_log.md`.
@@ -34,4 +41,5 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 6. Po změně dat spustím `python3 -I tools/kontrola.py`.
 
 ## Rozpracováno (aktualizovat průběžně)
+Len posledné kroky (3–5 záznamov, najnovší hore); staršie presuň do `data/STAV_archiv.md`.
 - (zatím nic)

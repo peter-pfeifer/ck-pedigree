@@ -191,7 +191,37 @@ tolik neubývají.
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
 v 17. století. Zapiš to do `ISSUES`/`archivni_dotazy.md` (náhradní prameny: `metodika.md` → Mrtvé body) a jdi na jinou
-větev. Průběžně aktualizuj `data/STAV.md` („Rozpracováno“), aby šlo kdykoli navázat.
+větev. Průběžně aktualizuj `data/STAV.md` („Rozpracováno“), aby šlo kdykoli navázat; odloženú vetvu zapíš do `data/plan.md`.
+
+### Organizácia práce (ck-pedigree)
+Pri dlhom projekte (stovky osôb, desiatky relácií) sa ľahko stratí, čo platí a čo je otvorené. Preto:
+- **Trvalé pokyny používateľa sú len v `data/STAV.md` → Pravidla** (s dátumom a jeho slovami). Nový alebo zmenený pokyn
+  zapíš hneď tam; pamäť Claude Code ich neopakuje, len odkazuje. Ak sa pokyn týka správania nástroja, poznač ho aj do
+  `poznamky_pro_skill.md`.
+- **Jeden plán – `data/plan.md`.** Každú odloženú alebo navrhnutú úlohu zapíš hneď do správnej časti (krátke kroky, dlhé
+  behy podľa archívu, žiadosti, na overenie, keď bude čas, odložil používateľ, bez čítania); hotovú presuň do časti 8
+  s číslom denníka. Nové samostatné plány nezakladaj. Pred návrhom práce over stav úlohy (`tools/uloha.py`) a neponúkaj
+  vyriešené ani to, čo používateľ odložil.
+- **`STAV.md` → Rozpracováno** drž krátke (posledných 3–5 krokov); staršie presuň do `data/STAV_archiv.md`.
+- **Samostatný (nočný) beh** – keď používateľ povie „pracuj do rána“ alebo „bez otázok“: pracuj do určeného času bez
+  otázok; otázky a sporné miesta zapisuj do `pracovni/otazky.md` (nie do chatu) a ráno ich predlož. Dáta osôb
+  (`osoby.py`) počas behu nemeň – nálezy zapíš ako návrhy. Pri blokácii archívu (403/429/503) na ňom skonči a pokračuj
+  inou prácou zo zadania. Ak používateľ chce pokračovať, kým je čo čítať, neskonči, kým zostáva čitateľný prameň
+  (aj bez indexu, aj s malou šancou); pri úplnom vyčerpaní vymenuj, čo presne je prečítané.
+- **Priebežný záznam dlhého behu:** po každej dokončenej snímke (najneskôr po ~5) pridaj riadok do
+  `pracovni/<beh>/priebeh.md`: čas · kniha · snímka · čo je prečítané (strana, stĺpce) · nálezy · ďalšia snímka.
+  Denník a `tools/rozsah.py` po úsekoch, uloženie do gitu aspoň raz za hodinu. Po prerušení (pád počítača, koniec
+  relácie) pokračuj od posledného riadku a prvou vetou povedz, odkiaľ.
+- **Limit používania:** dlhé behy a pomocníci míňajú limit predplatného. Pred veľkým kolom sa opýtaj, či a do akej
+  hranice smieš pokračovať; ak má používateľ stavový riadok, ktorý čerpanie ukladá do súboru, priebežne ho sleduj.
+  Pri dosiahnutí hranice zastav, zapíš stav (priebeh, plán) a čakaj na pokyn.
+- **Formát návrhov pre používateľa** (ráno po behu, sporné zápisy): každý návrh (N1, N2 …) v `pracovni/otazky.md` má štyri
+  riadky – **Tvrdenie** (čo pridať alebo zmeniť a pri ktorej osobe), **Doklad** (kniha, snímka, zápis, odkaz, prepis
+  rozhodujúcej pasáže), **Úsudok** (čo z toho vyplýva, alternatívy, doc alebo prob a prečo), **Stav** (ČAKÁ / SCHVÁLENÉ
+  dátum + slová používateľa / ZAMIETNUTÉ dátum + dôvod / ZAPÍSANÉ #… / LEN NA VEDOMIE). Pri pokyne „zapíš N1 a N3“ najprv
+  pozri Stav (už zapísané nezapisuj znova a povedz to), po zápise zmeň Stav na „ZAPÍSANÉ #… – čo sa zmenilo“ a vypíš zvyšné
+  návrhy, ktoré ešte čakajú. Pri schválení len časti návrh rozdeľ (N1a, N1b). Desiatky sporných čítaní radšej na stránku
+  s odpoveďami (pozri vyššie, `pracovni/sporna_cteni.json`).
 
 ## Fáze 3 – Zajímavosti a Příběh hlavního rodu
 Podrobně `reference/pribehy.md`. Tohle rodina na webu čte nejradši – nenechávej to na konec.
@@ -242,7 +272,7 @@ připomeň uživateli, že je může poslat správci skillu:
 - Nepřepisuj data bez zálohy v gitu; po větším kroku navrhni uložení (`git add -A && git commit -m "…"`).
 
 ## Soubory projektu
-`data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
+`data/`: `STAV.md` (vstupní bod; pravidla používateľa), `plan.md` (jediný plán odložených úloh), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
 `zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
