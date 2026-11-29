@@ -77,6 +77,13 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Dítě vojáka „chybí“** – mohlo být zapsané ve vojenské matrice pluku, ne ve farní.
 - **Dvojí započtení:** druhopis a originál nejsou dva nezávislé prameny – jeden je opis druhého.
 
+**Doplnky (ck-pedigree):**
+- **Rejstříky/indexy bývajú neúplné** (index oddaných neobsahoval sobáš, ktorý sa našiel čítaním knihy; u sklárov a tovarišov
+  sú sobáše po obciach v knihe). „Nie je v indexe“ zapíš ako „v indexe nenájdené (index neúplný)“, nie ako vylúčenie.
+- **Vek v zápise o úmrtí a sobáši** býva spoľahlivejší než rok narodenia z rodinných údajov: pri neúspešnom hľadaní krstu
+  najprv dopočítaj rok z veku a hľadaj ±2 roky (pozri `matriky.md`, Odhad roků).
+- **Pri dlhom pátraní** ukladaj prečítané po každom kroku (denník, `rozsah.py`), nech sa po páde dá pokračovať presne.
+
 ## Evidencia pátrania (ck-pedigree)
 Pri dlhom pátraní sa ľahko zabudne, čo je naozaj prečítané – a chybné „už sme to prešli, nie je tam“ schová predka
 natrvalo. Preto štyri pomôcky a tri pravidlá.
@@ -163,6 +170,9 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš do `archiv
   na stáří zápisu (zákon 154/1994 Z. z., § 18). Doslovný výpis jen pro úřady; soukromá osoba může v přítomnosti
   matrikáře nahlédnout do knihy a udělat si výpis.
 - Do 1918 Uhry – obce hledej i pod maďarským názvem (Helységnévtár).
+
+- **Online zdroje pre Uhorsko a Slovensko** (MNL súpisy 1715, 1720, 1828, Hungaricana, kataster ÚGKK, Slovakiana
+  sčítanie 1930–1940, reformované fary, maďarská civilná matrika od 1895): `portaly.md` → „Uhorsko a Slovensko“.
 
 **Rakousko (i Vídeň, Burgenland)**
 - **Katolické matriky do 1938** v diecézních archivech, snímky na Matricule (Vídeň, Linec, St. Pölten, Štýrský

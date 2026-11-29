@@ -98,6 +98,18 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
    i podle obce bydliště, ne jen podle fary, a u každé zkontroluj Lokality. **„Nenalezeno“ platí jen pro knihu, která ves
    pokrývá** (skutečná chyba: sňatek „nenalezen“ ve dvou farách, přitom byl ve vesnické knize správné fary).
 
+**Doplnky (ck-pedigree):**
+- **Rok oddielu určuj z najbližšieho „Anno“ na snímke**, nie z poradia snímok (jeden starší odhad sa posunul o ~6 rokov).
+  Rozsah „prečítané roky X–Y“ zapíš až po nájdení nadpisu roka alebo dátumu na okraji, inak sa „nenájdené“ pripíše zlým rokom.
+- **Obec nad zápisom:** v niektorých knihách je riadok s obcou napísaný nad zápisom, nie pod ním. Over podľa prvého
+  riadka strany (strana začína obcou pred prvým zápisom), inak zápis pripíšeš susednej obci.
+- **Dvojstrany nasnímané dvakrát** (susedné snímky zhodné, časté na mikrofilmoch): porovnaj 2–3 susedné snímky a čítaj
+  jednu sériu; celistvosť sleduj podľa poradových čísel zápisov v roku (1, 2, 3 …). Duplikáty zapíš do poznámky k rozsahu.
+- **Register nestačí ani ako „negatív“:** v malých obciach alebo oddieloch (huta, osada) nebolo nemanželské dieťa
+  v registri vôbec – našlo sa čítaním knihy. Pri malej obci čítaj knihu priamo, register len orientačne.
+- **Nemanželské deti a nepokrstené úmrtia** bývajú v prílohe na konci knihy („Proles sine baptismo mortua“ a pod.) –
+  pri hľadaní úmrtia dieťaťa ju prezri.
+
 ## Čtení písma
 - **Rejstřík čti po sloupcích, ne celou dvoustranu naráz.** Při rychlém čtení sloupce příjmení se jméno snadno přehlédne
   (skutečná chyba: „v rejstříku oddaných 1686–1739 není“, a bylo tam třikrát – rod se pak dohledal o tři generace dál).
@@ -129,6 +141,42 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
   (*feria 2da* = pondělí), neděle se jmenují podle introitu (*Dominica Laetare* = 4. neděle postní), takže
   „feria 2da post Dominicam Laetare“ = pondělí po 4. neděli postní; přesné datum dá věčný (liturgický) kalendář pro
   daný rok (Velikonoce se mění).
+
+**Doplnky (ck-pedigree):**
+- **Vek a rok v ručne písaných kolónkach** zväčši na 4–8× a skontroluj proti roku narodenia (chyba: „37 / 1819“ čítané ako
+  „27 / 1829“).
+- **Zameniteľné písmená v kurente:** G × J (aj G × Z, E × K, H × Z, koncové r × s). Pri spornom mene porovnaj písmená
+  **toho istého pisára v tom istom zápise** (dátum „Georgij“, „Jacob“, „July“) a nájdi všetky výskyty mena vrátane
+  dodatkov a splátok. **Pred založením novej osoby z jediného čítania** toto porovnanie urob (chyba: „Georg“ čítané
+  ako „Jorg“ dalo „inú osobu“).
+- **Pf / Pl / Bl:** pri 150 % porovnaj tvar písmen s istým výskytom toho istého pisára (dlhé „f“ so spodnou slučkou × vysoké
+  „l“ bez slučky); pri 50–100 % sa „Plasser“ ľahko prečíta ako „Pfasser“ a vzniknú falošné hypotézy. Dlhé „ſ“ vyzerá ako
+  „p“ („Rosa“ × „Ropa“, aj v registri) – kandidáta over v knihe (vek, rodičia).
+- **Rozdelené priezvisko** na konci riadka („Müh=/ler“ čítané ako iné meno + stav): pozri, čím začína ďalší riadok.
+- **Rod a pád susedných slov** rozhodnú aj pri nečitateľnom mene („dcéra Kat-riny … domkárky“ × „… Vavrinca … domkára“).
+- **Obyčajné slovo čítané ako miesto:** „iezt neyling“ (= neulich, nedávno) nie je obec – pri neznámom „mieste“ uprostred vety
+  skús aj bežné slovo. Skomolené názvy obcí z kurentu over WebSearchom podobne znejúcej obce v okolí.
+- **Pozemkové (trhové) knihy miest nie sú chronologické** a majú viac registrov podľa foliá v rámci skenu – najprv prejdi
+  registre (dajú foliá s hľadaným priezviskom), potom čítaj celé. Dvojstrany stačí na hľadanie mien 50 %, na čítanie 100–150 %.
+- **Kúpne zmluvy:** rolu overiť podľa „Abkhauffer“ / „Verkhauffer“ (často nadpísané) a „von ihme erkhaufft“ × „ihme
+  verkhaufft“ pri 200 %; že kvitanciu predložil N., neznamená, že N. predával.
+- **Úmrtia 18. stor.:** stĺpec „provisus“ (zaopatrený) má iný dátum než úmrtie/pohreb – zaopatrenie nezamieňaj za úmrtie.
+- **Rok na prelome rokov:** pisár v januári často napíše starý rok. Pri takom zápise uveď obe možnosti a rozhodnutie nechaj
+  na používateľovi.
+- **Register (index) písaný neskoršou rukou** môže mená čítať zle. Ak register k strane uvádza iné krstné meno alebo vzťah
+  než zápis, ktorý si priradil, nejde o ten zápis. Dopisované riadky a pozdné registre vždy over v knihe.
+- **Poznámka dobrovoľníka** pri snímke (panel „Index | Poznámky uživatelů“) môže opraviť tvoje čítanie – pred zápisom nálezu
+  ju pozri na tej istej snímke.
+- **Druhé čítanie a opačná chyba:** keď nové čítanie odporuje viacerým nezávislým starším, daj všetky výskyty vedľa seba
+  do jedného obrázka (výrezy pod sebou), kým niečo prepíšeš. Pri druhom čítaní celej knihy v plnom rozlíšení čítaj výrez
+  stĺpcov ženích + nevesta (bez svedkov), hornú a dolnú polovicu strany; ráta sa rodičia a stav „vdovec“, ktoré polovičné
+  čítanie prehliadalo. Pri registri stačí úzky výrez stĺpca mien v plnom rozlíšení.
+- **Rozlíšenie čítania** uveď pri každom „čteno mnou“; „nenájdené“ z polovičných či štvrtinových náhľadov je nespoľahlivé.
+- **Pomocník (subagent):** „nenájdené“ vracia často len preto, že obrázok nezobrazil – slabý negatív, kľúčové snímky prečítaj
+  sám. Mená rodičov číta zle častejšie než dátumy (Johann × Thomas) – over v ďalšom zápise rodiny (krsty detí uvádzajú
+  otca otca).
+- **Strojové čítanie kurentu (TrOCR a pod.)** vymýšľa mená s vysokou „istotou“ aj pri nezmysloch; ako náhradu čítania ho
+  nepoužívaj.
 
 ### Slovníček (lat. / něm. → česky)
 | výraz | význam |
@@ -224,6 +272,18 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
 - Oddací zápis uvádí „narozen dle mat. IV f. 149“ – podle folia najdeš křest jedním stažením (folio ≈ snímek − posun knihy).
 - Čtení pomocníků (subagentů) i jiných nástrojů na čtení písma vždy ověř sám na snímku (princip čtyř očí, SKILL.md → Pomocníci).
 
+**Doplnky (ck-pedigree):**
+- **Priženený muž preberá meno domu:** v 18. stor. sa ženích priženený do domu vdovy alebo dedičky v ďalších zápisoch
+  volá priezviskom domu. Pri hľadaní krstu a úmrtia skús všetky mená a sobáš „cum vidua post defunctum…“.
+- **Vdova často zomrie mimo svojej farnosti**, u dcéry alebo syna. Skús farnosti, kde jej deti v tom čase žili (podľa krstov
+  vnúčat a úmrtí detí), skôr než pridáš ďalšie roky doma.
+- **Sobáš vo fare nevesty, aj mimo susedných far:** domáca matrika môže mať poznámku o nezapísaných sobášoch. Latinský
+  genitív otca bez „filius“ („Matthias Adami Novák“) je bežný a je to výslovné príbuzenstvo.
+- **Sekundárne zdroje** (regionálne weby, miestopisy) sú vodidlo pre staršie generácie. Do dát ich daj s citáciou (autor,
+  názov, URL); stav osoby nemeň bez overenia v matrike alebo pozemkovej knihe.
+- **Domicil nie je pôvod:** pri robotníckych rodinách (cukrovar, huta) hľadaj pôvod v zápise o úmrtí. Zápisy o úmrtí
+  z formulárov po ~1895 často uvádzajú aj dátum narodenia a sobáša – čítaj všetky knihy zomrelých po 1895 na hľadané priezvisko.
+
 ## Technické pasti (macOS, zsh) – napiš je i pomocníkům do zadání
 - Shell je zsh: `for a in "x y z"; do set -- $a` slova nerozdělí (v zsh `${=a}`); `ls F*` bez shody = chyba
   „no matches found“; `echo ====` je chyba (`=` na začátku slova). Složitější smyčky pouštěj přes `bash -c '…'`.
@@ -234,6 +294,13 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
   zmenšené na 1900 px (dvoustrana je jinak nečitelná).
 - Výřez pro web (`vyrez.py`) dělej jen na **čtený zápis** (případně s hlavičkou sloupců), ne na celou dvoustranu –
   na webu by byl nečitelně malý. Celá stránka je v `zdroje/` a na portálu přes odkaz.
+
+**Doplnky (ck-pedigree):**
+- Bez ImageMagicku aj Pillow (macOS): `sips -c V Š --cropOffset Y X in.jpg --out out.jpg` (výrez), `sips -Z 1600` (zmenšenie),
+  `sips -s format jpeg -s formatOptions 90 in.png --out out.jpg` (PNG → JPEG). Text z PDF bez závislostí: PDFKit
+  (`page.string`) cez krátky Swift skript.
+- Riadok v zsh iba s presmerovaním (prázdna premenná + `2>/dev/null`) spustí `cat` a čaká na vstup – úloha na pozadí visí.
+  Nástrojom dávaj `< /dev/null`.
 
 ## Technické pasti (Windows) – napiš je i pomocníkům do zadání
 (Nahrazují první dva body macOS sekce; body o `overit.py` a výřezu platí i tady.)

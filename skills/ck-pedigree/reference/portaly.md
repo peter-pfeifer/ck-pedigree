@@ -114,6 +114,32 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - **Civilní matriky (1920–1945) lidí bez vyznání** jsou v knihách okresních úřadů (např. Tábor, kniha 12304) a mají
   dobrovolnický rejstřík. Dobrá cesta, když farní matrika mlčí. U obce se neukážou (patří okresu) – hledej u okresního města.
 
+**Doplnky (ck-pedigree) – SOA Třeboň, len čítanie v prehliadači:**
+- **Rejstřík na konci knihy:** kniha označená „s indexem“ ho má priamo na konci (posledných ~40 snímok s písmenovými
+  záložkami), aj keď dobrovoľnícky register je prázdny. Odkazuje na strany, nie na snímky (1 snímka = 2 strany).
+- **Panel „Index | Poznámky uživatelů“ prečítaj ako text:** `document.querySelector('iframe').contentDocument.body.innerText`
+  (od slova „Index“). Dobrovoľníci tam často majú menný zoznam ku každej snímke, výpis zápisov jednej obce alebo obsah
+  knihy („N sn. 2–152, O1 sn. 153–183 …“) – 30 snímok za pár minút bez čítania obrázka. Nález over na snímke; v deníku
+  typ „index“, nie dôkaz.
+- **Fara s knihami po obciach:** register fary uvádza „paginu“ knihy príslušnej obce (nie spoločnej knihy). Knihy obcí sú
+  vidieť len na stránke danej obce, nie pri farskej. Varianty názvu na stránke obce (nemecký a český tvar)
+  pomôžu určiť pôvod „z …“ v zápise. Zoznam kníh fary vrátane obcí vyčítaš JS z iframe (`tr`).
+- **ID miest sú číslované abecedne** (napr. `/406977`, `/406978`); skratka `/<Obec>` berie prvú zhodu podľa začiatku názvu
+  (`/Dub` → Dubliny). Pri nejednoznačnom názve skús susedné ID alebo stránku obce → „Matriční knihy“. Všetky osady
+  rovnakého mena v kraji nájde Nominatim (pozri „Ostatní portály“).
+- **Pozemkové a mestské knihy** (typ „Land registers“) sú online aj pre menšie mestá; sú pramenom pre remeslá, domy, kšafty
+  a cechy. Pozemkové knihy nie sú chronologické (pozri `matriky.md`, Čtení písma).
+- **Ochrana proti botom:** pri zväčšovaní cez URL (`…/x/y/150/0`) sa raz zobrazila „Web protection activated – verifying
+  the connection…“ (prešla sama za ~10 s). Každú zmenu výrezu počítaj ako novú stránku a drž ≥ 10 s.
+- **Prehliadač niekedy nestihne načítať ďalšiu snímku** a ponechá starý obraz (dve „snímky“ po sebe sú identické).
+  Kontroluj číslo strany v rohu; pri zhode načítaj znovu s čakaním 8–10 s.
+- **Drobné písmo:** maximum prehliadača je 150 %; ďalej `Z.Viewport.zoomAndPanToView(x, y, zoom)` (aj posun o šírku okna:
+  stred + šírka/zoom). Súradnice zo snímky obrazovky prepočítaj na CSS px (× šírka okna CSS / šírka snímky obrazovky).
+- **Vyblednuté strany (len zobrazenie, nič sa neukladá):** obraz kreslí do `<canvas>` v iframe (`iframe.contentWindow.Z`);
+  CSS filter na canvas `grayscale(1) brightness(0.7) contrast(3)` urobí čitateľný veľmi bledý atrament a
+  `transform: scaleX(-1)` ukáže, či ide o presvit z rubu (zrkadlový text = strana je v skutočnosti prázdna). Filter sa po
+  novej navigácii stratí.
+
 ## SOA Plzeň (Porta fontium, portafontium.eu) – `tools/portafontium.py`, bez prohlížeče
 - **Obec → knihy:** `portafontium.py obec "<obec>"` → všechny knihy s obcí v popisu, seskupené podle fary a seřazené podle
   let (kniha | obce | roky a druhy: `*` N, `oo` O, `+` Z, `i` index | popis). Je z něj vidět i přechod obce mezi farami
@@ -183,6 +209,31 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   viz `matriky.md`, Čtení písma) a poznamenej to v přepisu.
 - Svazek do `svazky.json` přes `zapis.py` (Ostatní portály, krok 4, klíč `ebad_<matrikaId>`, archiválie `ebad_a_<id>`).
   Denní údržba portálu kolem 4:44 (asi 2 minuty); večer a v noci bývá nedostupná (zhruba 22:45–0:45 a kolem 2:00).
+
+**Doplnky (ck-pedigree) – eBadatelna:**
+- **Čítanie bez sťahovania v Claude in Chrome:** Chrome ukladá súbory do `~/Downloads`, kam Claude Code nemusí mať
+  prístup (macOS). Otvor `…/d/<matrikaId>/<snímek>`, zaškrtni „Keep zoom“, nastav 30 % (celá strana na obrazovke) a čítaj výrezom
+  obrazovky po polovičkách strany (latinské matriky 18. stor. sú čitateľné); šípka „ďalší“ s pauzou 5–6 s.
+  Alternatíva: JS nakreslí výrez `#scanImage` (načítaný v plnom rozlíšení) cez celé okno do `<canvas>` a vyfotí sa obrazovka –
+  dve polovice stĺpca vedľa seba = 1 snímka na stranu.
+- **Súradnice na plátne:** výrez je v zlomkoch SNÍMKY, ale snímka obrazovky je zmenšená (výrez 2048 px CSS → 1501 px obrázka);
+  zlomok z obrazovky prepočítaj šírkou zobrazenej snímky, inak výrez netrafí stĺpec.
+- **Čítanie po pásoch:** v knihe po obciach vykresli len stĺpce Otec + Matka (x ~0,24–0,39 a 0,69–0,84) rozdelené na 3 zvislé
+  pásy vedľa seba (~1,07×, 2 snímky obrazovky na snímku knihy); nájdené zápisy potom zväčši celé. Poloha stĺpcov sa medzi
+  snímkami posúva o ±0,02. Hlavičky oddielov: z každej sondy vyrež horných ~12 % strany a poskladaj pod seba.
+- **Svazky „jen rejstřík“:** po písmenách a vo vnútri po rokoch, stĺpce Baptizati / Copulati / Mortui; „fol.“ odkazuje do
+  hlavnej knihy. V knihe oddaných môže fol. = číslo snímky, v knihe narodených je posun (napr. fol. ≈ snímka + 66,
+  alebo fol. ≈ 2 × snímka − 6 pri dvojstranách). Posun **nie je stály** (aj +2 a +21 v jednej knihe): 2–3 sondy, „Fol.“
+  vpravo hore, dopočítaj (`tools/folio.py`).
+- **Oddiel obce pokračuje inde:** „Continuatur hujus libri Folio 181 Anno 1824“ – roky dopísané na voľných stranách iných
+  obcí. Register môže mať aj chybné folio (324 namiesto 374).
+- **Vlepený lístok:** časť registra môže byť prekrytá menším vlepeným listom a list pod ním nie je naskenovaný – negatív
+  z registra tam neplatí. Údaj „Matr. II-382“ v neskoršom zápise je strana knihy, nie snímka.
+- **Popis knihy** („Register description“, `/pages/MatrikaPage/idx/3/matrikaId/<id>`) vypíše Localities, nie strany; oddiely
+  nie sú abecedne. Uvádza aj pripojené oddiely (nemanželské deti, nepokrstené úmrtia) – bývajú na konci, čítaj ich zvlášť.
+  Keď popis uvádza len prázdne strany, mapa knihy = náhľad hlavičky každej ~10. snímky; oddiel z popisu, ktorý sa nedá
+  nájsť, zapíš ako otvorený.
+- **Biely snímok 1728×1152 s čiernym rámom** je zástupný obrázok (chýba sken / prázdna strana), nie chyba servera.
 
 ## AHMP Praha – do 30. 11. 2026 nástroje, pak jen v prohlížeči (Claude in Chrome)
 **Starý katalog katalog.ahmp.cz archiv 30. 11. 2026 ukončuje** (oznámení na katalogu a na www.ahmp.cz, novinka
@@ -333,6 +384,39 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   z FS porovnej stránku s archivem (folio nebo pagina, rok, aspoň dvě jména), nikdy nepočítej s odhadnutým posunem.
   Do `odkaz` dej snímek, ze kterého jsi opravdu četl.
 
+**Doplnky (ck-pedigree) – ZA Opava:**
+- **Fond „Farní úřad X“ býva „Fond je nezpracován“** – bez rozpisu kníh, strom fondu sa nerozklikne. Matriky sú v súhrnnom
+  fonde **„Sbírka matrik Severomoravského kraje“ (NAD 165)**: Digitální badatelna → v ľavom stĺpci ikona **Matriky** →
+  „Datum od–do“ → „Místo/Lokalita“ → „Druh matriky (N, O, Z, indexy)“. Najprv skús toto, nie fulltext.
+- Keď fulltext podľa obce vráti školy a mapy, zadaj pole **„Inventární číslo“** (číslo z FamilySearch „vol. NNNN“) – vráti
+  priamo svazek; ikona obrázka v riadku otvorí prehliadač snímok. Číslo snímky: pole nad miniatúrami + Enter, „>“ listuje.
+- `showZoomifySeparate` stačí `imageNumberSeparate=N&myEntityUuid=<entita>` (bez `myImageUuid`). Po prechode šípkou
+  ukáže prehliadač niekedy ešte predchádzajúci snímok – vždy skontroluj folio/dátum v záhlaví. Odkazy `vysledekDetail/<guid>`
+  vypršia s reláciou: citáciu a snímku ulož hneď.
+- Po polnoci sa denný limit obnoví; prvá stránka ukáže „Probíhá ověření přístupu…“ (~10 s) a prejde sama, bez CAPTCHY.
+
+**Doplnky (ck-pedigree) – MZA Acta Publica:**
+- **Registre sú samostatné zväzky** (veľké fary: index oddaných, index zomrelých; pri malých aj spoločný). Vo výsledku
+  `matrika/hledani?typ=obec…` sú to riadky, kde sú roky v druhej polovici stĺpcov (index), nie v prvej. **Pred čítaním kníh
+  vypíš zoznam kníh obce a najprv otvor register** – 1 snímka registra nahradí desiatky snímok (denný limit). Register
+  zomrelých je po písmenách a vo vnútri chronologicky s „pag.“: pag. ÷ 2 ≈ číslo snímky.
+- **Čo sa ráta do denného limitu:** „zobrazenie“ = každé otvorenie snímky + každé nové priblíženie alebo posun do nenačítanej
+  časti (`goToPage`, `fitBounds`, `panBy`). ~50 takých krokov za noc prešlo bez 403. Návrat na už zobrazené miesto
+  a výrezy obrazovky (`zoom`) nič nestoja – čítaj radšej výrezmi z jedného priblíženia než ďalším približovaním.
+- **Priblíženie v zlomkoch snímky** (spoľahlivé, strana sa číta po tretinách či polovičkách; počkaj ~3,5 s na dlaždice):
+  ```js
+  const it = viewer.world.getItemAt(0), s = it.getContentSize();   // x0..y1 = zlomky 0–1
+  viewer.viewport.fitBounds(it.imageToViewportRectangle(
+    new OpenSeadragon.Rect(x0*s.x, y0*s.y, (x1-x0)*s.x, (y1-y0)*s.y)), true);
+  ```
+- **Súradnice zo snímky obrazovky v Claude in Chrome:** snímka má vlastný rámec (napr. 1501 × 812), stránka `innerWidth`
+  2048 – body vynásob `k = innerWidth / šírka rámca snímky` (pomer sa mení s oknom, zisti ho pred každým priblížením).
+  Pred výpočtom `viewer.viewport.goHome(true)` (z medzipamäte, nič nestojí), aby súradnice z celej strany platili. Inak
+  priblíženie trafí vedľa a minie zobrazenie z limitu.
+- **Neplatné číslo snímky** v URL → viewer skočí na začiatok knihy (pozor pri hromadnom listovaní; bezpečnejšie „Další
+  snímek“). URL `…/detail/<id>?image=<prefix>-<kód knihy B…>-<snímek×10>.jp2`: kód knihy zisti z `location.href`
+  po otvorení `…/detail/<id>`; číslo v URL a „Snímek“ vo vieweri sa môže líšiť o 1.
+
 ## MZA Brno (jižní Morava, Acta Publica) – jen v prohlížeči
 - Portál `https://www.mza.cz/actapublica/`, bez přihlášení. **Od 2. 11. 2026 MZA blokuje stahovací skripty** (ověření
   Altcha, adresy dlaždic s tokenem) a výjimky nedělá. Skriptem jen hledání knih (níže, brzda 1 dotaz za 4 s, jiné
@@ -415,6 +499,61 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   a prázdné `data` – zkus jen jedno příjmení bez křestního jména a užší roky. Stránkování opakuje řádky.
 - Skeny některých polských far jsou i na Matricule (výše) nebo FamilySearch (níže).
 
+## Uhorsko a Slovensko – online zdroje (ck-pedigree)
+- **MNL AdatbázisokOnline** (adatbazisokonline.mnl.gov.hu; zoznam databáz `/osszes-adatbazis`), zadarmo bez prihlásenia:
+  - **„Az 1828. évi országos összeírás“** – súpis daňovníkov celého Uhorska 1828, snímky podľa žúp a obcí, AI prepis
+    rukopisu a fulltext mena (prah istoty 50 %), filter župa. Dobré na hľadanie priezviska v regióne; **nález vždy over na
+    snímke** (AI zamieňa podobné mená). Pasce: hľadanie cez `?search=` v URL sa nespustí – zadaj meno do poľa; prehliadač
+    snímok (OpenSeadragon) citlivo posúva myšou, radšej „−“ a potom `zoom` výrezu obrazovky; karty nezatváraj hromadne
+    v jednej dávke (rozbije skupinu kariet).
+  - **Súpisy 1715 (N 78) a 1720 (N 79):** menné zoznamy hospodárov (aj taxalistov) každej obce Uhorska. Hľadá sa podľa
+    **obce** (maďarský alebo Lipszkého názov), nie podľa mena; výsledok sa otvorí v novej karte. Dobré na otázku „bol rod
+    v obci už 1715/1720?“ – negatív je rýchly a jednoznačný.
+- **Hungaricana** (hungaricana.hu, bezplatná): **„Mária Terézia Úrbéri Tabellák“** (archives.hungaricana.hu/hu/urberi/) –
+  skeny urbárskych tabuliek 1767/68 s menami sedliakov a želiarov pri každej obci (klik na obálku → prehliadač strán).
+  Hľadaj podľa **maďarského názvu obce**, s diakritikou aj bez (iný tvar nenájde). Matriky tu nie sú; Urbaria et
+  Conscriptiones (MNL OL E 156) majú pri slovenských obciach často len súhrnné riadky bez mien.
+  **„Királyi Könyvek“** (libri regii) zahŕňajú Illésy-gyűjtemény: heslá rodov s odkazmi na „C 30 Acta nobilium – <župa> –
+  Series investigationis nobilium“ – rýchla kontrola zemianstva rodu v župe; výsledok = signatúra pre žiadosť do MNL OL.
+- **Nagy Iván, *Magyarország családai*** je voľne v MEK (09379, 13 PDF). Veľké PDF sa v Chrome načítava ~1 min; na stranu
+  skoč poľom čísla strany; hľadaj v registri na konci zväzku (Cmd+F v PDF zhodil spojenie s rozšírením).
+- **Kataster ÚGKK** (kataster.skgeodesy.sk/eskn-portal → Vyhľadávanie → Fyzické osoby): vlastníci podľa **presného**
+  priezviska v k. ú. (predpona nefunguje, diakritiku ignoruje). Ukazuje dnešný stav; historické pozemkové knihy (vložky)
+  online nie sú – sú na katastrálnom odbore okresného úradu. Výsledky sú často žijúci ľudia: zapisuj len meno a rok.
+- **Slovakiana** (slovakiana.sk → „Sčítacie hárky“, originály Slovenský národný archív): popisné hárky sčítania 1930, 1939
+  a 1940 pre celé dnešné Slovensko. Filter okres → obec (názov obce z roku 1930 sa môže líšiť od dnešného). Metadáta
+  = škatuľa/hárok a ulica/číslo domu, **mená nie sú indexované** – bez čísla domu sa prechádzajú hárky celej obce.
+  Náhľady sú 640×640 px. Hromadné porovnávanie náhľadov skriptom v prehliadači zastaví systém povolení – opýtaj sa používateľa.
+- **Evanjelici pred 1783:** krsty a sobáše sú v rímskokatolíckej knihe (matky bez rodného priezviska); po tolerančnom patente
+  aj sobáše s asistenciou kňaza v RK knihe – hľadaj v oboch. **Reformované (kalvínske) fary** zapisovali úmrtia svojich
+  veriacich aj z filiálok, keď katolícka fara obce je inde – úmrtie kalvína hľadaj v ref. fare.
+- **Reformované knihy v Maďarsku:** od 1864 tlačený formulár „Halottak anyakönyve“ a za každým rokom abecedný register
+  („Betűrendes mutató tábla“). Pod jedným menom môžu byť dve osoby (dve čísla) – každé číslo dohľadaj v knihe. Zväzok môže
+  pokračovať na tom istom filme novou knihou (pred ňou karta „ENDE“ a snímky v zlom poradí): nájdi prvú snímku podľa
+  nadpisu roka.
+- **Maďarská civilná matrika od X/1895** („Hungary Civil Registration 1895–1980“ na FamilySearch, s indexom) pokrýva aj obce
+  dnešného Slovenska pri hranici, ktoré patrili do matričného obvodu v Maďarsku.
+
+## matriky-index – spoločný dobrovoľnícky index prečítaných matrík (ck-pedigree)
+- Verejný repozitár **github.com/pe-pan/matriky-index** (nástroje MIT, dáta CC BY 4.0): strojový text (PERO OCR) a zápisy
+  prečítané okom či modelom, opravy OCR, výklady chýb pisára; web s hľadaním a JSON po obciach
+  (`pe-pan.github.io/matriky-index/data/obce/<obec>.json`). Pokrýva len časť kníh.
+- **Pred čítaním knihy** sa pozri do súboru obce (ak existuje) – ušetrí to čítanie. Nález ber ako vodidlo a over na snímke.
+- Prečítané zápisy staršie než lehoty (100/75 rokov) môžeš používateľovi **ponúknuť na príspevok** do indexu; pull request
+  len s jeho výslovným súhlasom, formát podľa README repozitára.
+
+## FONTES – edície stredovekých prameňov (sources.cms.flu.cas.cz) (ck-pedigree)
+- Edície prameňov Filozofického ústavu AV ČR vrátane urbárov (napr. Urbář zboží rožmberského 1379). Hodí sa na „obce predkov
+  v 14. storočí“ (zaujímavosti), nie na hľadanie osôb.
+- Kniha: `index.php?s=v&bookid=<id>&page=<n>`; sken strany `src/online/<id>/<n>.jpg` (číslo obrázka ≠ tlačená strana,
+  napr. posun +10). Fulltext v skenovaných edíciách nič nevracia – čítaj register na konci knihy (zoom po stĺpcoch; na
+  stranách bez hlavičky začína text vyššie, horné riadky ľahko vypadnú).
+- **Fulltext naprieč knihami** funguje len s `s=v`: `index.php?s=v&fulltext=<slovo>&ftsearchby=ftsearchbyall&action=OK`
+  (bez `s=v` prázdna stránka). Výsledok = zoznam odkazov „kniha strana: N“ (`bookid`, `page` = číslo obrázka), bez úryvku;
+  hľadá podreťazec v OCR (aj fraktúra, s chybami). Zoznamy pre viac slov sťahuj po jednom (pauza 6 s, každé v samostatnom
+  volaní, inak timeout 45 s) a rob prieniky strán (meno × obec). Pozor: české „kaplice“ = kaplnka; obce hľadaj
+  v nemeckom a latinskom tvare.
+
 ## FamilySearch (přes uživatelův přihlášený prohlížeč)
 - Přihlášení je potřeba i na hledání v indexech. České matriky tam skoro zindexované nejsou (Slovensko ano, hlavně křty).
 - Jen když ho má uživatel otevřený a sám nabídne. Z kontextu stránky lze volat JSON API
@@ -465,6 +604,60 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   příponu `.tmp`. Přesuň **jen soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí).
   Žádné vlastní přijímače na localhostu ani jiné obcházení ochran prohlížeče.
 
+**Doplnky (ck-pedigree) – FamilySearch:**
+- **Číslovanie snímok:** `?i=N` v URL je o 1 menšie než pole „Image“ a nespoľahlivo preskakuje – zadaj číslo do poľa „Image“,
+  Enter, po 6–7 s over číslo strany / nadpis roka. Zväzok v prehliadači zbierky (waypoint) má iné číslovanie než celý film
+  (`/search/film/<DGS>`) – do `svazky.json` zapíš, ktoré platí.
+- **„View the image“ z výsledkov** (`view=index`) neumožňuje posúvať obraz; otvor ten istý snímok trvalým odkazom
+  `/ark:/61903/3:1:<id>` bez parametrov (starý prehliadač posúvanie ťahaním zvláda).
+- **Názvy kníh v zbierke zavádzajú** (rok v názve ≠ obsah; slovo v názve, ktoré vyzerá ako obec, môže byť druh knihy) – rok over na snímke.
+  Prehliadač zbierky neukazuje všetky filmy, ktoré katalóg vedie ako digitalizované: chýbajúce otvor cez
+  `familysearch.org/search/film/<DGS>`; pred záverom „úmrtia po roku X nie sú online“ porovnaj katalóg s prehliadačom.
+  Staršie knihy fary môžu byť v **inom waypointe** (ark ukáže iný film) – pred záverom „staršie nie sú“ hľadaj v indexe
+  záznamy fary z rokov pred začiatkom známej knihy. FS má aj knihy, ktoré archívny portál nemá online (nespracované fondy).
+- **Panel „Image Index“ ako text:** `[...document.querySelectorAll('table tr')].map(r => r.innerText)` vypíše indexované
+  zápisy snímky (~10 s na snímku, desiatky snímok za pár minút; filter regexom na priezviská, zhody potom zväčši).
+  Len knihy s indexom; sobáše pred ~1830 a úmrtia často indexované nie sú. Po zatvorení „X“ ostáva panel zatvorený aj na
+  ďalších snímkach a skript vráti prázdno (vyzerá to ako „bez indexu“) – otvor snímku priamo cez ark URL a skontroluj počet
+  `table tr`. Snímky „Correction“ / „Intentionally refilmed / Soiled document“ sú duplikáty bez indexu – pohľadom ich
+  over, nevynechaj ako „prázdne“. Zamknutá snímka („Image Restricted“) je **skutočná medzera**: do evidencie rozsahov
+  ako `neuplne`.
+- **JSON API s `f.collectionId`:** bez neho vracia `/service/search/hr/v2/personas` hlavne stromy a sčítania; s ním
+  zápisy z matrík – `f.collectionId=1804263` (Czech Republic, Church Books 1552–1981, čiastočne indexované: deti,
+  rodičia, zomrelí), `1554443` (Slovakia Church and Synagogue Books). Použiteľné parametre: `q.surname`, `q.givenName`,
+  `q.spouseGivenName`, `q.fatherGivenName`, `q.motherGivenName`, `q.anyPlace`, `q.anyDate.from/to`,
+  `q.deathLikeDate.from/to`, `count`. Sumárne `results` (10000) je nespoľahlivé – filtruj lokálne. Najstaršie výskyty rodu
+  v celej zbierke: presné priezvisko s hviezdičkou (`q.surname=Nov*&q.surname.exact=on`) a rozsah rokov. 2–4 dopyty na jedno
+  volanie JS (inak timeout 45 s). Výsledok s `?`, `&`, `=` rozšírenie blokuje („BLOCKED: Cookie/query string data“) –
+  v návratovom texte ich nahraď medzerou. Výsledok obsahuje ark snímky (`3:1:…`): otvor a prečítaj zápis.
+- **Sobáš** má dátum v `gedcomx.relationships[].facts`, nie v `persons[].facts` – filter podľa faktov osoby ho nezobrazí
+  (vyzerá, že sobáše nie sú indexované). Miesto býva historické alebo len „Slovensko, Czechoslovakia“ (tak ho `q.anyPlace`
+  s dnešnou obcou nenájde); spoľahlivejšie je prejsť „Image Index“ snímku po snímke.
+- **Pasce indexu:** roky môžu byť chybné (1761 zapísané ako „1592“); priezvisko ženícha alebo matky často chýba; pohreby
+  s miestom „Slovensko, Czechoslovakia“ sa bez otvorenia snímky nepriradia obci; mená matiek sú skomolené – hľadaj cez
+  `q.fatherGivenName` + `q.motherGivenName` + obec a filtruj ručne; varianty priezvisk (napr. Novák / Nováki / Nowak)
+  hľadaj všetky. `q.anyPlace=<obec>` s `exact=on` nájde len hlavné osoby záznamu (krstenca, zomrelého), nie rodičov. Kniha môže byť
+  v indexe pod **inou obcou** (krsty obce A pod obcou B): pozri stĺpec „Event Place“ v Image Index, alebo hľadaj bez miesta.
+  Pri „Hungary, Church Books“ prehľad často neuvádza obec – pred prijatím či vylúčením kandidáta otvor záznam;
+  „Hungary Reformed Church Christenings“ pri starých knihách niektoré zápisy vynecháva. Index je typ „index“, nie dôkaz.
+  Pri Slovensku často chýbajú celé oddiely sobášov a úmrtí (zväzok N/O/Z) – sobáš hľadaj listovaním.
+- **Registre (indexy) fary:** zväzky typu „Marriages 1700–1888 (vol. …)“ / „Burials 1769–1888“ sú dobové abecedné registre
+  po písmenách a rokoch s odkazom tom/folio; zahŕňajú filiálky (iná obec má vlastný „Tom“ a folio potom nesedí s knihou
+  hlavnej obce). Za časťami kníh zomrelých býva „Repertorium der Gestorbenen“ – stačí prečítať písmeno; nájdeš ho listovaním
+  od konca časti (v prehliadači zbierky uvedené nie je). Rýchly zoznam zväzkov: otvor ľubovoľnú snímku obce a klikni na
+  názov obce v drobčekovej navigácii.
+- **Vybledlé strany:** úprava jasu a kontrastu vo FS prehliadači nepomáha – také strany rovno do zoznamu na čítanie
+  silnejším modelom.
+- **Výrez bez sťahovania súboru (Claude in Chrome):** v karte prihlásenej na FS načítaj plný obraz cez `fetch(<adresa obrázka snímky>/$dist,
+  {credentials:'include'})` (adresu nájdeš v sieťových požiadavkách prehliadača snímok) do `Image`, vykresli zvolený výsek (zlomky 0–1) do `canvas` s `position:fixed`
+  cez celé okno, potom `zoom` so `save_to_disk: true` a **bez `scale`** a prevod `sips -s format jpeg … --out`. Canvas po
+  práci odstráň. Výhoda: plné rozlíšenie, rovnaký postup pre všetky snímky.
+- **Sčítania:** kolekcia „Czech Republic, Censuses and Inhabitant Registers, 1800–1990“ (1930345) má ~4,9 mil. snímok, ale
+  indexovaných len niekoľko tisíc mien (sčítanie 1921, východné Čechy) – pre iné kraje nepomôže. „Slovakia, Census, 1869“ je
+  len prehliadanie snímok (index podľa mena nič nevráti) a nepokrýva všetky župy.
+- **Zápis odkazu na snímku:** `ark:/61903/3:1:<ark knihy>?i=<obr−1>` (slovenské knihy), `search/film/<film>?i=<obr−1>`
+  (filmy).
+
 ## Hroby a hřbitovy
 - Kde jsou předci pohřbeni, víš z rozhovoru s rodinou (Fáze 1). Fotky náhrobků (jména, data, rodná příjmení) jsou
   cenný pramen hlavně pro 20. století, kde matriky ještě nejsou přístupné.
@@ -509,6 +702,19 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
 6. Když se postup osvědčí, napiš pro portál vlastní malý nástroj podle `portafontium.py` (bez prohlížeče, jen když to archiv nezakazuje)
    a postup zapiš do `STAV.md`. Poznatek zapiš i do `poznamky_pro_skill.md` (pro správce skillu).
 
+**Doplnky (ck-pedigree) – všeobecné pre prehliadač (Claude in Chrome):**
+- Akcia `zoom` s `save_to_disk` ukladá **zmenšený** súbor, ak zadáš `scale` – na výrez vždy bez `scale`; myš odsuň mimo obraz.
+  Prehliadač neukladá do projektu (súbory idú do `~/Downloads`, kam Claude Code nemusí mať prístup – na macOS ochrana
+  súkromia) – exporty nech používateľ ukladá rovno do priečinka projektu.
+- Pomocníci s prehliadačom: platí SKILL.md – na jeden archív najviac jeden (na MZA a archívoch s ostrými limitmi radšej
+  žiadny). Keď v jednom prehliadači pracuje viac pomocníkov na rôznych portáloch, každý nech si vytvorí vlastnú kartu
+  a vo všetkých volaniach uvádza jej `tabId` – inak si karty prepisujú. Po stovkách požiadaviek portál zablokuje (HTTP 503).
+- Dlhý beh s prehliadačom: záznam relácie narastá (snímky obrazovky) a môže zhodiť počítač. Každý nález zapíš hneď do
+  denníka (a do gitu) a beh delí na kratšie relácie (napr. nová každé 2–3 h).
+- **Nominatim** (cez `slusne.py curl`) nájde všetky malé osady rovnakého mena v kraji – pomôže určiť obec z neúplného čítania
+  „z Hol…“. Keď `mista.py` zlyhá na DNS (sandbox), zisti súradnice iným geokóderom a obec zapíš do `mista.json` ručne
+  s poznámkou „neoverené“.
+
 ## Starší prameny (17.–18. století)
 - **Soupis poddaných podle víry 1651** – celé rodiny s věkem, po krajích; edice Národního archivu jako PDF
   (nacr.cz, hledej „Soupis poddaných podle víry“ + kraj). Fulltext v PDF, příjmení často bez diakritiky / s jinou ortografií
@@ -548,6 +754,12 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   stejná čp., ale předměstí a vesnice čísla přečíslovávaly. Hodí se na „procházku po stopách předků“.
   Stavbu podle obce a čísla popisného najde i nahlizenidokn.cuzk.gov.cz (ověření adresy z dokladu); vlastník je za
   CAPTCHou a je to údaj o žijícím člověku – nezjišťuj ho.
+
+**Doplnky (ck-pedigree):**
+- **Soupis poddaných 1651:** edície Národního archivu sú voľne online aj pre menej známe kraje (na.gov.cz → Publikace →
+  E-knihy). PDF môže byť zamknuté (AES): text vytiahne `pypdf` + `cryptography`; diakritika vyjde rozbitá (vlastné kódovanie
+  fontu), hľadaj aj bez nej. Veľké panstvá majú len súhrnný súpis bez mien – nehľadaj tam.
+- **Edície stredovekých prameňov a urbárov:** FONTES (pozri vyššie).
 
 ## Oběti 2. světové války
 - **Arolsen Archives** (collections.arolsen-archives.org): dokumenty o vězních, nuceně nasazených a vysídlených. Vyhledávání

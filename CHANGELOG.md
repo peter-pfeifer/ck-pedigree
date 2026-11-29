@@ -40,6 +40,10 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   snímku / stiahnutá bez výrezu / mimo zoznamu. Návod `reference/portaly.md` → SOA Třeboň (aj číslo „Snímek“ vs. adresa,
   zákaz automatického sťahovania, výrezy na rodinnom webe, koniec písomných rešerší od 24. 11. 2026); hláška brzdy
   `slusne.py` už neradí ukladať snímky obrazovky. Test `tests/trebon/test_trebon_rucne.py`.
+- **Návody:** praktické postrehy z dlhodobého pátrania. `reference/portaly.md`: nové sekcie Uhorsko a Slovensko (MNL súpisy,
+  Hungaricana, kataster, Slovakiana), matriky-index a FONTES; bloky Doplnky pre SOA Třeboň, eBadatelna, ZA Opava, MZA,
+  FamilySearch (Image Index, JSON API, registre) a všeobecné tipy pre prehliadač. `reference/matriky.md`: pasce čítania
+  písma a hľadania; `reference/metodika.md`: neúplné indexy a odkaz na zdroje pre Uhorsko.
 
 ## 0.11.1 – 25. 11. 2026
 
