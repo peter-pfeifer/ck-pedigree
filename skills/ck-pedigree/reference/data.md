@@ -40,6 +40,10 @@ P = {
 - `r` klíče zápisů ze `zaznamy.json`; přidávej je `python3 -I tools/zapis.py odkaz <číslo> <klíč> [<klíč> …]` (u `SIDE`
   místo čísla část jména) – nástroj zachová zbytek souboru a ověří, že zápis existuje. `st` viz `matriky.md`: `doc` přečteno v matrice, `prob` pravděpodobné,
   `fam` od rodiny (i strom, který si rodina vede sama, např. GEDCOM z jejího MyHeritage), `mh` cizí strom z internetu, `unk`.
+- `istota=dict(krest=…, narozeni=…, snatek=…, umrti=…, otec=…, matka=…)` – nepovinné (ck-pedigree): istota **jednotlivých**
+  údajov tými istými hodnotami ako `st`. `st` hovorí o osobe ako celku, `istota` o tom, čo presne je doložené – napr.
+  krst doc, ale otec len prob. `otec`/`matka` = istota väzby dieťa → rodič (číta ju `kontrola_plus.py` a `uloha.py`).
+  Doložený údaj neprenášaj na celú vetvu: doložený praprarodič za neistým spojením je stále neistý predok.
 - `LINES = {8: ("Novákové", "Kováři z Holic…"), …}` – jen čísla 8–15; název rodu = příjmení v množném čísle. Vyplň hned, jak znáš pradědečka nebo prababičku – bez LINES web neukáže rody a nepřijde rada k příběhu.
 - `SIDE` – sourozenci a další příbuzní: `dict(k=<číslo předka>, n="Josef Novák (1865–1920)", t="text", r=[klíče])`.
 - `ISSUES` – dvojice `("Otázka", "Vyřešeno: … / Hypotéza: … / Otevřené: …")` → stránka „Co hledáme“ (vyřešené se skryjí).

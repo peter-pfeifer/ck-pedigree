@@ -80,6 +80,8 @@ Podrobný postup čtení: `reference/matriky.md`. Archivy: `reference/portaly.md
 prameny mimo ČR: `reference/metodika.md`.
 
 Základní smyčka pro každou osobu:
+0. **Pred hľadaním over, či úloha nie je hotová:** `python3 -I tools/uloha.py <osoba> krst|sobas|umrtie|rodicia` a pri
+   knihe, ktorú už niekto otváral, `tools/rozsah.py zostava <zväzok> <od> <do>` (`reference/metodika.md` → Evidencia pátrania).
 1. **Vyber cíl a začni od nejmladšího zápisu.** Vezmi nejmladšího předka bez dokladu a hledej jeho **nejmladší
    známou událost**: úmrtí (ve 20. století uvádí datum a místo narození i rodiče), pak sňatek (rodiče a bydliště obou
    snoubenců), a teprve z nich křest. **Nikdy nehledej křest naslepo** po stovkách snímků bez rejstříku, když je známé
@@ -104,7 +106,8 @@ Základní smyčka pro každou osobu:
       klíč zápisu k existující osobě přidej `python3 -I tools/zapis.py odkaz <číslo osoby | část jména z SIDE> <klíč>`.
    Nová obec předků → `tools/mista.py pridej "Obec"` (mapa), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
-   a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
+   a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže). Rozsah zapisuj v troch kategóriách
+   (prečítané celé / len náhľad / nie v indexe) a každé čítanie aj do evidencie: `python3 -I tools/rozsah.py pridaj …`.
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
    výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
 7. Spusť `python3 -I tools/kontrola.py` a oprav chyby. Potom `python3 -I tools/kontrola_plus.py` – duplicitné čísla osôb,
@@ -112,6 +115,9 @@ Základní smyčka pro každou osobu:
    spojením rodič – dieťa; chyby oprav, upozornenia preveď (podrobne v `reference/data.md` → Kontroly dát).
 
 Pravidla, která chrání kvalitu:
+- **Evidencia pátrania (ck-pedigree):** „prejdené“ je len rozsah prečítaný celý (náhľad ani index nie sú dôkaz);
+  sporné totožnosti na kartách `data/kandidati.md` (zamietnuté sa nevracajú), farnosť v roku udalosti v
+  `data/farnosti.json` so zdrojom, istota jednotlivých údajov v poli `istota` – `reference/metodika.md` → Evidencia pátrania.
 - **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
   (jméno, místo, rok). Snadno „objevíš“ něco, co už v datech je.
 - **Zápis do dat:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` přes `python3 -I tools/zapis.py <soubor> <klíč> pracovni/x.json`
@@ -263,6 +269,8 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `mista.py` | místa pro mapu (OpenStreetMap) |
 | `napady.py` | náměty na zajímavosti z dat |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh; chybějící výřezy souhrnně podle archivu (`--obrazky` po zápisech) |
+| `rozsah.py` | evidencia prečítaných rozsahov (`pridaj`, `vypis`, `zostava ZVÄZOK OD DO [--stlpec kmotri]`) – `metodika.md` |
+| `uloha.py` | pred hľadaním: je úloha otvorená, čiastočne hotová, na overenie, alebo vyriešená? – `metodika.md` |
 | `kontrola_plus.py` | rozšírená kontrola: duplicitné čísla, rodič na zlom mieste, veky, zastarané „nenájdený“, istota spojení (`--vsetko`) |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |

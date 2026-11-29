@@ -26,6 +26,12 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   nenájdený“, doložené osoby za neistým spojením rodič – dieťa (pole `istota`). `kontrola.py` hlási chýbajúce výrezy
   súhrnne podľa archívu s radou, ako výrez urobiť (`--obrazky` = po zápisoch), a číta aj poznámku rozdelenú na oddiely.
   Návod `reference/data.md` → Kontroly dát, SKILL.md krok 7. Testy `tests/kontrola/test_plus.py`, `test_vyrezy.py`.
+- **Evidencia pátrania:** `tools/rozsah.py` (čo je prečítané – `data/rozsahy.jsonl`, typy cele/mena/index/nahlad/neuplne,
+  vybrané stĺpce, zostava s medzerami NEPREČÍTANÉ, pokrytie jedného stĺpca), `tools/uloha.py` (pred hľadaním: OTVORENÁ /
+  ČIASTOČNE HOTOVÁ / OVERIŤ / VYRIEŠENÁ podľa istoty, zápisov, kariet, rozsahov, denníka a farností), pole `istota` pri
+  osobe, karty kandidátov `data/kandidati.md` a historické farnosti `data/farnosti.json` (nové v šablóne; staršie projekty
+  ich dostanú pri aktualizácii), pravidlo troch kategórií rozsahu. Návod `reference/metodika.md` → Evidencia pátrania,
+  `reference/data.md` (istota), SKILL.md (krok 0 a 6, pravidlá kvality). Testy `tests/evidencia/`.
 
 ## 0.11.1 – 25. 11. 2026
 

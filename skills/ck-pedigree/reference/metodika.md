@@ -77,6 +77,46 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Dítě vojáka „chybí“** – mohlo být zapsané ve vojenské matrice pluku, ne ve farní.
 - **Dvojí započtení:** druhopis a originál nejsou dva nezávislé prameny – jeden je opis druhého.
 
+## Evidencia pátrania (ck-pedigree)
+Pri dlhom pátraní sa ľahko zabudne, čo je naozaj prečítané – a chybné „už sme to prešli, nie je tam“ schová predka
+natrvalo. Preto štyri pomôcky a tri pravidlá.
+
+**Tri kategórie rozsahu** – pri každom hľadaní (v denníku, v hlásení používateľovi) rozlišuj zvlášť:
+1. **Prečítané celé** – každý zápis v rozsahu prečítaný v čitateľnom zväčšení (ak len niektoré stĺpce, napíš ktoré).
+   Len toto je „prejdené“.
+2. **Len náhľad** – bez zväčšenia, len nadpisy, roky, čísla strán, alebo prelistované kvôli jednému menu. Nie je prejdené.
+3. **Nie v indexe** – negatívny výsledok len z registra alebo indexu (dobového, FamilySearch, dobrovoľníckeho). Nie je
+   dôkaz. Medzery v rozsahu uveď ako **neprečítané**; čítanie pomocníka označ „(pomocník)“ a do kategórie 1 ho zaraď
+   až po overení. Vetva je vyčerpaná, až keď je celý relevantný rozsah v kategórii 1.
+
+**`tools/rozsah.py` – čo je prečítané.** Po každom čítaní (aj neúspešnom) jeden záznam do `data/rozsahy.jsonl`:
+`python3 -I tools/rozsah.py pridaj svazok=… snimky=140-152 roky="I/1777–XII/1779" typ=cele rozlisenie=plne kto=ja
+hladane="krst Jána Nováka (8)" vysledok=nenajdene dennik=40`. Typy: `cele` (celé zápisy), `mena` (len stĺpec mien,
+alebo s `stlpce=kmotri` vybrané stĺpce), `index`, `nahlad`, `neuplne` (nečitateľná strana); `cast="ľavá strana"` pri
+čiastočnej snímke. Pred ďalším hľadaním v tej istej knihe: `rozsah.py zostava ZVÄZOK OD DO` ukáže po snímkach najlepšie
+pokrytie a **NEPREČÍTANÉ** medzery (celé čítanie pomocníka, v polovičnom rozlíšení alebo len časti snímky nepočíta ako
+„cele“); pri hľadaní kmotra alebo svedka `… --stlpec kmotri`. Číslo osoby v zátvorke v `hladane` prepojí záznam s osobou.
+
+**`tools/uloha.py` – je to ešte otvorené?** Pred každým hľadaním a pred návrhom ďalšej práce:
+`python3 -I tools/uloha.py 8 krst` (`krst | sobas | umrtie | rodicia`). Vypíše fakty, zápisy, istotu, karty kandidátov,
+prečítané rozsahy, posledné zmienky v denníku a farnosti a navrhne stav OTVORENÁ / ČIASTOČNE HOTOVÁ / OVERIŤ /
+VYRIEŠENÁ. VYRIEŠENÁ len pri istote `doc` s dokladom (pri rodičoch osobitne otec aj matka); zhoda mena bez istoty dá
+najviac OVERIŤ (pozrieť zápis, nie navrhovať ako hotové). Vyriešené úlohy používateľovi nenavrhuj.
+
+**Pole `istota`** pri osobe (`reference/data.md`) – istota jednotlivých údajov a väzieb na rodičov; doložený údaj sa
+neprenáša na celú vetvu (`tools/kontrola_plus.py` ukáže doložené osoby za neistým spojením).
+
+**Karty kandidátov – `data/kandidati.md`.** Každá sporná totožnosť má kartu (Otázka · Kandidáti · Za · Proti ·
+Zamietnuté · Rozhodne · Stav · Denník; vzor je v hlavičke súboru). Zamietnuté hypotézy sa do plánov nevracajú bez
+nového dokladu.
+
+**Historické farnosti – `data/farnosti.json`.** Pred otvorením knihy over obec, jej historický názov a **farskú
+príslušnosť v roku udalosti** (fary sa delili a spájali; obec mohla patriť inam než dnes) a ulož so zdrojom:
+`{"obec": "Lučice (Lutschitz)", "obdobie": "do 1784", "fara": "Kaplice", "knihy": "SOA Třeboň, Kaplice 4",
+"zdroj": "zápisy „Lutschitz“ v knihe Kaplice 4 čítané mnou (#55)", "overene": true}` (zoznam takých objektov; úprava
+nástrojom na úpravu súborov). Neoverenú farnosť (podobné mená obcí) neotváraj naslepo. `uloha.py` ukáže farnosti
+obcí, ktoré sú vo faktoch osoby, a neoverené označí.
+
 ## Mrtvé body – co zkusit, v tomto pořadí
 - **Před 1784 (staré matriky chybí nebo nestačí):** 1. starší společné knihy N/O/Z přečíst celé (nejen rejstřík)
   → 2. gruntovní knihy panství → 3. sirotčí knihy, svatební smlouvy → 4. tereziánský katastr (1713–57) → 5. soupis
