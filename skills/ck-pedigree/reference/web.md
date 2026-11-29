@@ -144,6 +144,65 @@ zkus v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_
   v prohlížeči a ten to přes obyčejné http (mimo localhost) nedovolí – přihlášení by nefungovalo.
 - CapRover: `npm run deploy-caprover` (vyžaduje nainstalovaný a přihlášený `caprover` CLI).
 
+## Vlastný hosting cez FTP/SFTP (ck-pedigree)
+Pre používateľa, ktorý má vlastnú doménu alebo subdoménu u bežného webhostingu (Apache) a prístup cez SFTP, FTPS
+alebo FTP. Web sa nahrá príkazom `npm run nasadit-ftp` (ve složce `web/`): export s `--nasazeni`, build
+a `tools/nasadit_ftp.py`.
+
+**Predpoklady na hostingu** (over s používateľom, prípadne v administrácii hostingu):
+- **Apache s `.htaccess`** (mod_rewrite, AllowOverride) – rodinnú otázku stráži `web/dist/.htaccess`, ktorý export
+  vyrobí zo šablóny `web/htaccess.sablona`. Bez neho by bol web verejný.
+- **HTTPS** na doméne (zvyčajne Let's Encrypt v administrácii) – prihlasovacia stránka funguje len cez https.
+- Web v **koreni domény alebo subdomény** (`rodokmen.domena.sk`), nie v podpriečinku (`domena.sk/rodokmen/`).
+
+**Prístupové údaje** zapíše používateľ sám do súboru `.env` v koreni projektu (je v `.gitignore`). **Claude súbor
+`.env` nečíta, nevypisuje ani nevypĺňa** – dá používateľovi len vzor:
+```
+FTP_PROTOKOL=sftp
+FTP_HOST=sftp.hosting.sk
+FTP_PORT=22
+FTP_USER=meno
+FTP_PASSWORD="heslo"
+FTP_DIR=/cesta/k/priecinku/webu
+WEB_URL=https://rodokmen.domena.sk
+```
+| Premenná | Význam |
+|---|---|
+| `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD` | povinné (heslo netreba pri `SFTP_KEY`) |
+| `FTP_PROTOKOL` | `sftp` / `ftps` / `ftp`; bez neho SFTP, keď je port 22 alebo sú v súbore premenné `SFTP_…`, inak FTPS |
+| `FTP_PORT` | predvolený 22 (SFTP), inak 21 |
+| `FTP_DIR` | priečinok webu na serveri; bez neho priečinok po prihlásení (nástroj ho vypíše – podľa toho sa doplní) |
+| `WEB_URL` | adresa webu – po nahratí nástroj overí, že ho chráni rodinná otázka |
+| `SFTP_KEY`, `SFTP_KEY_HESLO` | prihlásenie SSH kľúčom namiesto hesla |
+| `FTP_TLS`, `FTP_TLS_OVERENIE`, `FTP_TLS12` | len FTP/FTPS: `FTP_TLS=0` = nešifrované FTP (len keď inak nejde), ďalšie pri problémoch s certifikátom alebo chybou 522 |
+
+Iné názvy, ktoré nástroj tiež pozná: `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD`, `SFTP_DIR`, `SFTP_PORT`, `FTP_SERVER`,
+`FTP_USERNAME`, `FTP_LOGIN`, `FTP_PASS`, `FTP_PWD`, `FTP_PATH`, `FTP_REMOTE_DIR`, `SSH_KEY`. Keď niečo chýba,
+nástroj vypíše len **názvy** kľúčov, ktoré našiel (nikdy hodnoty).
+
+**Prvé nahratie cez SFTP:** nástroj kľúč servera ešte nepozná – vypíše jeho odtlačok (`ssh-ed25519 SHA256:…`)
+a skončí. Používateľ ho porovná s údajom hostingu (alebo sa ho opýta) a až potom spustí
+`npm run nasadit-ftp -- --prijmi-kluc`. **Claude odtlačok nikdy nepotvrdzuje sám** – je to ochrana pred podvrhnutým
+serverom, ktorému by inak poslal heslo. Kľúč sa uloží do `web/.sftp_known_hosts`; keď sa neskôr zmení, nástroj
+zastaví a nič nepošle. Knižnicu paramiko (SFTP) si nástroj pri prvom použití sám nainštaluje do `.venv-nasadenie`.
+
+**Čo nástroj robí:** nahrá len súbory zmenené od posledného nahratia (záznam `web/.ftp_stav.json`), zmaže len súbory,
+ktoré tam predtým nahral sám (cudzie súbory na serveri nechá), `.htaccess` a prihlasovaciu stránku nahrá ako prvé,
+každý súbor pod dočasným menom a potom ho premenuje, pri výpadku sa pripojí znova a po prerušení pokračuje.
+Pred nahratím odmietne web bez `.htaccess` s rodinnou otázkou. Na konci (s `WEB_URL`) overí, že úvodná stránka aj
+obrázok bez prihlásenia vracajú rodinnú otázku (401); ak nie, skončí kódom 2 s varovaním **„web je VEREJNÝ“** –
+vtedy web zo servera zmazať a vyriešiť s hostingom `.htaccess`.
+
+**Prepínače:** `--skusobne` (nič nenahrá, len vypíše plán; `.env` nečíta – to smie Claude spustiť kedykoľvek),
+`--vsetko` (nahrá všetko znova), `--nemazat`, `--bez-overenia`, `--url ADRESA`, `--prijmi-kluc`. Skúšobný beh
+ručne: `python3 -I tools/slusne.py tools/nasadit_ftp.py --skusobne` (hlídač sítě priame spustenie nástroja so sieťou
+zamietne). Nasadenie len so súhlasom používateľa, ako pri Cloudflare a Netlify.
+
+**Časté chyby:** „Server odmietol prihlásenie“ → meno/heslo v `.env`; „Certifikát … sa nedá overiť“ → na Macu
+„Install Certificates.command“ z priečinka Pythonu, alebo názov servera z certifikátu; „nepodporuje šifrované FTPS“
+→ skúsiť `FTP_PROTOKOL=sftp` (port 22); chyba 522/425 pri prenose → `FTP_TLS12=1`; „Priečinok FTP_DIR … neexistuje“
+→ opraviť cestu podľa priečinka, ktorý nástroj vypísal po pripojení.
+
 ## Úpravy vzhledu
 Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`.
 Barvy rodů jsou v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` (`BASE`). Upravuj jen na přání uživatele

@@ -206,7 +206,9 @@ Podrobně `reference/web.md`. Ve zkratce:
 ## Fáze 5 – Zveřejnění (volitelné, jen se souhlasem)
 Výchozí je **Cloudflare** (zdarma, bez limitu nasazení): `npx -y wrangler@4 login`, název adresy do `web.json`
 (`cloudflare.nazev`) a `npm run nasadit-cloudflare` – postup v `reference/web.md`. Kdo už má web na Netlify, pokračuje
-`npm run nasadit`. Nic nezveřejňuj bez výslovného souhlasu uživatele. Po zveřejnění **nenasazuj po každém kole**
+`npm run nasadit`. Kto má vlastný webhosting (Apache) s prístupom cez SFTP/FTPS/FTP: `npm run nasadit-ftp` – postup,
+súbor `.env` (Claude ho nečíta) a prvé potvrdenie kľúča servera v `reference/web.md` → Vlastný hosting cez FTP/SFTP.
+Nic nezveřejňuj bez výslovného souhlasu uživatele. Po zveřejnění **nenasazuj po každém kole**
 (Netlify zdarma vystačí asi na 20 nasazení měsíčně) – obnovuj jen náhled a nasazuj na pokyn nebo jednou na konci sezení.
 
 ## Poznámky pro správce skillu
@@ -261,3 +263,4 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |
+| `nasadit_ftp.py` | nahratie webu na vlastný hosting cez SFTP/FTPS/FTP (`npm run nasadit-ftp`, len zmenené súbory, kontrola ochrany) – `web.md` |

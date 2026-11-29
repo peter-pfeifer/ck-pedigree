@@ -14,6 +14,7 @@
     "nahled": "npm run data && npm run build && astro preview --ignore-lock",
     "nasadit": "npm run data -- --nasazeni && npm run build && npx -y netlify-cli@latest deploy --prod --dir=dist && node scripts/overit.mjs",
     "nasadit-cloudflare": "npm run data -- --nasazeni && npm run build && node scripts/nasadit_cloudflare.mjs",
+    "nasadit-ftp": "npm run data -- --nasazeni && npm run build && node scripts/nasadit_ftp.mjs",
     "overit": "node scripts/overit.mjs",
     "pack": "tar -czf ../rodokmen-web.tar.gz --exclude=node_modules --exclude=dist --exclude=.astro .",
     "deploy-caprover": "npm run data -- --nasazeni && npm run pack && caprover deploy -t ../rodokmen-web.tar.gz"

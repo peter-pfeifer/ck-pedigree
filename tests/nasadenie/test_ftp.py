@@ -1,0 +1,259 @@
+"""Test tools/nasadit_ftp.py – nahratie webu cez FTP a SFTP proti dočasným serverom na tomto počítači.
+
+Z koreňa repozitára, Pythonom s knižnicami pyftpdlib, asyncssh a paramiko
+(napr. python3 -m venv /tmp/t && /tmp/t/bin/pip install pyftpdlib asyncssh paramiko):
+  /tmp/t/bin/python -I tests/nasadenie/test_ftp.py skills/ck-pedigree/tools
+  … --instalacia   navyše skúsi, že nástroj spustený Pythonom BEZ paramiko si ho sám nainštaluje do .venv-nasadenie
+                   (potrebuje internet, trvá desiatky sekúnd)
+Servery (FTP, SFTP a web na kontrolu ochrany) bežia len na 127.0.0.1 a len počas testu. Chýbajúca knižnica
+preskočí len svoju časť. Nikam inam sa nepripája (okrem --instalacia).
+"""
+import asyncio, http.server, json, logging, os, shutil, subprocess, sys, tempfile, threading, time
+
+TOOLS = os.path.abspath(sys.argv[1])
+PY = [sys.executable, "-I", "-X", "utf8"]
+HESLO = "tajne heslo 123"
+VYSLEDKY = []
+
+
+def ma(nazev, ok, detail=""):
+    ok = bool(ok)
+    VYSLEDKY.append(ok)
+    print(("OK  " if ok else "CHYBA ") + nazev + ("" if ok else f"\n    {str(detail)[-1500:]}"))
+
+
+def projekt():
+    tmp = tempfile.mkdtemp(prefix="nasadenie_")
+    os.makedirs(os.path.join(tmp, "tools"))
+    shutil.copy(os.path.join(TOOLS, "nasadit_ftp.py"), os.path.join(tmp, "tools"))
+    os.makedirs(os.path.join(tmp, "data"))
+    json.dump({"nazev": "Test", "prihlaseni": {"otazka": "Pes?", "odpoved": "Alik"}},
+              open(os.path.join(tmp, "data", "web.json"), "w", encoding="utf-8"))
+    os.utime(os.path.join(tmp, "data", "web.json"), (time.time() - 3600, time.time() - 3600))
+    dist = os.path.join(tmp, "web", "dist")
+    for rel, obsah in {".htaccess": "RewriteCond %{HTTP_COOKIE} !(^|;)rodokmen=abc\n",
+                       "prihlaseni.html": "<script>document.cookie = 'rodokmen=' + x</script>",
+                       "index.html": "index", "404.html": "404", "stary.html": "stary",
+                       "osoba/1/index.html": "osoba", "img/a.jpg": "x" * 200000}.items():
+        p = os.path.join(dist, *rel.split("/"))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write(obsah)
+    return tmp
+
+
+def env_subor(tmp, meno, riadky):
+    p = os.path.join(tmp, meno)
+    open(p, "w", encoding="utf-8").write("\n".join(riadky) + "\n")
+    return p
+
+
+def spust(tmp, *args, py=None):
+    r = subprocess.run((py or PY) + ["tools/nasadit_ftp.py", *args], cwd=tmp, capture_output=True, text=True,
+                       timeout=300)
+    r.vystup = r.stdout + r.stderr
+    return r
+
+
+def subory(koren):
+    out = set()
+    for k, _, mena in os.walk(koren):
+        for m in mena:
+            out.add(os.path.relpath(os.path.join(k, m), koren).replace(os.sep, "/"))
+    return out
+
+
+# ---------- web na kontrolu ochrany ----------
+class Web(http.server.BaseHTTPRequestHandler):
+    chraneny = True
+
+    def do_GET(self):
+        kod, telo = ((401, "<script>document.cookie = 'rodokmen=' + x</script>") if Web.chraneny else (200, "verejne"))
+        self.send_response(kod)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(telo.encode())
+
+    def log_message(self, *a):
+        pass
+
+
+web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
+threading.Thread(target=web.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{web.server_address[1]}"
+
+# ---------- bez servera ----------
+tmp = projekt()
+try:
+    r = spust(tmp, "--skusobne")
+    ma("--skusobne bez .env: len plán, nič sa nepripája", r.returncode == 0 and "Nahrať: 7" in r.vystup
+       and "Skúšobný beh" in r.vystup, r.vystup)
+    os.rename(os.path.join(tmp, "web", "dist", ".htaccess"), os.path.join(tmp, "ht.bak"))
+    r = spust(tmp, "--skusobne")
+    ma("web bez .htaccess s otázkou → odmietne (bol by verejný)", r.returncode != 0 and "verejný" in r.vystup, r.vystup)
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+# ---------- FTP ----------
+try:
+    from pyftpdlib.authorizers import DummyAuthorizer
+    from pyftpdlib.handlers import FTPHandler
+    from pyftpdlib.servers import FTPServer
+except ImportError:
+    ma("FTP časť preskočená – chýba pyftpdlib", True)
+else:
+    koren = tempfile.mkdtemp(prefix="ftp_server_")
+    os.makedirs(os.path.join(koren, "www"))
+    open(os.path.join(koren, "www", "cudzi.txt"), "w").write("nie môj")
+    auth = DummyAuthorizer()
+    auth.add_user("skuska", HESLO, koren, perm="elradfmwMT")
+    FTPHandler.authorizer = auth
+    server = FTPServer(("127.0.0.1", 0), FTPHandler)
+    port = server.address[1]
+    logging.disable(logging.INFO)   # pyftpdlib inak vypisuje každý príkaz
+    stop = threading.Event()
+
+    def beh():   # server vo vlákne; zastaví ho stop (close_all z iného vlákna by vyhodil chybu)
+        while not stop.is_set():
+            server.serve_forever(timeout=0.2, blocking=False)
+        server.close_all()
+    vlakno = threading.Thread(target=beh, daemon=True)
+    vlakno.start()
+    tmp = projekt()
+    zaklad = ["FTP_HOST=127.0.0.1", f"FTP_PORT={port}", "FTP_USER=skuska", f'FTP_PASSWORD="{HESLO}"', "FTP_DIR=/www"]
+    env = env_subor(tmp, "ftp.env", zaklad + ["FTP_TLS=0", f"WEB_URL={URL}"])
+    www = os.path.join(koren, "www")
+    try:
+        r = spust(tmp, "--env", env)
+        ma("FTP: prvé nahratie + kontrola ochrany (401)", r.returncode == 0 and "OK: úvodná stránka" in r.vystup
+           and subory(www) == subory(os.path.join(tmp, "web", "dist")) | {"cudzi.txt"}, r.vystup)
+        ma("FTP: heslo sa nikde nevypíše", HESLO not in r.vystup)
+        dist = os.path.join(tmp, "web", "dist")
+        open(os.path.join(dist, "index.html"), "w").write("index 2")
+        os.remove(os.path.join(dist, "stary.html"))
+        open(os.path.join(dist, "novy.html"), "w").write("novy")
+        r = spust(tmp, "--env", env, "--bez-overenia")
+        ma("FTP: len zmenené (2) a zmazané (1)", r.returncode == 0 and "Nahrať: 2" in r.vystup
+           and "zmazať zo servera: 1" in r.vystup and "stary.html" not in subory(www)
+           and open(os.path.join(www, "index.html")).read() == "index 2", r.vystup)
+        ma("FTP: cudzí súbor na serveri ostal", os.path.exists(os.path.join(www, "cudzi.txt")))
+        ma("FTP: nezostali dočasné súbory", not [f for f in subory(www) if f.endswith(".nahrava")], subory(www))
+        r = spust(tmp, "--env", env)
+        ma("FTP: bez zmien → nie je čo nahrať", r.returncode == 0 and "nie je čo nahrať" in r.vystup, r.vystup)
+        open(os.path.join(dist, "index.html"), "w").write("index 3")
+        r = spust(tmp, "--env", env_subor(tmp, "zle.env", zaklad[:3] + ['FTP_PASSWORD="zle"', "FTP_TLS=0"]))
+        ma("FTP: zlé heslo → 530, nič nenahrá", r.returncode != 0 and "530" in r.vystup
+           and open(os.path.join(www, "index.html")).read() == "index 2", r.vystup)
+        r = spust(tmp, "--env", env_subor(tmp, "bez.env", zaklad[:3]))
+        ma("FTP: chýba heslo → vypíše len názvy kľúčov", r.returncode != 0 and "FTP_PASSWORD" in r.vystup
+           and "FTP_HOST" in r.vystup and "127.0.0.1" not in r.vystup, r.vystup)
+        r = spust(tmp, "--env", env_subor(tmp, "tls.env", zaklad))
+        ma("FTP: server bez FTPS → zrozumiteľná chyba", r.returncode != 0 and "FTPS" in r.vystup, r.vystup)
+        Web.chraneny = False
+        r = spust(tmp, "--env", env)
+        ma("FTP: web bez ochrany → varovanie a kód 2", r.returncode == 2 and "VEREJNÝ" in r.vystup, r.vystup)
+        Web.chraneny = True
+        open(os.path.join(dist, "index.html"), "w").write("index 4")
+        r = spust(tmp, "--env", env_subor(tmp, "bezurl.env", zaklad + ["FTP_TLS=0"]))
+        ma("FTP: bez WEB_URL → pripomenie kontrolu", r.returncode == 0 and "neoveril" in r.vystup, r.vystup)
+    finally:
+        stop.set()
+        vlakno.join(5)
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(koren, ignore_errors=True)
+
+# ---------- SFTP ----------
+try:
+    import asyncssh
+    import paramiko  # noqa: F401 – nástroj ho použije v tom istom Pythone
+except ImportError:
+    asyncssh = None
+    ma("SFTP časť preskočená – chýba asyncssh alebo paramiko", True)
+
+
+class SftpServer:
+    """asyncssh SFTP server vo vlákne; restart() s iným kľúčom na tom istom porte."""
+
+    def __init__(self, koren):
+        self.koren, self.loop, self.server, self.port = koren, asyncio.new_event_loop(), None, 0
+        threading.Thread(target=self.loop.run_forever, daemon=True).start()
+
+    def start(self, kluc):
+        class S(asyncssh.SSHServer):
+            def begin_auth(self, u): return True
+            def password_auth_supported(self): return True
+            def validate_password(self, u, p): return u == "skuska" and p == HESLO
+
+        async def a():
+            return await asyncssh.listen("127.0.0.1", self.port, server_host_keys=[kluc], server_factory=S,
+                                         sftp_factory=lambda ch: asyncssh.SFTPServer(ch, chroot=self.koren))
+        self.server = asyncio.run_coroutine_threadsafe(a(), self.loop).result(10)
+        self.port = self.server.sockets[0].getsockname()[1]
+
+    def stop(self):
+        async def a():
+            self.server.close()
+            await self.server.wait_closed()
+        asyncio.run_coroutine_threadsafe(a(), self.loop).result(10)
+
+
+if asyncssh:
+    koren = tempfile.mkdtemp(prefix="sftp_server_")
+    os.makedirs(os.path.join(koren, "www"))
+    www = os.path.join(koren, "www")
+    srv = SftpServer(koren)
+    srv.start(asyncssh.generate_private_key("ssh-ed25519"))
+    tmp = projekt()
+    env = env_subor(tmp, "sftp.env", ["SFTP_HOST=127.0.0.1", f"SFTP_PORT={srv.port}", "SFTP_USER=skuska",
+                                       f'SFTP_PASSWORD="{HESLO}"', "SFTP_DIR=/www", f"WEB_URL={URL}"])
+    try:
+        r = spust(tmp, "--env", env)
+        ma("SFTP: neznámy kľúč servera → odtlačok, nič nenahrá", r.returncode != 0 and "SHA256:" in r.vystup
+           and not subory(www), r.vystup)
+        r = spust(tmp, "--env", env, "--prijmi-kluc")
+        ma("SFTP: --prijmi-kluc → uloží kľúč a nahrá web", r.returncode == 0 and "šifrované SFTP" in r.vystup
+           and subory(www) == subory(os.path.join(tmp, "web", "dist"))
+           and os.path.exists(os.path.join(tmp, "web", ".sftp_known_hosts")), r.vystup)
+        ma("SFTP: heslo sa nikde nevypíše", HESLO not in r.vystup)
+        dist = os.path.join(tmp, "web", "dist")
+        open(os.path.join(dist, "index.html"), "w").write("index 2")
+        os.remove(os.path.join(dist, "stary.html"))
+        r = spust(tmp, "--env", env, "--bez-overenia")
+        ma("SFTP: zmena + zmazanie (bez --prijmi-kluc, kľúč je známy)", r.returncode == 0 and "Nahrať: 1" in r.vystup
+           and "stary.html" not in subory(www) and open(os.path.join(www, "index.html")).read() == "index 2", r.vystup)
+        open(os.path.join(dist, "index.html"), "w").write("index 3")
+        zle = env_subor(tmp, "zle.env", open(env).read().replace(HESLO, "zle").splitlines())
+        r = spust(tmp, "--env", zle)
+        ma("SFTP: zlé heslo → odmietne", r.returncode != 0 and "odmietol prihlásenie" in r.vystup, r.vystup)
+        srv.stop()
+        srv.start(asyncssh.generate_private_key("ssh-ed25519"))      # iný kľúč, ten istý port
+        r = spust(tmp, "--env", env)
+        ma("SFTP: zmenený kľúč servera → zastaví, nič nepošle", r.returncode != 0 and "ZMENIL" in r.vystup
+           and open(os.path.join(www, "index.html")).read() == "index 2", r.vystup)
+    finally:
+        srv.stop()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    if "--instalacia" in sys.argv:
+        holy = next((p for p in (shutil.which("python3"), "/usr/bin/python3", shutil.which("python"))
+                     if p and subprocess.run([p, "-c", "import paramiko"], capture_output=True).returncode != 0), None)
+        if not holy:
+            ma("--instalacia: nenašiel som Python bez paramiko – preskočené", True)
+        else:
+            shutil.rmtree(www, ignore_errors=True)
+            os.makedirs(www)
+            srv.start(asyncssh.generate_private_key("ssh-ed25519"))
+            tmp = projekt()
+            env = env_subor(tmp, "sftp.env", ["SFTP_HOST=127.0.0.1", f"SFTP_PORT={srv.port}", "SFTP_USER=skuska",
+                                               f'SFTP_PASSWORD="{HESLO}"', "SFTP_DIR=/www"])
+            try:
+                r = spust(tmp, "--env", env, "--prijmi-kluc", "--bez-overenia", py=[holy, "-I"])
+                ma("--instalacia: paramiko sa nainštaloval do .venv-nasadenie a web je nahratý",
+                   r.returncode == 0 and os.path.isdir(os.path.join(tmp, ".venv-nasadenie")) and subory(www), r.vystup)
+            finally:
+                srv.stop()
+                shutil.rmtree(tmp, ignore_errors=True)
+    shutil.rmtree(koren, ignore_errors=True)
+
+web.shutdown()
+print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v poriadku")
+sys.exit(0 if all(VYSLEDKY) else 1)

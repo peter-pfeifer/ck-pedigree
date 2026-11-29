@@ -17,3 +17,9 @@ Mění-li se formát mezi `tools/` a `template/web/`, otestuj i aktualizaci proj
 - Novinky od autora: `git fetch upstream && git merge upstream/main` (git premenovanie priečinka väčšinou zvládne;
   skontrolovať cesty `skills/rodokmen` → `skills/ck-pedigree`) a pustiť testy.
 - Repozitár je verejný: nikdy necommitovať údaje o rodine, osobné údaje, prístupové údaje ani cesty z Petrovho počítača.
+
+## Pravidlá vývoja ck-pedigree
+- **Každú novú funkciu zdokumentovať** (pokyn Petra 29. 11. 2026): popis do dokumentácie skillu (SKILL.md
+  a/alebo `reference/*.md` – kde ju Claude u používateľa hľadá) a záznam do `CHANGELOG.md` (sekcia nevydanej verzie).
+- Ku každej funkcii test v `tests/<téma>/` (spúšťa sa z koreňa repozitára, cesta k `skills/ck-pedigree/tools` ako argument).
+- Nové texty po slovensky, pôvodné české nechať; ImageMagick ostáva predvolený, Pillow je záloha (`tools/obrazky.py`).

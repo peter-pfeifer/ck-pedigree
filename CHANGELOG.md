@@ -15,6 +15,12 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
   nie je (nový `tools/obrazky.py`); Pillow si pri prvom použití samy nainštalujú do `.venv-obrazky` v projekte.
   ImageMagick zostáva predvolený; `RODOKMEN_OBRAZKY=pillow` / `=magick` výber vynúti. Test `tests/vyrez/test_pillow.py`.
 - Oprava: `vyrez.py` odmietne prepísať vlastný vstup aj pri ceste cez symbolický odkaz (macOS `/var` = `/private/var`).
+- **Nasadenie na vlastný hosting cez SFTP/FTPS/FTP:** `npm run nasadit-ftp` (nový `tools/nasadit_ftp.py`,
+  `web/scripts/nasadit_ftp.mjs`). Prístupové údaje v `.env` (v .gitignore; nástroj ich nevypisuje, Claude ich nečíta),
+  nahrá len zmenené súbory a zmaže len vlastné, ochranu (`.htaccess`, prihlasovaciu stránku) nahrá ako prvú, pri SFTP
+  overuje kľúč servera (prvé spojenie potvrdzuje používateľ cez `--prijmi-kluc`), knižnicu paramiko si nainštaluje sám,
+  po nahratí overí, že web chráni rodinná otázka (inak varovanie „web je VEREJNÝ“). Návod `reference/web.md` →
+  Vlastný hosting cez FTP/SFTP. Test `tests/nasadenie/test_ftp.py` (miestne FTP, SFTP a web servery).
 
 ## 0.11.1 – 25. 11. 2026
 

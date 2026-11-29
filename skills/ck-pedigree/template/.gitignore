@@ -22,3 +22,9 @@ web/netlify/edge-functions/
 web/cloudflare/worker.js
 web/wrangler.jsonc
 web/.wrangler/
+# nasadenie cez FTP/SFTP (tools/nasadit_ftp.py): prístupové údaje, záznam nahratia, kľúč servera, paramiko
+.env
+web/.ftp_stav.json
+web/.ftp_stav.json.tmp
+web/.sftp_known_hosts
+.venv-nasadenie/
