@@ -6,6 +6,7 @@ Spustí po sebe:
   1. tools/kontrola.py        – formát a väzby dát (chyby, upozornenia),
   2. tools/kontrola_plus.py   – duplicitné čísla, veky, rodič na zlom mieste, istota spojení,
   3. tools/vitalne.py         – osoby bez dátumov v hornej časti stránky (oprava poľom hore=[…]),
+     tools/udalosti.py kontrola – historické udalosti v data/historicke_udalosti.md (ak je),
   4. web: npm run data && npm run build (v priečinku web/; s --bez-webu sa vynechá; webu chýba node_modules →
      len upozornenie). Nič nenasadzuje.
 Vypíše krátky súhrn (počty a prvé hlásenia, s --vsetko všetky), celý výstup uloží do pracovni/po_zmene.log.
@@ -81,6 +82,16 @@ def main():
         else:
             print(f"vitalne.py: {len(prazdne)} osôb bez dátumov v hornej časti stránky (oprava poľom hore=[…])")
             ukaz(prazdne)
+
+    # 3b. udalosti.py – historické udalosti (data/historicke_udalosti.md)
+    if os.path.exists(os.path.join(TOOLS, "udalosti.py")) and os.path.exists(os.path.join(ROOT, "data", "historicke_udalosti.md")):
+        kod, out = spust("udalosti.py kontrola", PY + [os.path.join(TOOLS, "udalosti.py"), "kontrola"])
+        chyby = [l for l in out.splitlines() if l.startswith("CHYBA")]
+        upoz = [l for l in out.splitlines() if l.startswith("UPOZORNENIE")]
+        print(f"udalosti.py: {len(chyby)} chýb, {len(upoz)} upozornení v historických udalostiach"
+              + ("" if kod in (0, 1) else f" (kód {kod})"))
+        ukaz(chyby + upoz)
+        zle |= kod not in (0, 1) or bool(chyby)
 
     # 4. web
     web = os.path.join(ROOT, "web")

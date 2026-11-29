@@ -2,6 +2,7 @@
 // macOS/Linux: python3; Windows: python nebo py -3 („python3“ tam bývá jen nefunkční alias z Microsoft Store).
 // -X utf8: s -I se proměnná PYTHONUTF8 ignoruje, na Windows by jinak výstup a soubory byly v cp1250.
 import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // Astro 7 potřebuje Node ≥ 22.12 – říct to hned a srozumitelně, ne až chybou při `astro build`.
@@ -21,6 +22,17 @@ for (const [cmd, ...pre] of candidates) {
   const probe = spawnSync(cmd, [...pre, "-c", "import sys; sys.exit(sys.version_info < (3, 9))"], { stdio: "ignore" });
   if (probe.status !== 0) continue;
   const run = spawnSync(cmd, [...pre, "-I", "-X", "utf8", script, ...process.argv.slice(2)], { stdio: "inherit" });
+  if (run.status === 0) {   // druhý krok: historické udalosti na stránkach osôb (data/historicke_udalosti.md → src/generated/udalosti.json)
+    const nastroj = fileURLToPath(new URL("../../tools/udalosti.py", import.meta.url));
+    if (!existsSync(nastroj)) {   // projekt bez nástroja: prázdny súbor, sekcia sa nezobrazí
+      const gen = fileURLToPath(new URL("../src/generated/", import.meta.url));
+      mkdirSync(gen, { recursive: true });
+      writeFileSync(gen + "udalosti.json", JSON.stringify({ verzia: 2, udalosti: {}, osoby: {} }));
+      process.exit(0);
+    }
+    const ud = spawnSync(cmd, [...pre, "-I", "-X", "utf8", nastroj, "web"], { stdio: "inherit" });
+    process.exit(ud.status ?? 1);
+  }
   process.exit(run.status ?? 1);
 }
 console.error("Nenašel jsem Python 3.9+ (python3, python ani py -3). Nainstalujte ho (python.org) a zkuste to znovu.");

@@ -4,6 +4,7 @@ import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
 import Pedigree from '../../components/Pedigree.astro';
 import MobileTree from '../../components/MobileTree.astro';
+import HistorickeUdalosti from '../../components/HistorickeUdalosti.astro';
 import { people, families, lineByK, records, dateKey, href, statusClass } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -13,6 +14,11 @@ const p = people[Astro.params.slug];
 const line = p.line ? lineByK[p.line] : null;
 const recs = [...new Set(p.records)].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
 const path = [...p.path].reverse().filter(Boolean);
+// súhrn v nadpise rozbaľovacej sekcie „Podrobnosti ze zápisů“ (počet údajov, prípadne poznámka)
+const tvarUdaj = (n) => (n === 1 ? 'údaj' : n >= 2 && n <= 4 ? 'údaje' : 'údajů');
+const maPoznamku = !!(p.summary && p.note && p.note.length);
+const podrobnostiSum = [p.details.length ? `${p.details.length} ${tvarUdaj(p.details.length)}` : '', maPoznamku ? 'poznámka' : '']
+  .filter(Boolean).join(' · ');
 ---
 <Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
   <div class="crumbs">
@@ -46,13 +52,18 @@ const path = [...p.path].reverse().filter(Boolean);
     </div>
   )}
   {(p.details.length > 0 || (p.summary && p.note && p.note.length > 0)) && (
-    <details class="podrobnosti">
-      <summary>Podrobnosti ze zápisů</summary>
+    <details class="sekcia podrobnosti">
+      <summary>
+        <h2>Podrobnosti ze zápisů</h2>
+        {podrobnostiSum && <span class="sekcia-sum">{podrobnostiSum}</span>}
+      </summary>
       {p.details.length > 0 && <ul class="facts small">{p.details.map((f) => <li>{f}</li>)}</ul>}
       {p.summary && typeof p.note === 'string' && p.note && <p class="small">{p.note}</p>}
       {p.summary && Array.isArray(p.note) && p.note.map(([h, t]) => <p class="small"><strong>{h}:</strong> {Array.isArray(t) ? t.join(' ') : t}</p>)}
     </details>
   )}
+
+  <HistorickeUdalosti slug={p.slug} sex={p.sex} />
 
   <h2>Rodina</h2>
   <div class="grid2">

@@ -227,6 +227,33 @@ stroja (napr. `'pocitac-v-obyvacke'`, `'.ts.net'`); cez IP adresu to ide aj bez 
   textov bočných príbuzných, hypotéz a otvorených otázok (prepisy čistí len opatrne, latinský text nemení). Kontrola:
   `python3 -I tools/cisty_text.py 8` (pôvodný a vyčistený text). Novú značku, ktorá na webe ostala, doplň do nástroja.
 - **Popis rodu** v `LINES` môže mať viac odsekov oddelených prázdnym riadkom: prvý je úvod, ďalšie sa ukážu pod ním.
+- **„Podrobnosti ze zápisů“** a **„Historické udalosti“** sú zbalené sekcie s nadpisom a krátkym súhrnom
+  (počet údajov, roky života a počet udalostí) – spoločný štýl `.sekcia` v `global.css`.
+
+## Historické udalosti na stránke osoby (ck-pedigree)
+Pod textom o osobe je zbalená sekcia **„Historické udalosti“**: čo sa dialo vo svete a v Európe počas jej života, pri
+každej udalosti vek osoby, medzi udalosťami jej narodenie, sobáše, úmrtie a narodenie **dieťaťa v línii** (odkaz na jeho
+stránku; ostatné deti nie). Hneď vidno hlavné udalosti, políčko „zobraziť aj podrobnejšie“ pridá ostatné (čisto CSS).
+- **Zdroj:** jeden súbor `data/historicke_udalosti.md` – nový projekt ho dostane zo šablóny (≈ 230 udalostí sveta
+  a strednej Európy 1500–2026, po slovensky), starší projekt pri aktualizácii, ak ho ešte nemá (vlastný sa neprepíše).
+  Bez súboru sa sekcia nezobrazí.
+- **Formát:** jedna Markdown tabuľka `| ID | Od | Do | Udalosť | Dôležitosť | Krajiny | Kategória | Popis |` (stĺpce sa
+  čítajú podľa názvu). **Dôležitosť** `1` = hlavná (vidno hneď), `2` = podrobnejšia. **Krajiny** = kódy `CZ, SK, HU, AT,
+  DE, PR, SN, BY, PL, EU`; udalosť s kódmi uvidí len osoba, ktorá žila v niektorej z krajín (krajina miesta z
+  `data/mista.json`, miesto bez krajiny podľa najbližšieho miesta do 60 km; Slovensko do roku 1920 platí aj ako HU);
+  prázdne alebo `EU` = každý.
+- **Pridať / zmazať / upraviť:** riadok v tabuľke; nové `ID` doplní `python3 -I tools/udalosti.py id --zapis`. Potom
+  `python3 -I tools/po_zmene.py` – chybný riadok (bez roku, bez dôležitosti, opakované ID) sa na web nedostane a
+  `udalosti.py kontrola` ho vypíše (aj možnú duplicitu: rovnaký rok a podobný názov). ID existujúcej udalosti nemeň.
+- **Roky života:** z poľa `y` a hornej časti stránky (`*`, `×`, `†`). Chýbajúci rok sa odhadne: život 80 rokov; bez
+  narodenia aj úmrtia najskorší z odhadov dieťa v línii − 30, sobáš − 25, najstaršia zmienka − 25 („1785“ v `y` je
+  zmienka, nie narodenie); „† před 1743“ = horná hranica; žijúca osoba (`note` začína „Žij…“) do dnešného roka. Odhad
+  stránka vždy povie („Rok úmrtia nepoznáme, rátame s 80 rokmi života.“). Osoba bez akéhokoľvek roku sekciu nemá.
+- **Kontrola pred zverejnením:** `python3 -I tools/udalosti.py osoba <číslo|slug>` vypíše, čo osoba uvidí a prečo práve
+  tieto roky. Na stránke je aj veta, že udalosť v zozname neznamená, že osobu osobne zasiahla.
+- **Technicky:** `npm run data` po exporte spustí `tools/udalosti.py web` → `web/src/generated/udalosti.json`;
+  vykresľuje `web/src/components/HistorickeUdalosti.astro`. Texty sekcie sú po slovensky – pri preklade webu ich
+  uprav v súčasti a v `udalosti.py` (odhad rokov, vek).
 
 ## Úpravy vzhledu
 Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`.

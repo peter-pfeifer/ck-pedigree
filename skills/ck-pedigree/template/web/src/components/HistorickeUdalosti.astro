@@ -1,0 +1,50 @@
+---
+// Historické udalosti počas života osoby (ck-pedigree). Výber a odhad rokov robí tools/udalosti.py
+// z data/historicke_udalosti.md (npm run data → src/generated/udalosti.json); tu sa len vykresľuje.
+// Sekcia je zbalená; hneď vidno hlavné udalosti (dôležitosť 1), políčko „zobraziť aj podrobnejšie“ pridá
+// dôležitosť 2 – čisto cez CSS (:has), bez skriptu.
+import data from '../generated/udalosti.json';
+import { href } from '../lib/data.js';
+
+const { slug, sex } = Astro.props;
+const o = data.osoby?.[slug];
+const U = data.udalosti ?? {};
+const roky = (e) => (e.do > e.od ? `${e.od}–${e.do}` : `${e.od}`);
+const zena = sex === 'F';
+const hlavne = o?.pocty?.['1'] ?? 0;
+const podrobne = o?.pocty?.['2'] ?? 0;
+const pocet = hlavne + podrobne;
+const tvar = (n) => (n === 1 ? 'udalosť' : n >= 2 && n <= 4 ? 'udalosti' : 'udalostí');
+// políčko len vtedy, keď sú obe úrovne; inak sa ukáže všetko
+const prepinac = hlavne > 0 && podrobne > 0;
+---
+{o && (
+  <details class="sekcia hist">
+    <summary>
+      <h2>Historické udalosti</h2>
+      <span class="sekcia-sum">{o.zivot.text} · {pocet} {tvar(pocet)}</span>
+    </summary>
+    <p class="small hist-uvod">
+      Čo sa dialo vo svete a v Európe počas {zena ? 'jej' : 'jeho'} života ({o.zivot.text}).
+      {o.zivot.poznamka && <> {o.zivot.poznamka}</>}
+      {' '}Udalosť v zozname neznamená, že {zena ? 'ju' : 'ho'} osobne zasiahla.
+    </p>
+    {prepinac && (
+      <div class="hist-filter">
+        <label><input type="checkbox" class="hist-viac" /> zobraziť aj podrobnejšie ({podrobne})</label>
+      </div>
+    )}
+    <ul class="hist-list">
+      {o.polozky.map((x) => x.m ? (
+        <li class="hist-m"><span class="hist-rok">{x.rok}</span><span class="hist-txt">● {x.m} – {x.slug ? <><a href={href.person(x.slug)}>{x.meno}</a>, {x.text}</> : x.text}</span></li>
+      ) : U[x.id] && (
+        <li data-d={prepinac ? U[x.id].dolezitost : undefined}>
+          <details>
+            <summary><span class="hist-rok">{roky(U[x.id])}</span><span class="hist-txt">{U[x.id].nazov}</span><span class="hist-meta">{x.vek}</span></summary>
+            {U[x.id].popis && <p class="small">{U[x.id].popis}{U[x.id].kategoria && <span class="muted"> ({U[x.id].kategoria})</span>}</p>}
+          </details>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}

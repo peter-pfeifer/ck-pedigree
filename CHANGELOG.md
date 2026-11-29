@@ -6,6 +6,23 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.0 – 29. 11. 2026
+
+Historické udalosti na stránke osoby: pod textom o predkovi sa dá rozbaliť, čo sa dialo vo svete a v Európe počas jeho
+života a koľko mal vtedy rokov. Projekt po aktualizácii dostane hotový zoznam udalostí; kto ho nechce, súbor zmaže.
+
+- **Historické udalosti – nový `tools/udalosti.py` a sekcia na stránke osoby:** zbalená sekcia s udalosťami počas
+  života osoby, vekom pri každej a s jej narodením, sobášmi, úmrtím a narodením dieťaťa v línii (odkaz na jeho stránku).
+  Hneď vidno hlavné udalosti, políčko „zobraziť aj podrobnejšie“ pridá ostatné. Chýbajúci rok narodenia alebo úmrtia
+  sa odhadne (život 80 rokov, inak podľa dieťaťa v línii, sobáša či najstaršej zmienky) a stránka to povie.
+- **Zoznam udalostí `data/historicke_udalosti.md`:** ≈ 230 udalostí sveta a strednej Európy 1500–2026 (po slovensky)
+  v jednej tabuľke s dôležitosťou (1 hlavná, 2 podrobnejšia) a krajinami – udalosť s kódmi krajín uvidí len predok,
+  ktorý v niektorej z nich žil (krajina podľa `mista.json`). Pridať či zmazať udalosť = riadok v tabuľke a
+  `po_zmene.py`; `udalosti.py kontrola` nájde chybné riadky, opakované ID a možné duplicity, `udalosti.py osoba <číslo>`
+  ukáže, čo osoba uvidí. Návod v `reference/web.md` → Historické udalosti na stránke osoby.
+- „Podrobnosti ze zápisů“ na stránke osoby sú zbalená sekcia s nadpisom a počtom údajov, rovnako ako historické udalosti.
+- `po_zmene.py` kontroluje aj zoznam historických udalostí.
+
 ## 0.13.0 – 29. 11. 2026
 
 Prípady sporných totožností: keď o otázke na karte kandidátov rozhoduje viac zápisov (menovci, dve rodiny jedného
