@@ -6,7 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
-## ck-pedigree – nevydané (premenovanie)
+## 0.12.0 – 29. 11. 2026
+
+Prvé vydanie **ck-pedigree** – upravenej verzie skillu rodokmen 0.11.1 (Jindřich Šaršon). Projekt založený pôvodným
+skillom sa dá prepnúť: odinštalovať rodokmen, nainštalovať ck-pedigree a pri ďalšej práci Claude ponúkne aktualizáciu
+projektu (vlastné úpravy nástrojov a webu zostanú).
+
 - Fork skillu rodokmen 0.11.1 premenovaný na **ck-pedigree**: priečinok `skills/ck-pedigree`, plugin `ck-pedigree@ck-pedigree`,
   kontrola novej verzie z `peter-pfeifer/ck-pedigree`, poznámky pre správcu cez GitHub Issues.
 - Ostáva bez zmeny: cookie prihlásenia `rodokmen`, názvy súborov GEDCOM `rodokmen.ged`, predvolený názov webu `rodokmen`
