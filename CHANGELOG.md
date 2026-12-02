@@ -6,6 +6,17 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.1 – 2. 12. 2026
+
+Opravy historických udalostí na stránke osoby.
+
+- **Odhad roku narodenia podľa dieťaťa:** keď rok narodenia nepoznáme, odhadne sa podľa najstaršieho dieťaťa v línii –
+  matka 20, otec 30 rokov pred jeho narodením. Doteraz vyhral odhad z úmrtia (80 rokov života), takže rodič, ktorý
+  zomrel pár rokov po narodení dieťaťa, vychádzal pri ňom aj 70-ročný. Sobáš a najstaršia zmienka ostávajú hranicou
+  (odhad nevyjde neskôr), bez dieťaťa platí ako doteraz úmrtie − 80.
+- **Vek pri udalostiach osoby:** pri narodení dieťaťa, sobáši, úmrtí a pohrebe je v sekcii vek osoby (pri jej narodení
+  a krste nie); s celými dátumami presne, inak podľa rokov. Ukáže ho aj `udalosti.py osoba <číslo>`.
+
 ## 0.14.0 – 29. 11. 2026
 
 Historické udalosti na stránke osoby: pod textom o predkovi sa dá rozbaliť, čo sa dialo vo svete a v Európe počas jeho

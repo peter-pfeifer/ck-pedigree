@@ -233,7 +233,9 @@ stroja (napr. `'pocitac-v-obyvacke'`, `'.ts.net'`); cez IP adresu to ide aj bez 
 ## Historické udalosti na stránke osoby (ck-pedigree)
 Pod textom o osobe je zbalená sekcia **„Historické udalosti“**: čo sa dialo vo svete a v Európe počas jej života, pri
 každej udalosti vek osoby, medzi udalosťami jej narodenie, sobáše, úmrtie a narodenie **dieťaťa v línii** (odkaz na jeho
-stránku; ostatné deti nie). Hneď vidno hlavné udalosti, políčko „zobraziť aj podrobnejšie“ pridá ostatné (čisto CSS).
+stránku; ostatné deti nie). Pri narodení dieťaťa, sobáši, úmrtí a pohrebe je vek osoby (pri vlastnom narodení a krste
+nie); keď je známy celý dátum narodenia aj udalosti, vek je presný, inak podľa rokov („asi“ pri odhadnutom narodení).
+Hneď vidno hlavné udalosti, políčko „zobraziť aj podrobnejšie“ pridá ostatné (čisto CSS).
 - **Zdroj:** jeden súbor `data/historicke_udalosti.md` – nový projekt ho dostane zo šablóny (≈ 230 udalostí sveta
   a strednej Európy 1500–2026, po slovensky), starší projekt pri aktualizácii, ak ho ešte nemá (vlastný sa neprepíše).
   Bez súboru sa sekcia nezobrazí.
@@ -245,10 +247,13 @@ stránku; ostatné deti nie). Hneď vidno hlavné udalosti, políčko „zobrazi
 - **Pridať / zmazať / upraviť:** riadok v tabuľke; nové `ID` doplní `python3 -I tools/udalosti.py id --zapis`. Potom
   `python3 -I tools/po_zmene.py` – chybný riadok (bez roku, bez dôležitosti, opakované ID) sa na web nedostane a
   `udalosti.py kontrola` ho vypíše (aj možnú duplicitu: rovnaký rok a podobný názov). ID existujúcej udalosti nemeň.
-- **Roky života:** z poľa `y` a hornej časti stránky (`*`, `×`, `†`). Chýbajúci rok sa odhadne: život 80 rokov; bez
-  narodenia aj úmrtia najskorší z odhadov dieťa v línii − 30, sobáš − 25, najstaršia zmienka − 25 („1785“ v `y` je
-  zmienka, nie narodenie); „† před 1743“ = horná hranica; žijúca osoba (`note` začína „Žij…“) do dnešného roka. Odhad
-  stránka vždy povie („Rok úmrtia nepoznáme, rátame s 80 rokmi života.“). Osoba bez akéhokoľvek roku sekciu nemá.
+- **Roky života:** z poľa `y` a hornej časti stránky (`*`, `×`, `†`). Chýbajúci rok narodenia sa odhadne podľa
+  **najstaršieho dieťaťa v línii** – matka 20, otec 30 rokov pred jeho narodením (má prednosť pred úmrtím, aby rodič,
+  ktorý zomrel krátko po narodení dieťaťa, nevyšiel pri ňom 70-ročný); sobáš − 25 a najstaršia zmienka − 25 („1785“ v `y`
+  je zmienka, nie narodenie) sú hranica, odhad nikdy nevyjde neskôr. Bez dieťaťa najskorší z odhadov úmrtie − 80, sobáš
+  − 25, zmienka − 25. Chýbajúci rok úmrtia = 80 rokov života; „† před 1743“ = horná hranica; žijúca osoba (`note` začína
+  „Žij…“) do dnešného roka. Odhad stránka vždy povie („Rok narodenia odhadujeme asi 20 rokov pred narodením syna …“,
+  „Rok úmrtia nepoznáme, rátame s 80 rokmi života.“). Osoba bez akéhokoľvek roku sekciu nemá.
 - **Kontrola pred zverejnením:** `python3 -I tools/udalosti.py osoba <číslo|slug>` vypíše, čo osoba uvidí a prečo práve
   tieto roky. Na stránke je aj veta, že udalosť v zozname neznamená, že osobu osobne zasiahla.
 - **Technicky:** `npm run data` po exporte spustí `tools/udalosti.py web` → `web/src/generated/udalosti.json`;

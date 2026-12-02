@@ -129,6 +129,36 @@ class RokyZivota(unittest.TestCase):
         self.assertEqual((z["od"], z["do"], z["zaklad"], z["text"]), (1760, 1840, "dieta", "asi 1760 – asi 1840"))
         self.assertIn("syna (Jakub Vymyslený, 1790)", z["poznamka"])
 
+    def test_odhad_matky_20_rokov_pred_dietatom(self):
+        people = {"syn": osoba(2, "syn", name="Jakub Vymyslený", y="* 1790"),
+                  "matka": osoba(5, "matka", sex="F", child="syn", children=["syn"])}
+        z = U.zivot(people["matka"], people, TERAZ)
+        self.assertEqual((z["od"], z["zaklad"]), (1770, "dieta"))
+        self.assertIn("asi 20 rokov pred narodením syna (Jakub Vymyslený, 1790)", z["poznamka"])
+
+    def test_skore_umrtie_po_narodeni_dietata(self):
+        # 0.14.0: úmrtie − 80 rokov (1715) vyhralo nad dieťaťom a otec mal pri narodení syna 75 rokov
+        people = {"syn": osoba(2, "syn", y="* 1790"), "otec": osoba(4, "otec", y="† 1795", child="syn", children=["syn"])}
+        z = U.zivot(people["otec"], people, TERAZ)
+        self.assertEqual((z["od"], z["do"], z["zaklad"], z["text"]), (1760, 1795, "dieta", "asi 1760 – 1795"))
+        people["otec"]["sex"] = "F"
+        self.assertEqual(U.zivot(people["otec"], people, TERAZ)["od"], 1770)
+
+    def test_najstarsie_dieta(self):
+        # dvaja synovia v línii (opakovaný predok): od mladšieho by matka mala pri staršom synovi 5 rokov
+        people = {"s1": osoba(2, "s1", name="Starší", y="* 1780"), "s2": osoba(2, "s2", name="Mladší", y="* 1795"),
+                  "otec": osoba(4, "otec", children=["s1", "s2"]), "matka": osoba(5, "matka", sex="F", children=["s2", "s1"])}
+        z = U.zivot(people["otec"], people, TERAZ)
+        self.assertEqual((z["od"], z["zaklad_osoba"]), (1750, "s1"))
+        self.assertIn("asi 30 rokov pred narodením najstaršieho syna (Starší, 1780)", z["poznamka"])
+        self.assertEqual(U.zivot(people["matka"], people, TERAZ)["od"], 1760)
+
+    def test_sobas_je_horna_hranica_odhadu_z_dietata(self):
+        # sobáš 1750 – narodiť sa až 1765 (dieťa 1795 − 30) by nebolo možné
+        people = {"syn": osoba(2, "syn", y="* 1795"), "otec": osoba(4, "otec", y="× 1750", child="syn", children=["syn"])}
+        z = U.zivot(people["otec"], people, TERAZ)
+        self.assertEqual((z["od"], z["zaklad"]), (1725, "sobas"))
+
     def test_odhad_podla_sobasa_a_najstarsieho_dokladu(self):
         z = U.zivot(osoba(1, "a", y="× 1784"), {}, TERAZ)
         self.assertEqual((z["od"], z["zaklad"]), (1759, "sobas"))
@@ -147,6 +177,19 @@ class RokyZivota(unittest.TestCase):
         self.assertEqual(U.vek_text(1803, z), "3 roky")
         self.assertEqual(U.vek_text(1849, z), "49 rokov")
         self.assertEqual(U.vek_text(1812, dict(od=1800, od_odhad=True, od_asi=False)), "asi 12 rokov")
+
+    def test_vek_pri_milniku(self):
+        p = osoba(1, "a", top=["* 1. 6. 1690 Vymyslov"])
+        z = dict(od=1690, od_odhad=False, od_asi=False)
+        self.assertEqual(U.vek_milnika(dict(rok=1715, text="3. 3. 1715 Vymyslov", _druh="dieta"), z, p), "24 rokov")
+        self.assertEqual(U.vek_milnika(dict(rok=1715, text="1. 6. 1715", _druh="umrtie"), z, p), "25 rokov")
+        self.assertEqual(U.vek_milnika(dict(rok=1690, text="9. 9. 1690", _druh="umrtie"), z, p), "menej ako rok")
+        self.assertEqual(U.vek_milnika(dict(rok=1715, text="1715", _druh="sobas"), z, p), "25 rokov")  # len rok
+        self.assertIsNone(U.vek_milnika(dict(rok=1690, text="1. 6. 1690", _druh="narodenie"), z, p))
+        self.assertIsNone(U.vek_milnika(dict(rok=1690, text="3. 6. 1690", _druh="krst"), z, p))
+        odhad = dict(od=1760, od_odhad=True, od_asi=False)
+        self.assertEqual(U.vek_milnika(dict(rok=1790, text="3. 3. 1790", _druh="dieta"), odhad, osoba(4, "o")),
+                         "asi 30 rokov")
 
 
 class Krajiny(unittest.TestCase):
@@ -289,6 +332,11 @@ class VyberAWeb(unittest.TestCase):
         self.assertEqual(o["ceska"]["pocty"], {"1": 2, "2": 3})
         self.assertEqual(o["ceska"]["polozky"][2]["vek"], "10 rokov")
         self.assertEqual(o["ceska"]["polozky"][0]["vek"], "od narodenia")
+        # vek osoby pri jej míľnikoch (sobáš, narodenie dieťaťa, úmrtie), pri vlastnom narodení nie
+        vek = {x["m"]: x.get("vek") for x in o["ceska"]["polozky"] if "m" in x}
+        self.assertEqual(vek, {"narodila sa": None, "sobáš": "22 rokov", "narodila sa dcéra": "25 rokov",
+                               "zomrela": "115 rokov"})
+        self.assertFalse(any("_druh" in x for x in o["ceska"]["polozky"]))
         self.assertEqual(out["udalosti"]["1801-cesky-snem"]["dolezitost"], 1)
         uh = [x["id"] for x in o["uhorsky"]["polozky"] if "id" in x]
         self.assertIn("1801-uhorsky-snem", uh)                  # Slovensko 1801 = Uhorsko

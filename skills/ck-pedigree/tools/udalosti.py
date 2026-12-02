@@ -4,8 +4,9 @@
 Udalosti sú v jednom súbore data/historicke_udalosti.md: jedna tabuľka so stĺpcami ID, Od, Do, Udalosť,
 Dôležitosť (1 = hlavná, ukáže sa hneď; 2 = podrobnejšia, po zaškrtnutí), Krajiny (kódy; prázdne = pre každého),
 Kategória, Popis. Stĺpce sa čítajú podľa názvu v hlavičke tabuľky, nie podľa poradia.
-Pre každú osobu nástroj určí roky života (chýbajúce odhadne, život 80 rokov) a vyberie udalosti, ktoré sa
-odohrali počas neho. Udalosti s kódmi krajín ukáže len osobám, ktoré v niektorej z krajín žili.
+Pre každú osobu nástroj určí roky života a vyberie udalosti, ktoré sa odohrali počas neho. Chýbajúci rok narodenia
+odhadne podľa najstaršieho dieťaťa v línii (matka 20, otec 30 rokov pred jeho narodením), bez dieťaťa podľa sobáša či
+najstaršej zmienky (25 rokov pred), inak z úmrtia (život 80 rokov); chýbajúci rok úmrtia = 80 rokov života. Udalosti s kódmi krajín ukáže len osobám, ktoré v niektorej z krajín žili.
 
 Použitie (z koreňa projektu; Windows: python -I -X utf8 …):
   python3 -I tools/udalosti.py web                   – web/src/generated/udalosti.json (volá ho npm run data)
@@ -27,8 +28,8 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup aj na Windows bez -X utf8
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
-DLZKA_ZIVOTA = 80    # odhad, keď nepoznáme rok narodenia alebo úmrtia
-DIETA_ROKOV = 30     # rodič sa narodil asi 30 rokov pred dieťaťom v línii
+DLZKA_ZIVOTA = 80    # odhad, keď nepoznáme rok narodenia alebo úmrtia (narodenie z úmrtia len bez dieťaťa)
+DIETA_ROKOV = {"F": 20, "M": 30}   # matka / otec sa narodili asi toľko rokov pred najstarším dieťaťom v línii
 SOBAS_ROKOV = 25     # sobáš (alebo najstaršia zmienka) asi 25 rokov po narodení
 UHORSKO_DO = 1920    # miesto na Slovensku pred týmto rokom platí aj ako HU (Uhorsko)
 
@@ -308,6 +309,10 @@ def deti_v_linii(p):
     return deti
 
 
+def roky_pred_dietatom(p):
+    return DIETA_ROKOV.get(p.get("sex"), DIETA_ROKOV["M"])
+
+
 def _tvar_rokov(n):
     return "rok" if n == 1 else "roky" if 2 <= n <= 4 else "rokov"
 
@@ -321,12 +326,12 @@ def zivot(p, people, teraz):
              zaklad="znamy", zaklad_rok=None, zaklad_osoba=None, do_pred=None, zijuca=False)
     if b is None:
         kand = []
-        if d is not None:
-            kand.append((d - DLZKA_ZIVOTA, "bez_narodenia", d, None))
         deti = sorted((rozober(people[c])["b"], c) for c in deti_v_linii(p)
                       if c in people and rozober(people[c])["b"] is not None)
-        if deti:
-            kand.append((deti[0][0] - DIETA_ROKOV, "dieta", deti[0][0], deti[0][1]))
+        if deti:            # dieťa má prednosť pred úmrtím: rodič nemal pri jeho narodení 70 rokov len preto, že skoro zomrel
+            kand.append((deti[0][0] - roky_pred_dietatom(p), "dieta", deti[0][0], deti[0][1]))
+        elif d is not None:
+            kand.append((d - DLZKA_ZIVOTA, "bez_narodenia", d, None))
         if r["sobase"]:
             kand.append((min(r["sobase"]) - SOBAS_ROKOV, "sobas", min(r["sobase"]), None))
         if r["doklady"]:
@@ -374,8 +379,9 @@ def _poznamka(z, p, people):
             casti.append(f"Rok narodenia nepoznáme, rátame s {DLZKA_ZIVOTA} rokmi života.")
         elif z["zaklad"] == "dieta":
             c = people.get(z["zaklad_osoba"], {})
-            kto = "dcéry" if c.get("sex") == "F" else "syna"
-            casti.append(f"Rok narodenia odhadujeme asi {DIETA_ROKOV} rokov pred narodením {kto} "
+            viac = sum(1 for x in deti_v_linii(p) if x in people and rozober(people[x])["b"] is not None) > 1
+            kto = ("najstaršej dcéry" if viac else "dcéry") if c.get("sex") == "F" else ("najstaršieho syna" if viac else "syna")
+            casti.append(f"Rok narodenia odhadujeme asi {roky_pred_dietatom(p)} rokov pred narodením {kto} "
                          f"({c.get('name', '')}, {z['zaklad_rok']}).")
         elif z["zaklad"] == "sobas":
             casti.append(f"Rok narodenia odhadujeme asi {SOBAS_ROKOV} rokov pred sobášom ({z['zaklad_rok']}).")
@@ -417,7 +423,7 @@ def milniky(p, people=None):
         if not ys:
             continue
         druh = _druh(m.group(1))
-        out.append(dict(rok=ys[0], m=MILNIK[druh][p.get("sex") == "F"], text=m.group(2).strip()))
+        out.append(dict(rok=ys[0], m=MILNIK[druh][p.get("sex") == "F"], text=m.group(2).strip(), _druh=druh))
     for c in deti_v_linii(p):
         dieta = (people or {}).get(c)
         if not dieta:
@@ -432,8 +438,48 @@ def milniky(p, people=None):
                 text = m.group(2).strip()
                 break
         kto = "narodila sa dcéra" if dieta.get("sex") == "F" else "narodil sa syn"
-        out.append(dict(rok=r["b"], m=kto, text=text, slug=c, meno=dieta.get("name", "")))
+        out.append(dict(rok=r["b"], m=kto, text=text, slug=c, meno=dieta.get("name", ""), _druh="dieta"))
     return out
+
+
+DATUM = re.compile(r"^\s*(?:asi\s+)?(\d{1,2})\.\s*(\d{1,2})\.\s*(1[0-9]{3}|20[0-9]{2})\b")
+
+
+def presny_datum(text):
+    """(rok, mesiac, deň) z textu, ktorý začína celým dátumom („3. 3. 1715 Vymyslov“); inak None."""
+    m = DATUM.match(text or "")
+    if not m:
+        return None
+    try:
+        datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    except ValueError:
+        return None
+    return int(m.group(3)), int(m.group(2)), int(m.group(1))
+
+
+def datum_narodenia(p):
+    """Celý dátum narodenia (alebo krstu) osoby z hornej časti stránky, ak ho poznáme."""
+    for t in p.get("top") or []:
+        m = ZNAK.match(t.strip())
+        if m and _druh(m.group(1)) in ("narodenie", "krst"):
+            return presny_datum(m.group(2))
+    return None
+
+
+def vek_milnika(x, z, p):
+    """Vek osoby pri jej míľniku (narodenie dieťaťa, sobáš, úmrtie, pohreb) – pri vlastnom narodení a krste nie.
+    Keď poznáme celý dátum narodenia aj míľnika, vek je presný; inak podľa rokov (s „asi“ pri odhadnutom narodení)."""
+    if x.get("_druh") in ("narodenie", "krst"):
+        return None
+    a, b = datum_narodenia(p), presny_datum(x.get("text"))
+    if a and b and not z["od_odhad"] and not z["od_asi"]:
+        n = b[0] - a[0] - ((b[1], b[2]) < (a[1], a[2]))
+        if n < 0:
+            return None
+        return "menej ako rok" if n == 0 else f"{n} {_tvar_rokov(n)}"
+    if x["rok"] < z["od"]:
+        return None
+    return vek_text(x["rok"], z)
 
 
 # ---------- miesta a krajiny ----------
@@ -505,6 +551,11 @@ def vyber(p, z, udalosti, kody, people=None):
     zoradené podľa roku."""
     vnutri = [e for e in udalosti if e["od"] <= z["do"] and e["do"] >= z["od"] and relevantna(e, kody)]
     polozky = [dict(x, _k=(x["rok"], 0, 0)) for x in milniky(p, people) if z["od"] <= x["rok"] <= z["do"] + 1]
+    for x in polozky:
+        vek = vek_milnika(x, z, p)
+        if vek:
+            x["vek"] = vek
+        del x["_druh"]
     polozky += [dict(id=e["id"], vek=vek_text(e["od"], z), _k=(e["od"], 1, e["dolezitost"])) for e in vnutri]
     polozky.sort(key=lambda x: x["_k"])
     for x in polozky:
@@ -616,7 +667,8 @@ def prikaz_osoba(root, kto):
           "* = podrobnejšia")
     for x in polozky:
         if "m" in x:
-            print(f"  {x['rok']}        ● {x['m']} – " + (f"{x['meno']}, " if x.get("meno") else "") + x["text"])
+            print(f"  {x['rok']}        ● {x['m']} – " + (f"{x['meno']}, " if x.get("meno") else "") + x["text"]
+                  + (f"  [{x['vek']}]" if x.get("vek") else ""))
         else:
             e = udalosti[x["id"]]
             roky = f"{e['od']}–{e['do']}" if e["do"] > e["od"] else str(e["od"])
