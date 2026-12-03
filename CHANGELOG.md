@@ -6,6 +6,26 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.5 – 3. 12. 2026
+
+Opravy nástroja `tools/hladaj.py` po dvoch kolách testovania na skutočnom projekte a na hraničných prípadoch.
+
+- **Nič sa neskryje pre iný zápis písmen:** koreň končiaci uprostred zjednotenej dvojice hľadá aj zjednotený tvar
+  (`meye` → Meyer, `josep` → Joseph – predtým nenašiel nič alebo zlomok); latinské æ/œ (Mariæ = Mariae), ø, ł
+  a ďalšie písmená bez rozkladu; azbukové písmená, ktoré vyzerajú ako latinské (vložené omylom do latinského slova);
+  samostatná mäkčeň a dĺžeň (ˇ ´) a neviditeľné medzery.
+- **Slovo rozdelené spojovníkom na konci riadku** sa hľadá spojené aj ako dve slová – zložené názvy obcí
+  (Horná-⏎Lhota) sa predtým spojili do jedného slova a druhá časť sa nenašla; aj s koncom riadku z Windows.
+- **Dotaz:** interpunkcia na okraji slova sa ignoruje („Mayer“, #1816); čísla sa hľadajú celé (266 nenájde 2661);
+  kratšie slovo (napr. `sn.`) je možné popri dlhšom.
+- **Súbory:** súbor mimo UTF-8 sa číta ako Windows-1250 s upozornením; `--aj` aj voči aktuálnemu priečinku a aj súbor
+  iného typu ako text (binárny s upozornením); ten istý súbor pod inou cestou (odkaz) sa vypíše raz; `osoby.py`,
+  ktoré skončí `sys.exit` alebo niečo vypíše, nepokazí výsledok.
+- **Výstup a rýchlosť:** zoznam nevypísaných položiek nanajvýš 30 súborov (široký dotaz z 649 na 126 riadkov);
+  dlhé položky sa spracúvajú po prekrývajúcich sa častiach – rovnaký výsledok, približne dvakrát rýchlejšie.
+- Overené: nový test hraničných prípadov `tests/hladaj/test_hranicne.py` (56), základný test (32), na skutočnom
+  projekte porovnanie s nezávislým jednoduchým hľadaním na 160 náhodných priezviskách bez jediného chýbajúceho výskytu.
+
 ## 0.14.4 – 3. 12. 2026
 
 Nový nástroj: hľadanie naprieč projektom pred ohlásením nálezu.
