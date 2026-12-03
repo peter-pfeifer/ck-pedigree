@@ -517,6 +517,33 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   Series investigationis nobilium“ – rýchla kontrola zemianstva rodu v župe; výsledok = signatúra pre žiadosť do MNL OL.
 - **Nagy Iván, *Magyarország családai*** je voľne v MEK (09379, 13 PDF). Veľké PDF sa v Chrome načítava ~1 min; na stranu
   skoč poľom čísla strany; hľadaj v registri na konci zväzku (Cmd+F v PDF zhodil spojenie s rozšírením).
+- **Staršie súpisy 16.–17. storočia v MNL AdatbázisokOnline – len katalógy, nie mená** (overené 3. 12. 2026; hľadaj
+  **maďarský názov obce** alebo župy (napr. „Nyitra“) do poľa vyhľadávania; náhľady pri výsledkoch sú len
+  ilustračný obrázok, snímky online nie sú):
+  - **„Kamarai bérelt tizedek összeírásai (E 159)“** (Regesta decimarum) – desiatkové súpisy asi 1530–1700, najviac
+    zo severovýchodu Uhorska, ale aj z iných žúp (Nitrianska ~1 200 položiek). Výsledok = župa, obec, rok, druh (dézsma,
+    számadás, nyugta), plodina a signatúra „E 159 – sorszám – csomó“. Samotné súpisy uvádzajú mená platiteľov desiatku
+    (aj chudobných, ktorí v urbároch chýbajú; šľachta a nekatolíci neplatili) – kópiu treba objednať v MNL OL podľa
+    signatúry.
+  - **„Porta (dika) összeírások (E 158)“** – dikálne (portálne) súpisy 1536–1707 po obciach: zväzok, strana, súpisovatelia
+    a ďalšie obce na tej istej strane. Tiež bez snímok a mien – signatúra pre objednávku.
+  - **„Oszmán összeírások gyűjteménye“** – turecké súpisy po obciach (zatiaľ sandžaky Hatvan a Fiľakovo, južné
+    Zadunajsko, Segedín, Požega): počet domácností, osmanskí držitelia, mapy; **mená obyvateľov tam nie sú**. Hodí sa na
+    otázku, či obec v tureckom období existovala a koľko mala domácností (zaujímavosti).
+- **Turecké súpisy s menami – vydané knižne (Hungaricana Könyvtár):** časť súpisov (defter) vyšla v maďarskom preklade
+  s menami hláv domácností po obciach, napr. Vass Előd: *A szécsényi szandzsák 1554. évi adóösszeírása* (Nógrád Megyei
+  Múzeumok Évkönyve XVIII, library.hungaricana.hu/hu/view/MEGY_NOGR_Muzevkonyv1992_93/, od s. 7). Hľadanie v zväzku:
+  pole „Keresés ebben a kötetben“ alebo `&query=<slovo>` v adrese (nález zvýrazní; „Nincs találat“ = v OCR nie je –
+  skús iný tvar mena či obce). Hungaricana odmieta automatické sťahovanie (WebFetch: HTTP 403) – otváraj v prehliadači.
+  Súpisy Novozámockého ejáletu (J. Blaškovič, 1993; Nitrianska župa a Žabokrecký okres 1664 v časopise Agrikultúra 1971
+  a 1978) online nie sú – knižnica.
+- **Len v archíve (štátne archívy SR, fondy žúp a miest):** stoličné (župné) súpisy – hlavy domácností, niekedy počty
+  mužov, žien a chlapcov a majetkové pomery; súpisy obyvateľov slobodných kráľovských miest – niekedy s číslami domov
+  (rodina dom po dome). Prehľad týchto druhov súpisov: geni.sk → „Ďalšie druhy súpisov“.
+- **Štátne archívy SR písomné genealogické rešerše nerobia** (prípis MV SR č. SVS-204-2008/00065, odpoveď ŠA Nitra
+  XII/2026) – ponúknu študovňu (objednať sa telefonicky, poplatok za zväzok matriky v e-kolkoch). Úzky dotaz na jeden
+  zápis niekedy vybavia. Žiadosť o zápis smeruj radšej na matričný úrad alebo faru (cirkevné knihy po roku 1895 bývajú
+  na fare); od archívu čakaj informáciu, kde kniha je, alebo návštevu študovne.
 - **Kataster ÚGKK** (kataster.skgeodesy.sk/eskn-portal → Vyhľadávanie → Fyzické osoby): vlastníci podľa **presného**
   priezviska v k. ú. (predpona nefunguje, diakritiku ignoruje). Ukazuje dnešný stav; historické pozemkové knihy (vložky)
   online nie sú – sú na katastrálnom odbore okresného úradu. Výsledky sú často žijúci ľudia: zapisuj len meno a rok.

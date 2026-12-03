@@ -6,6 +6,18 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.3 – 3. 12. 2026
+
+Návod: staršie uhorské súpisy a štátne archívy na Slovensku (`reference/portaly.md` → Uhorsko a Slovensko).
+
+- **Desiatkové, dikálne a turecké súpisy v MNL AdatbázisokOnline** (E 159, E 158, Oszmán összeírások): čo v nich je
+  a čo nie – len katalóg so signatúrou, bez snímok a mien; turecké súpisy po obciach len s počtom domácností.
+- **Turecké súpisy s menami vydané knižne** na Hungaricane (príklad Sečiansky sandžak 1554) a hľadanie v zväzku
+  parametrom `&query=`; Hungaricana sa otvára v prehliadači (automatické sťahovanie odmieta).
+- **Stoličné súpisy a súpisy obyvateľov kráľovských miest** sú len v štátnych archívoch.
+- **Štátne archívy SR písomné genealogické rešerše nerobia** – študovňa; žiadosť o zápis radšej na matričný úrad alebo faru.
+- Podnet: prehľad geni.sk „Ďalšie druhy súpisov“; každý zdroj overený v prehliadači.
+
 ## 0.14.2 – 3. 12. 2026
 
 Návod: overenie v dátach pred ohlásením nálezu.
