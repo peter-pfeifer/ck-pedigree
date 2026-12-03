@@ -403,6 +403,65 @@ def test_umely():
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
+ALIAS_BEZ_RADKU = '''P = {
+ 1: dict(n="Eva Testová", y="1900–1970", st="doc", sex="F", f=["* 1900 Holice", "† 1970 Holice"]),
+ 2: dict(n="Jan Test", y="1870–1930", st="doc", f=["* 1870 Holice", "× 1898 Holice Marie Vzorová", "† 1930 Holice"]),
+ 3: dict(n="Marie Vzorová", y="1875–1940", st="doc", f=["* 1875 Holice", "× 1898 Holice Jan Test", "† 1940 Holice"]),
+ 4: dict(n="Josef Test", y="1840–1900", st="doc", f=["* 1840 Holice", "† 1900 Holice"]),
+ 5: dict(n="Anna Malá", y="1845–1910", st="doc", f=["* 1845 Holice", "† 1910 Holice"], r=["holice_krest_anna_mala_1845"]),
+ 6: dict(n="Karel Malý", y="1848–1915", st="doc", f=["* 1848 Holice", "† 1915 Holice"]),
+ 7: dict(n="Rozálie Nová", y="1850–1920", st="doc", f=["* 1850 Holice", "† 1920 Holice"]),
+ 10: dict(n="Václav Malý", y="1815–1880", st="doc", f=["* 1815 Holice", "† 1880 Holice"], r=["holice_krest_anna_mala_1845"]),
+ 11: dict(n="Kateřina Stará", y="1820–1885", st="doc", f=["* 1820 Holice", "† 1885 Holice"]),
+ 20: dict(n="Matěj Malý", y="1790–1850", st="doc", f=["* 1790 Holice"]),
+}
+SIDE = []
+SAME = {12: 10, 13: 11}
+'''
+
+
+def test_alias_bez_radku():
+    """Alias SAME bez vlastního řádku v P (reference/data.md to dovoluje): rodiče Karla (12, 13) jsou tíž jako rodiče
+    Anny (10, 11) – sňatek bratrance a sestřenice (2 × 3). Dřív KeyError v records_of, dítě bez rodičů a --koren bez
+    předků z druhé větve."""
+    d = projekt(False)
+    data = os.path.join(d, "data")
+    open(os.path.join(data, "osoby.py"), "w", encoding="utf-8", newline="\n").write(ALIAS_BEZ_RADKU)
+    json.dump([dict(klic="holice_krest_anna_mala_1845", svazek="s1", snimek=3, druh="N", datum="1845",
+                    nazev="Křest Anny Malé", shrnuti="Anna, dcera Václava Malého.")],
+              open(os.path.join(data, "zaznamy.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(d, "tools", "kontrola.py")],
+                       capture_output=True, text=True, encoding="utf-8", cwd=d)
+    ok("alias bez řádku: kontrola.py ho bere jako platný", "SAME" not in "".join(
+        l for l in r.stdout.splitlines() if l.startswith("CHYBA")), r.stdout[-800:])
+    r = spust(d)
+    ok("alias bez řádku: export proběhne", r.returncode == 0, (r.stdout + r.stderr)[-600:])
+    if r.returncode != 0:
+        shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+        return
+    _, recs, _ = nacti_zip(os.path.join(d, "pracovni", "rodokmen.zip"))
+    ids = {r["_id"] for r in recs.values() if r["_type"] == "INDI"}
+    ok("alias bez řádku: aliasy 12 a 13 nejsou samostatné osoby",
+       ids == {f"@I{k}@" for k in (1, 2, 3, 4, 5, 6, 7, 10, 11, 20)}, ids)
+    f = fam_of(recs, "@I10@", "@I11@")
+    ok("alias bez řádku: jedna rodina 10 × 11 s oběma dětmi (Anna 5 i Karel 6)",
+       f is not None and sorted(n["val"] for n in sub(f, "CHIL")) == ["@I5@", "@I6@"], f and tags(f))
+    ok("alias bez řádku: Karel má právě jednu rodinu rodičů",
+       len(sub(recs["@I6@"], "FAMC")) == 1, tags(recs["@I6@"]))
+    ok("alias bez řádku: zápisy hlavní osoby zůstanou", any("Křest Anny" in p for p in page(recs, recs["@I10@"])),
+       page(recs, recs["@I10@"]))
+    for koren, cekane in (("3", {3, 6, 7, 10, 11, 20}), ("12", {10, 20})):
+        out = os.path.join(d, "pracovni", f"k{koren}.zip")
+        r = spust(d, "--koren", koren, "--vystup", out)
+        idk = set()
+        if r.returncode == 0:
+            _, rk, _ = nacti_zip(out)
+            idk = {x["_id"] for x in rk.values() if x["_type"] == "INDI"}
+        ok(f"alias bez řádku: --koren {koren} = osoby {sorted(cekane)}", idk == {f"@I{k}@" for k in cekane},
+           (r.stdout + r.stderr)[-400:] if r.returncode else idk)
+    shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
 def test_data():
     for vstup, cil in (("14. 2. 1890", "14 FEB 1890"), ("1797", "1797"), ("3/1867", "MAR 1867"), ("asi 1720", "ABT 1720"),
                        ("po 1921", "AFT 1921"), ("mezi 1720 a 1725", "BET 1720 AND 1725"), ("", "")):
@@ -422,6 +481,7 @@ if __name__ == "__main__":
     test_import_bez_argumentu()
     test_ukazka()
     test_umely()
+    test_alias_bez_radku()
     test_vystup()
     print(f"\n{sum(vysledky)}/{len(vysledky)} v pořádku")
     sys.exit(0 if all(vysledky) else 1)
