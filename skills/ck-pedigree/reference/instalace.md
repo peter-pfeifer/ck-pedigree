@@ -8,8 +8,10 @@ s příkazem `convert`, nástroje ji mimo Windows použijí samy), `git --versio
 **Keď sa ImageMagick nedá nainštalovať** (napr. Mac bez práv na Homebrew, firemný počítač), nevadí: `vyrez.py`,
 `ramecek.py` a `overit.py` použijú knižnicu Pillow (`tools/obrazky.py`) – pri prvom použití si ju samy nainštalujú
 do `.venv-obrazky` v projekte (jednorazovo, potrebuje internet). Ručne: `python3 -m venv .venv-obrazky &&
-  .venv-obrazky/bin/python -m pip install pillow`. Inštaláciu ImageMagicku potom už neskúšaj znova. Niektoré ďalšie
-nástroje (skladanie dlaždíc snímok, mapa knihy) ImageMagick zatiaľ potrebujú.
+  .venv-obrazky/bin/python -m pip install pillow`. Inštaláciu ImageMagicku potom už neskúšaj znova. Bez ImageMagicku
+ide aj `aron_img.py` (snímky z ARONu: zmenšenie, výrez aj skladanie dlaždíc cez Pillow; plné rozlíšenie bez výrezu
+uloží sken bez úprav a nepotrebuje nič) a výrezy z mezipamäte (`cache.py`, napr. Portafontium). Niektoré ďalšie
+nástroje (mapa knihy, eBadatelna, AHMP, SOA Litoměřice) ImageMagick zatiaľ potrebujú.
 Co chybí, pomoz nainstalovat. Instalace systémových věcí nech uživatele potvrdit; interaktivní příkazy mu dej
 s předponou `!`, ať je spustí sám.
 - **macOS:** Homebrew `brew install python node imagemagick git`.

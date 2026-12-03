@@ -8,17 +8,21 @@ Použití:
       Stahuje celý sken jedním požadavkem (jako tlačítko „stáhnout“ v ARONu) a výřez i zmenšení dělá z disku;
       sken se uloží do sdílené mezipaměti (tools/cache.py), další výřezy téže stránky už na archiv nejdou.
       Když sken nejde stáhnout, vezme dlaždice (pomalejší, desítky požadavků).
+      Bez ImageMagicku (ck-pedigree): úroveň 0 bez výřezu uloží sken beze změny a nepotřebuje nic; zmenšení,
+      výřez a skládání dlaždic udělá knihovna Pillow (tools/obrazky.py – jako vyrez.py, případně ji jednorázově
+      nainstaluje do .venv-obrazky). Když nejde ani jedno, skončí hláškou dřív, než se na archiv cokoli pošle.
   aron_img.py <apu_id> info          -> název svazku a počet snímků
   aron_img.py <apu_id> link <n>      -> trvalý odkaz na snímek n v prohlížeči ARON (pole "odkaz" v zaznamy.json)
   aron_img.py <apu_id> svazek        -> zapíše svazek do data/svazky.json (klíč = prvních 8 znaků apu_id)
 
 Popis svazků se ukládá do pracovni/.cache_aron/<apu_id>.json (ve složce projektu).
 """
-import glob, json, math, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import json, math, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.request
 import concurrent.futures as cf
 import xml.etree.ElementTree as ET
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 import cache  # noqa: E402 – výřez a zmenšení z uloženého skenu
+import obrazky  # noqa: E402 – ImageMagick, nebo Pillow (.venv-obrazky), jako vyrez.py
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -28,14 +32,34 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "pracovni", ".cache_aron")
 
 
-def magick():
-    """Cesta k ImageMagicku; když chybí, skončí hned (před stahováním) srozumitelnou hláškou."""
-    m = (shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))), None)
-         or (os.name != "nt" and shutil.which("convert")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
-    if not m:
-        sys.exit("Chybí ImageMagick (příkaz magick). Nainstaluj ho (macOS: brew install imagemagick, "
-                 "Windows: winget install ImageMagick.ImageMagick a restart Claude Code) a spusť nástroj znovu.")
-    return m
+SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}   # značky rámce JPEG s rozměry
+
+
+def rozmer_jpeg(data):
+    """(šířka, výška) z hlavičky JPEG (značka SOF) bez knihoven; None, když ji nenajde (není to JPEG, je poškozený)."""
+    if data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 4 <= len(data):
+        if data[i] != 0xFF:
+            return None
+        m = data[i + 1]
+        if m == 0xFF:                                   # vyplňovací bajt
+            i += 1
+            continue
+        if m == 0x01 or 0xD0 <= m <= 0xD8:              # značky bez délky
+            i += 2
+            continue
+        delka = int.from_bytes(data[i + 2:i + 4], "big")
+        if m in SOF:
+            if i + 9 > len(data):
+                return None
+            h, w = int.from_bytes(data[i + 5:i + 7], "big"), int.from_bytes(data[i + 7:i + 9], "big")
+            return (w, h) if w and h else None
+        if m == 0xDA or delka < 2:                      # začátek obrazových dat bez rámce = vadný soubor
+            return None
+        i += 2 + delka
+    return None
 
 
 def get(url, binary=False, tries=4):
@@ -72,8 +96,10 @@ def tiles_by_order(vol):
     return out
 
 
-def fetch_image(dzi_url, level_offset=1, out="page.jpg", crop=None):
-    MAGICK = magick()
+def fetch_image(dzi_url, level_offset=1, out="page.jpg", crop=None, nastroj="auto"):
+    """Snímek z dlaždic deepzoom. nastroj: cesta k ImageMagicku, None = Pillow, „auto“ = podle obrazky.nastroj()
+    (zjistí se ještě před prvním dotazem na archiv)."""
+    MAGICK = obrazky.nastroj() if nastroj == "auto" else nastroj
     dzi = ET.fromstring(get(dzi_url))
     ns = {"d": "http://schemas.microsoft.com/deepzoom/2009"}
     ts = int(dzi.get("TileSize"))
@@ -110,6 +136,9 @@ def fetch_image(dzi_url, level_offset=1, out="page.jpg", crop=None):
             list(ex.map(dl, jobs))
         # a tile with c > 0 (r > 0) carries `ov` extra pixels on its left (top) edge;
         # crop every tile to its own ts x ts cell, then append rows and columns
+        if MAGICK is None:
+            sloz_pillow(tmp, out, ts, ov, w, h, c0, r0, c1, r1)
+            return out, (W, H)
         # po řádcích: jeden příkaz na celou stránku by na Windows přesáhl limit délky příkazové řádky (32 767 znaků)
         row_files = []
         for r in range(r0, r1 + 1):
@@ -127,6 +156,28 @@ def fetch_image(dzi_url, level_offset=1, out="page.jpg", crop=None):
     return out, (W, H)
 
 
+def sloz_pillow(tmp, out, ts, ov, w, h, c0, r0, c1, r1):
+    """Totéž skládání dlaždic jako ImageMagick výše, knihovnou Pillow: každá dlaždice oříznutá na svou buňku ts × ts
+    (dlaždice s c > 0 / r > 0 má vlevo / nahoře navíc `ov` pixelů překryvu), pak vedle sebe a pod sebe."""
+    from PIL import Image
+    sirky = [min(ts, w - c * ts) for c in range(c0, c1 + 1)]
+    vysky = [min(ts, h - r * ts) for r in range(r0, r1 + 1)]
+    obraz = None
+    y = 0
+    for ri, r in enumerate(range(r0, r1 + 1)):
+        x = 0
+        for ci, c in enumerate(range(c0, c1 + 1)):
+            ox, oy = (ov if c > 0 else 0), (ov if r > 0 else 0)
+            with Image.open(os.path.join(tmp, f"{c}_{r}.jpg")) as dl:
+                kus = dl.crop((ox, oy, ox + sirky[ci], oy + vysky[ri]))
+            if obraz is None:
+                obraz = Image.new("L" if kus.mode == "L" else "RGB", (sum(sirky), sum(vysky)), "white")
+            obraz.paste(kus if kus.mode == obraz.mode else kus.convert(obraz.mode), (x, y))
+            x += sirky[ci]
+        y += vysky[ri]
+    obraz.save(out, "JPEG", quality=88)
+
+
 def sken(vol, n):
     """Celý sken snímku n (soubor PUBLISHED) jedním požadavkem; None, když ve svazku není."""
     for dao in vol.get("digitalObjects", []):
@@ -137,24 +188,24 @@ def sken(vol, n):
 
 
 def fetch_sken(url, level_offset=1, out="page.jpg", crop=None):
-    """Stáhne celý sken a z disku udělá výřez a zmenšení. Vrátí (out, (W, H)), nebo None (pak dlaždice)."""
-    M = magick()
+    """Stáhne celý sken a z disku udělá výřez a zmenšení. Vrátí (out, (W, H)), nebo None (pak dlaždice).
+    Rozměry čte z hlavičky JPEG; výřez a zmenšení dělá cache.odvod (ImageMagick, nebo Pillow)."""
     data = get(url, binary=True)
     if cache.pripona(data) != ".jpg" or not cache.cely(data):
         return None
+    rozmer = rozmer_jpeg(data)
+    if not rozmer:
+        return None
+    W, H = rozmer
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     tmp = f"{out}.{os.getpid()}.sken.jpg"
     try:
         with open(tmp, "wb") as f:
             f.write(data)
-        r = subprocess.run([M, tmp + "[0]", "-format", "%w %h", "info:"], capture_output=True, text=True)
-        W, H = map(int, r.stdout.split())
         if level_offset == 0 and not crop:
             os.replace(tmp, out)   # plné rozlišení: původní sken beze změny (bez dalšího ukládání JPEG)
         elif not cache.odvod(tmp, out, crop, 2 ** level_offset):
             return None
-    except ValueError:
-        return None
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
@@ -184,7 +235,10 @@ def chyba_archivu(e):
     sys.exit(f"ARON neodpovídá ({duvod}) – zkus to později.")
 
 
-if __name__ == "__main__":
+BEZ_SKENU = "RODOKMEN_ARON_BEZ_SKENU"   # nástroj spuštěný znovu v .venv-obrazky už celý sken nezkouší (nešel)
+
+
+def main():
     if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
         sys.exit(__doc__)
     apu = sys.argv[1]
@@ -229,16 +283,27 @@ if __name__ == "__main__":
     if n not in tiles:
         bez_snimku(vol, tiles, n)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    # ImageMagick, nebo Pillow – zjistit PŘED stažením obrázku: bez obou skončí hláškou a na archiv nic nejde;
+    # Pillow v .venv-obrazky spustí nástroj znovu (popis svazku je už na disku, archiv se nezatíží).
+    # Úroveň 0 bez výřezu nepotřebuje nic – sken se uloží beze změny.
+    nastroj = "auto" if lo == 0 and not crop else obrazky.nastroj()
     vysledek = None
-    if sken(vol, n):
+    if sken(vol, n) and not os.environ.get(BEZ_SKENU):
         try:
             vysledek = fetch_sken(sken(vol, n), lo, out, crop)
         except SIT:
             vysledek = None
         if not vysledek:
             print("Celý sken nejde stáhnout – zkouším dlaždice (pomalejší).", file=sys.stderr)
+    if not vysledek and nastroj == "auto":
+        os.environ[BEZ_SKENU] = "1"   # dlaždice se skládají – kdyby se nástroj spustil znovu s Pillow, sken už nezkoušet
+        nastroj = obrazky.nastroj()
     try:
-        path, dims = vysledek or fetch_image(tiles[n], lo, out, crop)
+        path, dims = vysledek or fetch_image(tiles[n], lo, out, crop, nastroj)
     except SIT + (ET.ParseError,) as e:
         chyba_archivu(e)
     print(path, "full size", dims)
+
+
+if __name__ == "__main__":
+    main()

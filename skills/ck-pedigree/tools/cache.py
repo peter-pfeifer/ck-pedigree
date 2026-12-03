@@ -187,11 +187,40 @@ def _magick():
             or (os.name != "nt" and shutil.which("convert")))
 
 
-def odvod(src, out, crop=None, zmenseni=1):
-    """Výřez (zlomky 0–1) a zmenšení (1, 2, 4 …) z uloženého snímku bez sítě. True = povedlo se."""
-    M = _magick()
-    if not M:
+def _odvod_pillow(src, out, crop, zmenseni):
+    """Totéž co odvod() knihovnou Pillow (počítač bez ImageMagicku); bez Pillow False."""
+    try:
+        from PIL import Image
+    except ImportError:
         return False
+    try:
+        with Image.open(src) as im:
+            im.seek(0)
+            im.load()
+            icc = im.info.get("icc_profile")
+            if crop:
+                W, H = im.size
+                x0, y0, x1, y1 = crop
+                vlevo, nahore = round(x0 * W), round(y0 * H)
+                im = im.crop((vlevo, nahore, vlevo + round((x1 - x0) * W), nahore + round((y1 - y0) * H)))
+            if zmenseni > 1:
+                w, h = im.size   # jako ImageMagick -resize 50 %: zaokrouhlit, ne useknout
+                im = im.resize((max(1, int(w / zmenseni + 0.5)), max(1, int(h / zmenseni + 0.5))), Image.LANCZOS)
+            if im.mode not in ("RGB", "L"):
+                im = im.convert("RGB")
+            os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+            im.save(out, "JPEG", quality=90, **({"icc_profile": icc} if icc and im.mode == "RGB" else {}))
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def odvod(src, out, crop=None, zmenseni=1):
+    """Výřez (zlomky 0–1) a zmenšení (1, 2, 4 …) z uloženého snímku bez sítě. True = povedlo se.
+    ImageMagick, a když není (nebo RODOKMEN_OBRAZKY=pillow), knihovna Pillow – je-li v Pythonu, který nástroj spustil."""
+    M = None if os.environ.get("RODOKMEN_OBRAZKY", "").strip().lower() == "pillow" else _magick()
+    if not M:
+        return _odvod_pillow(src, out, crop, zmenseni)
     args = [M, src + "[0]"]
     if crop:
         r = subprocess.run([M, src + "[0]", "-format", "%w %h", "info:"], capture_output=True, text=True)
