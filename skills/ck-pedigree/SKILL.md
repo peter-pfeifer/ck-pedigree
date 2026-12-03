@@ -130,12 +130,17 @@ Pravidla, která chrání kvalitu:
   **Povinný krok pred každým ohlásením nálezu (ck-pedigree):** zápis, osobu ani súvislosť nepíš používateľovi, do
   denníka ani do návrhu ako „nový“ či „★ NÁLEZ“ a nevysvetľuj ich, kým ich nevyhľadáš v dátach – aj uprostred
   dlhého behu, aj keď sa nález zdá jasný:
-  1. `data/research_log.md` – zväzok a číslo snímky (`grep -n "<zväzok>" data/research_log.md | grep "sn\. <číslo>"`)
-     a priezvisko s rokom vo všetkých tvaroch (latinsky, nemecky, s diakritikou aj bez nej);
-  2. `data/osoby.py` – priezvisko a rok aj vo faktoch `f`, v poznámkach `note` a v `SIDE`; pozri aj rodičov
-     a manželov osoby (druhý sobáš vdovy, nevlastný otec, prevzatý grunt a meno vysvetlia „záhadné“ dieťa);
-  3. `data/zaznamy.json` (`nazev`, `shrnuti`, `ucastnici`) a karty `data/kandidati.md`.
-  `tools/rozsah.py zostava` nestačí – staršie čítania v evidencii byť nemusia, denník ich má. Pri náleze potom uveď
+  1. **`python3 -I tools/hladaj.py "<meno> <priezvisko>"`** – koreň mena a priezviska (napr. `"andre mayer|meyer"`),
+     potom samotné priezvisko; ďalšie tvary (latinsky, nemecky, a/e, c/k/z) ako alternatívy cez `|`. Prehľadá celé
+     `data/` (denník, osoby vrátane `f`, `note`, `SIDE` a komentárov, zápisy, prepisy, karty, plány) aj `pracovni/`,
+     bez diakritiky a so zjednoteným pravopisom (ey/ei/ej/ý, w/v, th/t, zdvojené písmená), a pri každom výskyte vypíše
+     pôvod – `#N` denníka, číslo osoby, kľúč zápisu – s úryvkom. Prečítaj všetky vypísané položky, pri „Nevypísané“
+     pridaj `--vsetko`. Nulový výsledok znamená len „tieto reťazce v dátach nie sú“ – skús ďalšie tvary;
+  2. `data/research_log.md` – zväzok a číslo snímky (`grep -n "<zväzok>" data/research_log.md | grep "sn\. <číslo>"`);
+  3. pri osobe z dát pozri aj jej rodičov a manželov (druhý sobáš vdovy, nevlastný otec, prevzatý grunt a meno
+     vysvetlia „záhadné“ dieťa).
+  Ručný `grep` nestačí (diakritika, iný pravopis, priezvisko hlboko v dlhom riadku) a `tools/rozsah.py zostava` tiež
+  nie – staršie čítania v evidencii byť nemusia, denník ich má. Pri náleze potom uveď
   výsledok hľadania: „v dátach nebolo“, alebo „už je v #N – potvrdené / doplnené“. Ak hľadanie niečo nájde, prečítaj
   to celé a výklad zosúlaď s tým, čo už v dátach je; nový výklad nesmie bez vysvetlenia odporovať zapísanému
   (sobáš, úmrtie, karta). Kým hľadanie neprebehlo, hovor o náleze len ako o predbežnom.
@@ -337,6 +342,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh; chybějící výřezy souhrnně podle archivu (`--obrazky` po zápisech) |
 | `rozsah.py` | evidencia prečítaných rozsahov (`pridaj`, `vypis`, `zostava ZVÄZOK OD DO [--stlpec kmotri]`) – `metodika.md` |
 | `uloha.py` | pred hľadaním: je úloha otvorená, čiastočne hotová, na overenie, alebo vyriešená? – `metodika.md` |
+| `hladaj.py` | pred ohlásením nálezu: meno naprieč `data/` a `pracovni/` bez diakritiky, so zjednoteným pravopisom, s pôvodom každého výskytu – `metodika.md` |
 | `pripad.py` | prípady sporných totožností: `prehlad`, `hladaj` (aj varianty mena), `kontrola`, `ucastnici` (osoby a roly v zápise) – `data.md`, `metodika.md` |
 | `kontrola_plus.py` | rozšírená kontrola: duplicitné čísla, rodič na zlom mieste, veky, zastarané „nenájdený“, istota spojení (`--vsetko`) |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |

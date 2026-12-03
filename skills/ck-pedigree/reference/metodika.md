@@ -113,6 +113,21 @@ prečítané rozsahy, posledné zmienky v denníku a farnosti a navrhne stav OTV
 VYRIEŠENÁ. VYRIEŠENÁ len pri istote `doc` s dokladom (pri rodičoch osobitne otec aj matka); zhoda mena bez istoty dá
 najviac OVERIŤ (pozrieť zápis, nie navrhovať ako hotové). Vyriešené úlohy používateľovi nenavrhuj.
 
+**`tools/hladaj.py` – je to v dátach už zapísané?** Pred ohlásením nálezu (SKILL.md → Povinný krok pred každým
+ohlásením nálezu): `python3 -I tools/hladaj.py "andre mayer|meyer"`. Slová dotazu sú korene (začiatok slova, aspoň
+3 znaky), alternatívy cez `|`; pri viacerých slovách musia byť všetky v okne ±220 znakov (`--okno N`) v ľubovoľnom
+poradí a v jednej položke – riadku denníka, poli osoby alebo zápisu, odseku. Text aj dotaz sa porovnávajú bez
+diakritiky a veľkosti písmen a so zjednoteným pravopisom: ß = ss, y = i, w = v, th = t, ph = f, ei/ej = i, zdvojené
+písmená ako jedno, slovo rozdelené spojovníkom na konci riadku sa spojí (Meyer = Meier = Mejer, Seyffert = Seifert,
+Wolf = Volf, Matthias = Mathias; `--presne` vypne zjednotenie pravopisu). Iné zmeny – a/e (Mayer/Meyer), c/k/z, latinské a nemecké tvary,
+Andreas/Ondřej, skratky – treba zadať ako alternatívy. Prehľadá `data/` a `pracovni/` (`--len-data` len dáta, `--aj
+<cesta>` ďalší priečinok; kópie projektu v `pracovni/` s vlastným `data/osoby.py` preskočí a vypíše). Výstup: súbor,
+pôvod (`#N (dátum)` denníka, `osoba N · note`, `SIDE[i] k=…`, kľúč zápisu a pole, `(kľúč)` pri dátovom kľúči,
+`komentár r. N`, `r. N [nadpis]`) a úryvok so zvýrazneným «slovom»; predvolene 40 položiek, ostatné aspoň menovkou
+(`--vsetko` všetky). Kód ukončenia 0 = našiel, 1 = nenašiel, 2 = chyba (`osoby.py` sa nedá načítať – výsledok by bol
+neúplný, preto nič nevypíše). Nástroj nič nezapisuje a o totožnosti nerozhoduje: ukáže, kde je meno už zapísané;
+nulový výsledok neznamená, že osoba v dátach ani v prameňoch nie je.
+
 **Pole `istota`** pri osobe (`reference/data.md`) – istota jednotlivých údajov a väzieb na rodičov; doložený údaj sa
 neprenáša na celú vetvu (`tools/kontrola_plus.py` ukáže doložené osoby za neistým spojením).
 

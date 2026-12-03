@@ -6,6 +6,23 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.4 – 3. 12. 2026
+
+Nový nástroj: hľadanie naprieč projektom pred ohlásením nálezu.
+
+- **`tools/hladaj.py`** – meno alebo priezvisko naprieč celým `data/` (denník, osoby vrátane faktov, poznámok, `SIDE`
+  a komentárov, zápisy, prepisy, karty kandidátov, plány, evidencia čítaní) aj `pracovni/` (návrhy, priebehy behov,
+  výstupy pomocníkov). Pri každom výskyte vypíše pôvod – riadok denníka `#N`, číslo osoby a pole, kľúč zápisu – a úryvok
+  so zvýrazneným slovom. Porovnáva bez diakritiky a so zjednoteným pravopisom (ey/ei/ej/ý, w/v, th/t, ß, zdvojené
+  písmená, slovo rozdelené na konci riadku); viac slov musí byť blízko seba v jednej položke, v ľubovoľnom poradí.
+  Nič nezapisuje a o totožnosti nerozhoduje; nulový výsledok výslovne neznamená, že osoba v dátach ani v prameňoch nie je.
+  Keď sa `osoby.py` nedá načítať, skončí chybou namiesto neúplného výsledku.
+- **Povinný krok pred ohlásením nálezu** (SKILL.md) teraz začína týmto nástrojom; ručný `grep` nestačí.
+  Podnet: pri dlhom behu bola osoba ohlásená ako „v dátach nebola“, hoci ju mal denník (dva riadky), poznámka osoby,
+  boční príbuzní aj zápis – ručné hľadanie ju minulo pre iný pravopis priezviska a výskyt hlboko v dlhom riadku.
+  Na stave dát pred tým ohlásením nástroj nájde všetkých päť miest. Zadanie a hraničné prípady pred programovaním
+  nezávisle posúdené; test `tests/hladaj/`.
+
 ## 0.14.3 – 3. 12. 2026
 
 Návod: staršie uhorské súpisy a štátne archívy na Slovensku (`reference/portaly.md` → Uhorsko a Slovensko).
