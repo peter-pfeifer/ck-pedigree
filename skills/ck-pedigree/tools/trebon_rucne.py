@@ -10,8 +10,12 @@ DigiArchivu (denný limit). Nástroj mu pripraví zoznam a po stiahnutí urobí 
                      zapíše snímku do zoznamu data/digiarchiv_na_stiahnutie.md (číslo „Snímek“ z prehliadača,
                      nie z adresy – v niektorých knihách sa líšia); --klic = kľúč zápisu, ku ktorému patrí výrez
                      (kontrola.py podľa neho vie, či snímka čaká, alebo je stiahnutá); --preco dôvod (predvolene „výrez“)
-  zoznam [--otvor]   zo zoznamu urobí stránku „Snímky z DigiArchivu na stiahnutie“ (pracovni/trebon_stiahnut.html):
-                     pri každej snímke priamy odkaz do DigiArchivu, čo na nej je a či už je stiahnutá
+  zoznam [--otvor] [--ak-je]
+                     zo zoznamu urobí stránku „Snímky z DigiArchivu na stiahnutie“ (pracovni/trebon_stiahnut.html):
+                     pri každej snímke priamy odkaz do DigiArchivu, čo na nej je a či už je stiahnutá; stránku
+                     obnovuje aj tools/po_zmene.py (--ak-je: len keď zoznam existuje). V stĺpci Snímek berie čísla
+                     za slovom Snímek/Image alebo bunku len z čísel („56, 57“, „206 a 207“, „316–317“); číslo
+                     z adresy, pag. či fol. nehádže – taký riadok ohlási
   prevezmi           exporty, ktoré používateľ uložil (export-<kniha>-<snímka>.jpg), premenuje na <kniha>_<snímka>.jpg,
                      presunie do pracovni/digiarchiv_export/ a KAŽDÉ stiahnutie zapíše do data/digiarchiv_stiahnute.md
                      (aj snímky, ktoré tam už ležia a v denníku ešte nie sú); potom obnoví stránku
@@ -125,17 +129,51 @@ def jpeg_rozmer(cesta):
         return None
 
 
-def snimky_z(text):
-    """Čísla snímok (ako ich ukazuje prehliadač) zo stĺpca „Snímek“ zoznamu."""
-    cisla = re.findall(r'(?:Image|Snímek|Snimek)\s*(\d+)', text)
-    if not cisla:
-        bez_adries = re.sub(r'\([^()]*(?:URL|adres)[^()]*\)', ' ', text)
-        cisla = re.findall(r'\d+', bez_adries)
+_ZNACKA = r'(?:Image|Sn[ií]m(?:ek|ky|ka))'       # číslo z prehliadača DigiArchivu („Snímek“ vľavo dole)
+_RAD = r'\d+(?:(?:\s*[,;–-]\s*|\s+(?:a|and|und)\s+)\d+)*'   # 56 · 56, 57 · 206 a 207 · 316–317
+NAJVIAC_V_ROZSAHU = 20                             # „Snímek 1744–1784“ sú roky, nie 41 snímok
+
+
+def _rad_cisel(rad):
+    """„56, 57“ → [56, 57]; „316–317“ → [316, 317]; nezmyselný rozsah (obrátený, priveľký) → None."""
     vysledok = []
-    for c in cisla:
-        if int(c) not in vysledok:
-            vysledok.append(int(c))
+    for cast in re.split(r'\s*[,;]\s*|\s+(?:a|and|und)\s+', rad.strip()):
+        od_do = re.fullmatch(r'(\d+)\s*[–-]\s*(\d+)', cast)
+        if od_do:
+            a, b = int(od_do.group(1)), int(od_do.group(2))
+            if not a < b <= a + NAJVIAC_V_ROZSAHU:
+                return None
+            vysledok += range(a, b + 1)
+        else:
+            vysledok.append(int(cast))
     return vysledok
+
+
+def snimky_z(text):
+    """Čísla snímok (ako ich ukazuje prehliadač) zo stĺpca „Snímek“ zoznamu.
+
+    Berie čísla za slovom Snímek / Snímky / Snímka / Image („Snímek 50 a Snímek 150“, „Snímky 13, 14“, „Snímek 316–317“)
+    alebo bunku len z čísel („56, 57“ – tak ju píše `pridaj`; „206 a 207“; „34 (a 35)“). Zátvorka so slovom URL / adresa
+    sa nepočíta. Iné čísla (adresa mimo zátvorky, pag., fol., sn.) nehádže – vráti [] a riadok sa ohlási ako chybný:
+    číslo z adresy alebo strany sa od čísla „Snímek“ v niektorých knihách líši a stiahla by sa zlá strana."""
+    text = re.sub(r'\([^()]*(?:URL|adres)[^()]*\)', ' ', text, flags=re.I)              # adresa do zátvorky nepatrí
+    text = re.sub(r'\(\s*((?:a|and|und)\s+' + _RAD + r')\s*\)', r' \1 ', text, flags=re.I)   # „34 (a 35)“ = 34 a 35
+    rady = re.findall(_ZNACKA + r'\s*(' + _RAD + r')', text, flags=re.I)
+    if not rady:
+        rady = [text] if re.fullmatch(r'\s*' + _RAD + r'\s*', text) else []
+    vysledok = []
+    for rad in rady:
+        cisla = _rad_cisel(rad)
+        if cisla is None:
+            return []
+        for c in cisla:
+            if c not in vysledok:
+                vysledok.append(c)
+    return vysledok
+
+
+_CO_SNIMKA = ('číslo snímky – napíš „Snímek N“ podľa prehliadača (čísla z adresy, pag., fol. ani „sn.“ nehádam; '
+              f'rozsah najviac {NAJVIAC_V_ROZSAHU} snímok)')
 
 
 def _riadky_tabulky(riadky_textu):
@@ -154,7 +192,7 @@ def _riadky_tabulky(riadky_textu):
                  else (re.findall(r'\d{4,}', kniha_text) or [None])[-1])
         snimky = snimky_z(snimka_text)
         if not kniha or not snimky:
-            chyby.append(f'zoznam, riadok {cislo}: nepoznám {"knihu" if not kniha else "číslo snímky"} – „{kniha_text} / {snimka_text}“')
+            chyby.append(f'zoznam, riadok {cislo}: nepoznám {"knihu" if not kniha else _CO_SNIMKA} – „{kniha_text} / {snimka_text}“')
             continue
         riadky.append(dict(cislo=cislo, kniha_text=kniha_text, kniha=kniha, snimky=snimky,
                            snimka_text=snimka_text, zapis=zapis, preco=preco, stav=stav))
@@ -479,6 +517,8 @@ def main():
     sub = ap.add_subparsers(dest='prikaz', required=True)
     z = sub.add_parser('zoznam', help='stránka so snímkami na stiahnutie')
     z.add_argument('--otvor', action='store_true', help='otvoriť stránku v prehliadači')
+    z.add_argument('--ak-je', action='store_true', dest='ak_je',
+                   help='len keď zoznam existuje (tools/po_zmene.py), inak nič nerobí a skončí kódom 0')
     d = sub.add_parser('pridaj', help='pridať snímku do zoznamu na stiahnutie')
     d.add_argument('--kniha', required=True, help='číslo knihy v DigiArchive (z adresy)')
     d.add_argument('--snimka', required=True, type=int, nargs='+', help='číslo „Snímek“ z prehliadača')
@@ -496,6 +536,9 @@ def main():
         pridaj(a.kniha, a.snimka, a.zapis, a.preco, a.popis, a.klic)
         vytvor_stranku()
     elif a.prikaz == 'zoznam':
+        if a.ak_je and not zdroj_zoznamu().exists():
+            print('Zoznam snímok na stiahnutie nie je – stránku nerobím.')
+            return 0
         cesta, caka, mame, chyby = vytvor_stranku()
         for c in chyby:
             print('  !', c)

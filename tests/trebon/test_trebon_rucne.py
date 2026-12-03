@@ -122,5 +122,62 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# stĺpec Snímek: čísla z prehliadača berie, číslo z adresy ani strany nehádže (0.14.6)
+sys.path.insert(0, TOOLS)
+import trebon_rucne  # noqa: E402
+PRIPADY = [
+    ("56", [56]), ("56, 57", [56, 57]), ("206 a 207", [206, 207]),             # tak ich píše pridaj / starší zoznam
+    ("Snímek 13 (URL 13)", [13]), ("Image 394 (URL 396), pag. 60", [394]),
+    ("Snímek 50 a Snímek 150 (URL 151; opravené)", [50, 150]),
+    ("prehliadač „Snímek 6“, „Snímek 73“, „Snímek 76“ (adresy URL 5, 72, 75)", [6, 73, 76]),
+    ("Snímek 166 (adresa …/1234/165)", [166]), ("v prehliadači „Image 48“ (adresa URL …/1234/51)", [48]),
+    ("snímky 13, 14", [13, 14]), ("Snímek 316–317", [316, 317]), ("Snímek 5-7", [5, 6, 7]),
+    ("12 (URL 11)", [12]), ("34 (a 35)", [34, 35]), ("Snímek 34 (a 35)", [34, 35]), ("34 (35)", []),
+    ("URL 165 (pag. 203)", []), ("pag. 203, sn. 165", []), ("sn. 165", []), ("fol. 30", []),
+    ("Snímek 1744–1784", []), ("Snímek 317–316", []), ("", []), ("?", []),
+]
+for bunka, cakam in PRIPADY:
+    dostal = trebon_rucne.snimky_z(bunka)
+    ma(f"Snímek „{bunka}“ → {cakam}", dostal == cakam, dostal)
+riadky, chyby = trebon_rucne._riadky_tabulky(["| 3 | Holice 2 (1234) | URL 165 (pag. 203) | krst | výrez | čaká |"])
+ma("riadok s číslom z adresy: nevezme ho a povie prečo", not riadky and chyby
+   and "napíš „Snímek N“ podľa prehliadača" in chyby[0] and "URL 165 (pag. 203)" in chyby[0], chyby)
+
+# zoznam --ak-je (tools/po_zmene.py): bez zoznamu nič nerobí; so zoznamom obnoví stránku
+tmp = projekt()
+try:
+    kod, out = spust(tmp, "zoznam", "--ak-je")
+    stranka = os.path.join(tmp, "pracovni", "trebon_stiahnut.html")
+    ma("zoznam --ak-je bez zoznamu: kód 0, stránku nerobí", kod == 0 and "nie je" in out and not os.path.exists(stranka), out)
+    shutil.copy(os.path.join(TOOLS, "po_zmene.py"), os.path.join(tmp, "tools"))
+    for n, d in (("zaznamy.json", []), ("prepisy.json", {}), ("svazky.json", {}), ("zvyrazneni.json", {})):
+        json.dump(d, open(os.path.join(tmp, "data", n), "w", encoding="utf-8"))
+    open(os.path.join(tmp, "data", "osoby.py"), "w", encoding="utf-8").write("P = {1: dict(n='Ja', st='fam')}\n")
+
+    def po_zmene():
+        r = subprocess.run(PY + ["tools/po_zmene.py", "--bez-webu"], cwd=tmp, capture_output=True, text=True,
+                           encoding="utf-8")
+        return r.returncode, r.stdout + r.stderr
+    kod, out = po_zmene()
+    ma("po_zmene bez zoznamu: o stiahnutí nič nepíše, stránku nerobí",
+       "stiahnutie DigiArchiv" not in out and not os.path.exists(stranka), out)
+    spust(tmp, "pridaj", "--kniha", "1234", "--snimka", "56", "--zapis", "krst")
+    zoznam = os.path.join(tmp, "data", "digiarchiv_na_stiahnutie.md")
+    with open(zoznam, "a", encoding="utf-8") as f:         # riadok dopísaný ručne, nie cez pridaj
+        f.write("| 2 | Holice 3 (4321) | Snímek 77 | sobáš | výrez | čaká |\n| 3 | (4321) | URL 165 (pag. 203) | x | y | čaká |\n")
+    kod, out = po_zmene()
+    html_text = open(stranka, encoding="utf-8").read() if os.path.exists(stranka) else ""
+    ma("po_zmene obnoví stránku: ručne dopísaný riadok je na nej",
+       "stiahnutie DigiArchiv: stránka obnovená – čaká 2 snímok, stiahnutých 0, 1 riadkov zoznamu nerozumiem" in out
+       and re.search(r"id=4321&(?:amp;)?page=77\b", html_text), out)
+    ma("po_zmene ukáže riadok, ktorému nerozumie", "zoznam, riadok 3: nepoznám číslo snímky" in out, out)
+    open(os.path.join(tmp, "tools", "trebon_rucne.py"), "w", encoding="utf-8").write(   # starší vlastný nástroj projektu
+        "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('prikaz')\nap.parse_args()\n")
+    kod, out = po_zmene()
+    ma("po_zmene so starším nástrojom bez --ak-je: rada, nie chyba", "je starší (nepozná --ak-je)" in out
+       and "NAŠLI SA CHYBY" not in out, out)
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v poriadku")
 sys.exit(0 if all(VYSLEDKY) else 1)

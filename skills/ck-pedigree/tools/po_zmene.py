@@ -7,6 +7,8 @@ Spustí po sebe:
   2. tools/kontrola_plus.py   – duplicitné čísla, veky, rodič na zlom mieste, istota spojení,
   3. tools/vitalne.py         – osoby bez dátumov v hornej časti stránky (oprava poľom hore=[…]),
      tools/udalosti.py kontrola – historické udalosti v data/historicke_udalosti.md (ak je),
+     tools/trebon_rucne.py zoznam --ak-je – obnoví stránku so snímkami z DigiArchivu na ručné stiahnutie (ak je
+       zoznam; bez siete), aby po zápise novej snímky do zoznamu neostala zastaraná,
   4. web: npm run data && npm run build (v priečinku web/; s --bez-webu sa vynechá; webu chýba node_modules →
      len upozornenie). Nič nenasadzuje.
 Vypíše krátky súhrn (počty a prvé hlásenia, s --vsetko všetky), celý výstup uloží do pracovni/po_zmene.log.
@@ -92,6 +94,24 @@ def main():
               + ("" if kod in (0, 1) else f" (kód {kod})"))
         ukaz(chyby + upoz)
         zle |= kod not in (0, 1) or bool(chyby)
+
+    # 3c. stránka na ručné sťahovanie z DigiArchivu (trebon_rucne.py nič nesťahuje, robí len miestnu stránku)
+    if os.path.exists(os.path.join(TOOLS, "trebon_rucne.py")):
+        kod, out = spust("trebon_rucne.py zoznam", PY + [os.path.join(TOOLS, "trebon_rucne.py"), "zoznam", "--ak-je"])
+        suhrn = re.search(r"čaká (\d+) snímok, stiahnutých (\d+)", out)
+        zle_riadky = [l.strip()[2:] for l in out.splitlines() if l.strip().startswith("! ")]
+        if kod == 2 and "--ak-je" in out:   # vlastná staršia verzia nástroja v projekte (argparse nepozná voľbu)
+            print("stiahnutie DigiArchiv: tools/trebon_rucne.py v projekte je starší (nepozná --ak-je) – stránku obnov "
+                  "ručne: python3 -I tools/trebon_rucne.py zoznam")
+        elif kod != 0:
+            print(f"stiahnutie DigiArchiv: stránku sa nepodarilo obnoviť (kód {kod})")
+            ukaz([l for l in out.splitlines() if l.strip()][-5:], 5)
+            zle = True
+        elif suhrn:
+            print(f"stiahnutie DigiArchiv: stránka obnovená – čaká {suhrn.group(1)} snímok, stiahnutých {suhrn.group(2)}"
+                  + (f", {len(zle_riadky)} riadkov zoznamu nerozumiem" if zle_riadky else "")
+                  + " (pracovni/trebon_stiahnut.html)")
+            ukaz(zle_riadky)
 
     # 4. web
     web = os.path.join(ROOT, "web")
