@@ -6,6 +6,18 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.2 – 3. 12. 2026
+
+Návod: overenie v dátach pred ohlásením nálezu.
+
+- **Povinný krok pred ohlásením nálezu:** pôvodné pravidlo „Než něco ohlásíš jako nové, prohledej…“ (SKILL.md →
+  Pravidla, která chrání kvalitu) je teraz konkrétny postup. Zápis, osoba ani súvislosť sa neohlási ako nová a nevysvetlí,
+  kým Claude neprehľadá denník (zväzok a snímka, priezvisko s rokom vo všetkých tvaroch), osoby (aj fakty, poznámky,
+  boční príbuzní, rodičia a manželia – druhý sobáš vdovy či nevlastný otec), zápisy a karty kandidátov. Pri náleze uvedie,
+  či v dátach bol, a nový výklad zosúladí s tým, čo je už zapísané; dovtedy hovorí o náleze len ako o predbežnom.
+  Podnet: dieťa ohlásené ako nový nález a vysvetlené ako omyl farára, hoci ho denník mal a sobáš vdovy v osobách ho
+  vysvetľoval.
+
 ## 0.14.1 – 2. 12. 2026
 
 Opravy historických udalostí na stránke osoby.

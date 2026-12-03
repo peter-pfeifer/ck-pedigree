@@ -127,6 +127,18 @@ Pravidla, která chrání kvalitu:
   dokladov, priradení a pokrytia `pripad.py prehlad <id>` (nič nezlučuje ani nemení osoby) – `metodika.md` → Prípady kandidátov.
 - **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
   (jméno, místo, rok). Snadno „objevíš“ něco, co už v datech je.
+  **Povinný krok pred každým ohlásením nálezu (ck-pedigree):** zápis, osobu ani súvislosť nepíš používateľovi, do
+  denníka ani do návrhu ako „nový“ či „★ NÁLEZ“ a nevysvetľuj ich, kým ich nevyhľadáš v dátach – aj uprostred
+  dlhého behu, aj keď sa nález zdá jasný:
+  1. `data/research_log.md` – zväzok a číslo snímky (`grep -n "<zväzok>" data/research_log.md | grep "sn\. <číslo>"`)
+     a priezvisko s rokom vo všetkých tvaroch (latinsky, nemecky, s diakritikou aj bez nej);
+  2. `data/osoby.py` – priezvisko a rok aj vo faktoch `f`, v poznámkach `note` a v `SIDE`; pozri aj rodičov
+     a manželov osoby (druhý sobáš vdovy, nevlastný otec, prevzatý grunt a meno vysvetlia „záhadné“ dieťa);
+  3. `data/zaznamy.json` (`nazev`, `shrnuti`, `ucastnici`) a karty `data/kandidati.md`.
+  `tools/rozsah.py zostava` nestačí – staršie čítania v evidencii byť nemusia, denník ich má. Pri náleze potom uveď
+  výsledok hľadania: „v dátach nebolo“, alebo „už je v #N – potvrdené / doplnené“. Ak hľadanie niečo nájde, prečítaj
+  to celé a výklad zosúlaď s tým, čo už v dátach je; nový výklad nesmie bez vysvetlenia odporovať zapísanému
+  (sobáš, úmrtie, karta). Kým hľadanie neprebehlo, hovor o náleze len ako o predbežnom.
 - **Zápis do dat:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` přes `python3 -I tools/zapis.py <soubor> <klíč> pracovni/x.json`
   (objekt napiš do `pracovni/x.json`, nástroj změní jen tu položku; `--sloucit` změní jen uvedená pole); odkaz na zápis u osoby v `osoby.py` přes
   `tools/zapis.py odkaz` (ohlídá uvozovky a čárky), ostatní úpravy `osoby.py` a markdown nástrojem pro úpravu souborů.
