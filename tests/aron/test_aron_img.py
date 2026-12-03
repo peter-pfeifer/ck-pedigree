@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testy pre tools/aron_img.py bez ImageMagicku (ck-pedigree 0.14.6) – bez siete.
+"""Testy pre tools/aron_img.py bez ImageMagicku (ck-pedigree 0.15.0) – bez siete.
 
 Z koreňa repozitára, Pythonom, ktorý má Pillow (na skúšobné obrázky; napr. python3 -m venv /tmp/v && /tmp/v/bin/pip
 install pillow, alebo .venv-obrazky z projektu):

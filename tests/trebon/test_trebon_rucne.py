@@ -122,7 +122,7 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-# stĺpec Snímek: čísla z prehliadača berie, číslo z adresy ani strany nehádže (0.14.6)
+# stĺpec Snímek: čísla z prehliadača berie, číslo z adresy ani strany nehádže (0.15.0)
 sys.path.insert(0, TOOLS)
 import trebon_rucne  # noqa: E402
 PRIPADY = [

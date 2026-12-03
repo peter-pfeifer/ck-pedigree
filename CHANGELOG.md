@@ -6,6 +6,30 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.15.0 – 3. 12. 2026
+
+Snímky z ARONu aj bez ImageMagicku, stránka na ručné sťahovanie z DigiArchivu sa už nezastará a export GEDCOM
+správne spája predka, ktorý je v rodokmeni dvakrát.
+
+- **`aron_img.py` bez ImageMagicku:** plné rozlíšenie bez výrezu uloží sken presne tak, ako prišiel z archívu, a nepotrebuje
+  žiadny program na obrázky (rozmery číta z hlavičky JPEG). Zmenšenie, výrez a skladanie dlaždíc urobí knižnica Pillow
+  (`tools/obrazky.py`, ako pri výrezoch – v prípade potreby sa sama nainštaluje do `.venv-obrazky`). Keď nejde ImageMagick
+  ani Pillow, nástroj to ohlási skôr, než na archív pošle prvý dotaz na obrázok.
+- **Výrezy zo skenov v mezipamäti (`cache.py`) bez ImageMagicku** – cez Pillow; pomôže aj Portafontiu.
+  `RODOKMEN_OBRAZKY=pillow` vynúti Pillow aj tam, kde ImageMagick je.
+- **DigiArchiv (SOA Třeboň) – stránka na ručné sťahovanie:** `tools/po_zmene.py` ju po každej zmene obnoví sám
+  (`trebon_rucne.py zoznam --ak-je`; bez zoznamu nerobí nič), takže novo pridaná snímka na nej nechýba. Čísla snímok berie
+  len za „Snímek/Image“ alebo z bunky, v ktorej sú len čísla („206 a 207“, „34 (a 35)“, „316–317“, rozsah najviac
+  20 snímok); číslo z adresy, „pag.“, „fol.“ či „sn.“ nehádže a riadok, ktorému nerozumie, ohlási – predtým
+  „URL 165 (pag. 203)“ viedlo k stiahnutiu zlých snímok.
+- **Export GEDCOM a aliasy `SAME` bez vlastného riadku v `P`** (`reference/data.md` ich dovoľuje): export už nepadá
+  (`KeyError`), dieťa rodiča zapísaného len ako alias sa pripojí k rodine hlavnej osoby (príbuzenský sobáš sa
+  nestratí) a `--koren` vezme aj predkov cez taký alias. Export dát, kde má alias vlastný riadok, je nezmenený.
+- **`reference/instalace.md`:** čo už ide bez ImageMagicku (mapa knihy, eBadatelna, AHMP a SOA Litoměřice ho zatiaľ potrebujú).
+- Overené: nové testy `tests/aron/test_aron_img.py` (18, bez siete; zámerne pokazené skladanie dlaždíc zachytia),
+  `tests/gedcom/test_ged_export.py` (122, z toho 8 nových pre alias bez riadku), `tests/trebon/test_trebon_rucne.py` (47);
+  naživo jeden sken z ARONu na počítači bez ImageMagicku (plné rozlíšenie bajtovo zhodné so skenom).
+
 ## 0.14.5 – 3. 12. 2026
 
 Opravy nástroja `tools/hladaj.py` po dvoch kolách testovania na skutočnom projekte a na hraničných prípadoch.
