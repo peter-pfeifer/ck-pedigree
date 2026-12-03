@@ -8,18 +8,23 @@ prípady, plány, STAV …) a v pracovni/ (návrhy, priebehy behov, výstupy pom
 Použitie (z koreňa projektu):
   python3 -I tools/hladaj.py "andre mayer|meyer"     slová v ľubovoľnom poradí v okne ±220 znakov
   python3 -I tools/hladaj.py "seifert"               jedno slovo (koreň)
-  voľby: --aj CESTA     prehľadá aj ďalší súbor alebo priečinok (napr. features/)
+  voľby: --aj CESTA     prehľadá aj ďalší súbor alebo priečinok (napr. features/; cesta voči aktuálnemu priečinku
+                        alebo projektu; súbor iného typu ako text, binárny .doc/.pdf nie)
          --len-data     len data/ (bez pracovni/)
          --okno N       znakov na každú stranu (predvolene 220)
          --max N        vypísaných položiek (predvolene 40; ostatné sa vypíšu aspoň menovkou), --vsetko = všetky
          --vnutri       koreň aj vnútri slova (nielen na začiatku) – viac náhodných zhôd
-         --presne       bez zjednotenia pravopisu (len bez diakritiky a veľkosti písmen)
+         --presne       bez zjednotenia pravopisu (diakritika, veľkosť a zvláštne písmená sa zjednotia vždy)
   (Windows: python -I -X utf8 tools/hladaj.py …)
 
-Dotaz: slová oddelené medzerou; každé slovo je koreň (začiatok slova, aspoň 3 znaky), alternatívy oddeľ „|“
-(„andre|ondr mayer|meyer“). Text aj dotaz sa porovnávajú zjednotené: bez diakritiky a veľkosti písmen, ß = ss,
-y = i, w = v, th = t, ph = f, ei/ej = i, zdvojené písmená ako jedno, slovo rozdelené spojovníkom na konci riadku
-sa spojí: Meyer = Meier = Mejer, Seyffert = Seifert, Wolf = Volf, Mathias = Matthias.
+Dotaz: slová oddelené medzerou; každé slovo je koreň (začiatok slova, aspoň 3 znaky; kratšie slovo, napr. „sn.“,
+len popri dlhšom), alternatívy oddeľ „|“ („andre|ondr mayer|meyer“). Interpunkcia na okraji slova sa ignoruje
+(„Mayer“, (Mayer), #1816); čísla sa hľadajú celé (266 nenájde 2661). Text aj dotaz sa porovnávajú zjednotené:
+bez diakritiky a veľkosti písmen (aj samostatné ˇ ´), ß = ss, æ = ae, œ = oe, ø = o, ł = l, azbukové písmená podobné
+latinským (а, е, о …) ako latinské, y = i, w = v, th = t, ph = f, ei/ej = i, zdvojené písmená ako jedno: Meyer = Meier
+= Mejer, Seyffert = Seifert, Wolf = Volf, Mathias = Matthias, Mariæ = Mariae. Koreň končiaci na e/p hľadá aj
+zjednotený tvar (meye → Meyer, josep → Joseph). Slovo rozdelené spojovníkom na konci riadku sa hľadá spojené
+(Sei-⏎fert) aj ako dve slová (Horná-⏎Lhota). Súbor, ktorý nie je v UTF-8, sa číta ako Windows-1250 (s upozornením).
 Iné zmeny (a/e: Mayer/Meyer, c/k/z, latinské a nemecké tvary, skratky, Andreas/Ondřej) zadaj ako alternatívy.
 
 Čo výsledok znamená: len textové výskyty v uvedených súboroch. Nástroj nič nezapisuje, nespája osoby a nerozhoduje
@@ -33,7 +38,7 @@ import re
 import sys
 import unicodedata
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.realpath(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # skutočná cesta (odkazy)
 DATA = os.path.join(ROOT, "data")
 PRACOVNI = os.path.join(ROOT, "pracovni")
 TEXTOVE = (".md", ".txt", ".csv", ".tsv")
@@ -48,9 +53,20 @@ VAROVANIA = []
 
 _ODSTRAN = {cp: None for cp in list(range(0x10000)) + list(range(0xE0000, 0xE0080))
             if unicodedata.combining(chr(cp)) or unicodedata.category(chr(cp)) == "Cf"}   # diakritika, mäkký spojovník
+_PRED = {cp: None for cp in range(0x80, 0x10000) if unicodedata.category(chr(cp)) == "Sk"}  # samostatné ˇ ´ ¨ ˘ …
+_PRED.update({cp: None for cp in range(0x02C2, 0x02E0)})                                   # ˇ ˘ ˙ ˚ ˛ ˝ (písmená)
+_PRED.update({0x200B: " ", 0x2060: " ", 0xFEFF: " "})                                     # neviditeľné medzery
+_ZNAKY = str.maketrans({"æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ı": "i", "ƒ": "f", "ʒ": "z",
+                        # azbukové písmená, ktoré vyzerajú ako latinské (napr. „Veronа“ s azbukovým а)
+                        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i",
+                        "ј": "j", "ѕ": "s", "ԁ": "d", "ԛ": "q", "ԝ": "w"})
 _ZAMENA = {ord("y"): "i", ord("w"): "v"}
+# jeden prechod po rozklade: diakritika preč + písmená bez rozkladu (+ y/w pri zjednotenom pravopise)
+_TAB_PRESNE = {**_ODSTRAN, **_ZNAKY}
+_TAB = {**_ODSTRAN, **{k: v.translate(_ZAMENA) for k, v in _ZNAKY.items()}, **_ZAMENA}
+_PRED_RX = re.compile("[" + "".join(re.escape(chr(c)) for c in _PRED) + "]")
+_SPOJ = re.compile(r"(?<=\w)-[ \t]*\r?\n[ \t]*(?=\w)")      # Sei-⏎fert
 _PRAVIDLA = [
-    (re.compile(r"(?<=\w)-[ \t]*\n[ \t]*(?=\w)"), ""),   # Kama-⏎reyt
     (re.compile(r"th"), "t"),
     (re.compile(r"ph"), "f"),
     (re.compile(r"e[ij]|ii"), "i"),                        # ey (po y→i), ei, ej
@@ -63,16 +79,14 @@ def _znak(c, presne):
     k = (c, presne)
     f = _CACHE.get(k)
     if f is None:
-        f = unicodedata.normalize("NFKD", c.casefold()).translate(_ODSTRAN)
-        if not presne:
-            f = f.translate(_ZAMENA)
+        f = unicodedata.normalize("NFKD", c.translate(_PRED).casefold()).translate(_TAB_PRESNE if presne else _TAB)
         _CACHE[k] = f
     return f
 
 
-def _pravidla(s, mapa):
-    """Pravidlá pravopisu; mapa (pozícia → pôvodná pozícia) sa upravuje spolu s textom (None = bez mapy)."""
-    for rx, repl in _PRAVIDLA:
+def _pravidla(s, mapa, pravidla):
+    """Pravidlá; mapa (pozícia → pôvodná pozícia) sa upravuje spolu s textom (None = bez mapy)."""
+    for rx, repl in pravidla:
         if mapa is None:
             s = rx.sub(repl, s)
             continue
@@ -90,24 +104,28 @@ def _pravidla(s, mapa):
     return s, mapa
 
 
-def zjednot(text, presne=False):
+def spojenia(text):
+    """Slovo rozdelené spojovníkom na konci riadku: hľadá sa spojené (Sei-⏎fert) aj oddelené (Horná-⏎Lhota)."""
+    return (True, False) if _SPOJ.search(text) else (False,)
+
+
+def zjednot(text, presne=False, spoj=False):
     """Rýchla verzia bez mapy pozícií (predbežný filter, dotaz)."""
-    s = unicodedata.normalize("NFKD", text.casefold()).translate(_ODSTRAN)
-    if presne:
-        return s
-    return _pravidla(s.translate(_ZAMENA), None)[0]
+    if _PRED_RX.search(text):
+        text = text.translate(_PRED)
+    s = unicodedata.normalize("NFKD", text.casefold()).translate(_TAB_PRESNE if presne else _TAB)
+    pravidla = ([(_SPOJ, "")] if spoj else []) + ([] if presne else _PRAVIDLA)
+    return _pravidla(s, None, pravidla)[0]
 
 
-def zjednot_mapa(text, presne=False):
+def zjednot_mapa(text, presne=False, spoj=False):
     out, mapa = [], []
     for i, c in enumerate(text):
         f = _znak(c, presne)
         out.append(f)
         mapa.extend([i] * len(f))
-    s = "".join(out)
-    if presne:
-        return s, mapa
-    return _pravidla(s, mapa)
+    pravidla = ([(_SPOJ, "")] if spoj else []) + ([] if presne else _PRAVIDLA)
+    return _pravidla("".join(out), mapa, pravidla)
 
 
 # ---------------------------------------------------------------- dotaz
@@ -117,65 +135,117 @@ class Chyba(Exception):
 
 
 def parse_dotaz(dotaz, vnutri=False, presne=False):
-    slova = []
+    slova, kratke = [], []
     zaciatok = "" if vnutri else r"(?<![^\W_])"     # začiatok slova; podčiarnik (kľúče zápisov) slovo oddeľuje
     for slovo in dotaz.split():
-        alt = []
+        alt, najkratsi = [], None
         for a in slovo.split("|"):
             if not a.strip():
                 continue
-            z = zjednot(a, presne)
-            if len(re.sub(r"\W", "", z)) < MIN_KOREN:
-                raise Chyba(f"príliš krátky koreň „{a}“ (aspoň {MIN_KOREN} znaky po zjednotení: „{z}“) "
-                            "– veľa náhodných zhôd")
-            if z not in alt:
-                alt.append(z)
+            z = re.sub(r"^[\W_]+|[\W_]+$", "", zjednot(a, presne))   # „Mayer“, (Mayer), #1816
+            dlzka = len(re.sub(r"\W", "", z))
+            if dlzka == 0:
+                continue
+            if dlzka < MIN_KOREN:
+                kratke.append(f"„{a}“ (po zjednotení „{z}“)")
+            najkratsi = dlzka if najkratsi is None else min(najkratsi, dlzka)
+            varianty = [z]
+            if not presne:      # koreň končí uprostred dvojice, ktorú zjednotenie mení: meye → Meyer, josep → Joseph
+                if z.endswith("e"):
+                    varianty.append(z[:-1] + "i")          # ei/ej/ey → i
+                if z.endswith("p"):
+                    varianty.append(z[:-1] + "f")          # ph → f
+            for v in varianty:
+                if v not in alt:
+                    alt.append(v)
         if alt:
-            slova.append((alt, re.compile(zaciatok + "(?:" + "|".join(re.escape(a) for a in alt) + ")")))
+            vzor = "|".join(re.escape(a) + (r"(?!\d)" if a.isdigit() else "") for a in alt)   # 266 ≠ 2661
+            slova.append((najkratsi, alt, re.compile(zaciatok + "(?:" + vzor + ")")))
     if not slova:
         raise Chyba("prázdny dotaz")
-    return slova
+    # hľadá sa od najdlhšieho slova (poradie slov je jedno); krátke slovo smie byť len popri dlhom
+    slova.sort(key=lambda x: -x[0])
+    if slova[0][0] < MIN_KOREN or (len(slova) == 1 and kratke):
+        raise Chyba(f"príliš krátky koreň {', '.join(kratke)} – aspoň {MIN_KOREN} znaky, inak veľa náhodných zhôd "
+                    "(kratšie slovo je možné len popri dlhšom, napr. „sn. 8174“; pri zjednotenom pravopise skús --presne)")
+    return [(alt, rx) for _, alt, rx in slova]
+
+
+CAST = 20000      # dlhú položku (napr. celý .txt bez prázdnych riadkov) spracovať po prekrývajúcich sa častiach
 
 
 def najdi(text, slova, okno, presne):
     """Okná (od, do, zvýraznenia) v pôvodnom texte, kde sú všetky slová dotazu (v ľubovoľnom poradí)."""
-    hrube = zjednot(text, presne)
-    if not all(rx.search(hrube) for _, rx in slova):
-        return []
-    ft, mapa = zjednot_mapa(text, presne)
-    okna = []
-    for m in slova[0][1].finditer(ft):
-        a, b = max(0, m.start() - okno), min(len(ft), m.end() + okno)
-        useky = [(m.start(), m.end())]
-        for _, rx in slova[1:]:
-            zh = [(x.start(), x.end()) for x in rx.finditer(ft, a, b) if x.end() <= b]
-            if not zh:
-                break
-            useky.extend(zh)
-        else:
-            okna.append([a, b, useky])
-    zlucene = []
-    for a, b, u in okna:
-        if zlucene and a <= zlucene[-1][1]:
-            zlucene[-1][1] = max(zlucene[-1][1], b)
-            zlucene[-1][2].extend(u)
-        else:
-            zlucene.append([a, b, list(u)])
     def koniec_slova(i):          # zvýrazní celé slovo (koreň „andre“ → «Andreas»), aj s rozloženou diakritikou
         while i < len(text) and (text[i].isalnum() or _znak(text[i], presne) == ""):
             i += 1
         return i
 
+    okna = []
+    if len(text) <= CAST:
+        casti = [(0, len(text))]
+    else:                                   # prekryv dosť veľký na celé okno okolo zhody aj s dlhými slovami
+        prekryv = 2 * okno + 400
+
+        def medzera(i):                     # časť začína a končí na medzere, nie uprostred slova
+            m = re.compile(r"\s").search(text, i)
+            return m.start() if m else len(text)
+        casti = [(0 if i == 0 else medzera(i), medzera(min(len(text), i + CAST + prekryv)))
+                 for i in range(0, len(text), CAST)]
+    for od, do in casti:
+        okna.extend([oa + od, ob + od, {(s_ + od, e_ + od) for s_, e_ in zv}]
+                    for oa, ob, zv in _okna(text[od:do], slova, okno, presne))
+    for w in okna:                          # zvýrazniť celé slovo (aj cez hranicu časti)
+        w[2] = {(s_, koniec_slova(e_)) for s_, e_ in w[2]}
+        w[1] = max([w[1]] + [e_ for _, e_ in w[2]])
+    okna.sort(key=lambda w: w[0])
     vysledok = []
-    for a, b, useky in zlucene:
-        oa = mapa[a] if a < len(mapa) else len(text)
-        ob = mapa[b - 1] + 1 if 0 < b <= len(mapa) else len(text)
-        zvyr = sorted({(mapa[s], koniec_slova(mapa[e - 1] + 1)) for s, e in useky if e > s})
-        ob = max([ob] + [e for _, e in zvyr])
+    for oa, ob, zvyr in okna:
+        if vysledok and oa <= vysledok[-1][1]:
+            vysledok[-1][1] = max(vysledok[-1][1], ob)
+            vysledok[-1][2] |= zvyr
+        else:
+            vysledok.append([oa, ob, set(zvyr)])
+    out = []
+    for oa, ob, zvyr in vysledok:
         while ob < len(text) and _znak(text[ob], presne) == "":
             ob += 1
-        vysledok.append((oa, ob, zvyr))
-    return vysledok
+        zv = []                                 # prekrývajúce sa zvýraznenia (dve varianty, dve časti) zlúčiť
+        for s_, e_ in sorted(zvyr):
+            if zv and s_ < zv[-1][1]:
+                zv[-1] = (zv[-1][0], max(zv[-1][1], e_))
+            else:
+                zv.append((s_, e_))
+        out.append((oa, ob, zv))
+    return out
+
+
+def _okna(text, slova, okno, presne):
+    """Okná v jednej časti textu (pôvodné súradnice časti), bez zlúčenia."""
+    okna = []
+    for spoj in spojenia(text):
+        if not all(rx.search(zjednot(text, presne, spoj)) for _, rx in slova):
+            continue
+        ft, mapa = zjednot_mapa(text, presne, spoj)
+        for m in slova[0][1].finditer(ft):
+            a, b = max(0, m.start() - okno), min(len(ft), m.end() + okno)
+            useky = [(m.start(), m.end())]
+            for _, rx in slova[1:]:
+                zh = [(x.start(), x.end()) for x in rx.finditer(ft, a, b) if x.end() <= b]
+                if not zh:
+                    break
+                useky.extend(zh)
+            else:
+                oa = mapa[a] if a < len(mapa) else len(text)
+                ob = mapa[b - 1] + 1 if 0 < b <= len(mapa) else len(text)
+                zvyr = {(mapa[s], mapa[e - 1] + 1) for s, e in useky if e > s}
+                okna.append([oa, max([ob] + [e for _, e in zvyr]), zvyr])
+    return okna
+
+
+def prejde(text, slova, presne):
+    """Predbežný filter: sú v texte všetky slová dotazu (kdekoľvek)?"""
+    return any(all(rx.search(zjednot(text, presne, spoj)) for _, rx in slova) for spoj in spojenia(text))
 
 
 def uryvok(text, oa, ob, zvyr):
@@ -206,7 +276,13 @@ def citaj(path, varovania):
     try:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        varovania.append(f"{rel(path)}: nie je v UTF-8 – čítané s náhradou chybných znakov")
+        pass
+    try:
+        text = raw.decode("cp1250")             # staršie súbory z Windows (čeština, slovenčina)
+        varovania.append(f"{rel(path)}: nie je v UTF-8 – čítané ako Windows-1250")
+        return text
+    except UnicodeDecodeError:
+        varovania.append(f"{rel(path)}: nie je v UTF-8 – čítané s náhradou chybných znakov (diakritika môže chýbať)")
         return raw.decode("utf-8", errors="replace")
 
 
@@ -304,10 +380,14 @@ def polozky_jsonl(path, text):
 
 def polozky_osoby(path, text):
     ns = {}
+    povodny, sys.stdout = sys.stdout, open(os.devnull, "w")      # prípadné výpisy osoby.py nemiešať do výsledku
     try:
         exec(compile(text, path, "exec"), ns)     # osoby.py je dátový súbor projektu; tak ho čítajú všetky nástroje
-    except Exception as e:  # noqa: BLE001 – akákoľvek chyba = neúplný výsledok
+    except (Exception, SystemExit) as e:  # noqa: BLE001 – akákoľvek chyba = neúplný výsledok
         raise Chyba(f"{rel(path)} sa nedá načítať ({type(e).__name__}: {e}) – výsledok by bol neúplný")
+    finally:
+        sys.stdout.close()
+        sys.stdout = povodny
     out = []
     P = ns.get("P", {})
     if isinstance(P, dict):
@@ -363,16 +443,19 @@ def prechadzaj(koren, bez_kopii=False):
 def subory(extra, len_data):
     korene = [DATA] + ([] if len_data or not os.path.isdir(PRACOVNI) else [PRACOVNI])
     zoznam = [p for k in korene for p in prechadzaj(k, bez_kopii=(k == PRACOVNI))]
+    vyslovne = set()
     for e in extra:
-        p = e if os.path.isabs(e) else os.path.join(ROOT, e)
+        p = next((os.path.realpath(c) for c in ([e] if os.path.isabs(e) else [os.path.abspath(e), os.path.join(ROOT, e)])
+                  if os.path.exists(c)), None)
+        if p is None:
+            raise Chyba(f"--aj {e}: súbor ani priečinok neexistuje")
         if os.path.isdir(p):
             zoznam.extend(prechadzaj(p))
-        elif os.path.isfile(p):
-            zoznam.append(p)
         else:
-            raise Chyba(f"--aj {e}: súbor ani priečinok neexistuje")
+            zoznam.append(p)
+            vyslovne.add(p)
     vidane, hladat, preskocene = set(), [], 0
-    for p in zoznam:
+    for p in zoznam:      # cesty z prechádzania sú pod skutočnou cestou projektu, výslovne zadané sú skutočné
         ap = os.path.abspath(p)
         if ap in vidane:
             continue
@@ -380,6 +463,12 @@ def subory(extra, len_data):
         b = os.path.basename(ap).lower()
         if (b == "osoby.py" and os.path.dirname(ap) == DATA) or b.endswith(PODPOROVANE):
             hladat.append(ap)
+        elif ap in vyslovne:                   # výslovne zadaný súbor iného typu: ako text, ak nie je binárny
+            with open(ap, "rb") as fh:
+                if b"\0" in fh.read(8192):
+                    VAROVANIA.append(f"{rel(ap)}: binárny súbor (napr. .doc, .pdf) – neprehľadaný")
+                else:
+                    hladat.append(ap)
         else:
             preskocene += 1
 
@@ -418,8 +507,8 @@ def main(argv=None):
         except OSError as e:
             chyby.append(f"{rel(p)}: {e}")
             continue
-        textovy = p.lower().endswith(TEXTOVE)
-        if textovy and not all(rx.search(zjednot(text, a.presne)) for _, rx in slova):   # rýchly filter súboru
+        textovy = not p.lower().endswith((".json", ".jsonl")) and os.path.basename(p) != "osoby.py"
+        if textovy and not prejde(text, slova, a.presne):   # rýchly filter celého súboru
             pocty.append((rel(p), 0))
             continue
         try:
@@ -428,8 +517,7 @@ def main(argv=None):
             chyby.append(str(e))
             continue
         if not textovy:     # JSON a osoby.py až po načítaní (\u-kódy a \n v reťazcoch sa v surovom texte nenájdu)
-            hrube = zjednot("\n".join(t for _, t in pol), a.presne)
-            if not all(rx.search(hrube) for _, rx in slova):
+            if not prejde("\n".join(t for _, t in pol), slova, a.presne):
                 pocty.append((rel(p), 0))
                 continue
         n = 0
@@ -466,13 +554,18 @@ def main(argv=None):
     if vysledky:
         print("Výskyty po súboroch: " + ", ".join(f"{f} {n}" for f, n in pocty if n))
         if limit is not None and len(vysledky) > limit:
-            print(f"Vypísané {limit} z {len(vysledky)} položiek (všetky: --vsetko). Nevypísané:")
+            print(f"Vypísané {limit} z {len(vysledky)} položiek (všetky: --vsetko; spresniť: dlhší koreň, ďalšie slovo"
+                  " – meno, obec, rok – alebo --presne bez zjednotenia pravopisu). Nevypísané:")
             skryte = {}
             for f, men, _, _ in vysledky[limit:]:
                 skryte.setdefault(f, []).append(men.split(" · ")[0])
-            for f, m in skryte.items():
+            for i, (f, m) in enumerate(skryte.items()):
+                if i == 30:
+                    zvysok = list(skryte.values())[30:]
+                    print(f"  … a ďalšie súbory: {len(zvysok)} ({sum(len(x) for x in zvysok)} položiek) – --vsetko")
+                    break
                 m = list(dict.fromkeys(m))
-                print(f"  {f}: " + ", ".join(m[:25]) + (f" … (+{len(m) - 25})" if len(m) > 25 else ""))
+                print(f"  {f}: " + ", ".join(m[:10]) + (f" … (+{len(m) - 10})" if len(m) > 10 else ""))
     else:
         print("Reťazec sa v prehľadaných súboroch nevyskytuje. Neznamená to, že osoba v dátach ani v prameňoch nie je.")
         print("Skús ďalšie tvary: latinsky a nemecky (Andreas/Ondřej, -ius, -in, -ová), a/e a c/k/z, skratky, kratší koreň"
@@ -496,7 +589,8 @@ def main(argv=None):
         print(f"Upozornenie: {v}")
     ine = sorted(d for d in os.listdir(ROOT) if os.path.isdir(os.path.join(ROOT, d)) and not d.startswith(".")
                  and d not in ("data", "pracovni", "tools", "web", "node_modules", "__pycache__"))
-    ine = [d for d in ine if os.path.join(ROOT, d) not in {os.path.abspath(os.path.join(ROOT, e)) for e in a.aj}]
+    pridane = {os.path.realpath(c) for e in a.aj for c in ([e] if os.path.isabs(e) else [e, os.path.join(ROOT, e)])}
+    ine = [d for d in ine if os.path.realpath(os.path.join(ROOT, d)) not in pridane]
     if ine:
         print("Nehľadalo sa v: " + ", ".join(d + "/" for d in ine) + " (ak treba, --aj <priečinok>).")
     return 0 if vysledky else 1

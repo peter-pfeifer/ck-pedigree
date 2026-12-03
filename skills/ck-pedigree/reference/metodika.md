@@ -115,13 +115,18 @@ najviac OVERIŤ (pozrieť zápis, nie navrhovať ako hotové). Vyriešené úloh
 
 **`tools/hladaj.py` – je to v dátach už zapísané?** Pred ohlásením nálezu (SKILL.md → Povinný krok pred každým
 ohlásením nálezu): `python3 -I tools/hladaj.py "andre mayer|meyer"`. Slová dotazu sú korene (začiatok slova, aspoň
-3 znaky), alternatívy cez `|`; pri viacerých slovách musia byť všetky v okne ±220 znakov (`--okno N`) v ľubovoľnom
-poradí a v jednej položke – riadku denníka, poli osoby alebo zápisu, odseku. Text aj dotaz sa porovnávajú bez
-diakritiky a veľkosti písmen a so zjednoteným pravopisom: ß = ss, y = i, w = v, th = t, ph = f, ei/ej = i, zdvojené
-písmená ako jedno, slovo rozdelené spojovníkom na konci riadku sa spojí (Meyer = Meier = Mejer, Seyffert = Seifert,
-Wolf = Volf, Matthias = Mathias; `--presne` vypne zjednotenie pravopisu). Iné zmeny – a/e (Mayer/Meyer), c/k/z, latinské a nemecké tvary,
+3 znaky; kratšie slovo, napr. `sn.`, len popri dlhšom), alternatívy cez `|`; interpunkcia na okraji slova sa ignoruje
+a čísla sa hľadajú celé (266 nenájde 2661). Pri viacerých slovách musia byť všetky v okne ±220 znakov (`--okno N`)
+v ľubovoľnom poradí a v jednej položke – riadku denníka, poli osoby alebo zápisu, odseku. Text aj dotaz sa porovnávajú
+bez diakritiky (aj samostatné ˇ ´) a veľkosti písmen, æ = ae, œ = oe, ø = o, ł = l, azbukové písmená podobné
+latinským ako latinské, a so zjednoteným pravopisom: ß = ss, y = i, w = v, th = t, ph = f, ei/ej = i, zdvojené
+písmená ako jedno (Meyer = Meier = Mejer, Seyffert = Seifert, Wolf = Volf, Matthias = Mathias; koreň končiaci na e/p
+hľadá aj zjednotený tvar – meye → Meyer, josep → Joseph; `--presne` vypne zjednotenie pravopisu). Slovo rozdelené
+spojovníkom na konci riadku sa hľadá spojené aj ako dve slová (Sei-⏎fert, Horná-⏎Lhota); súbor, ktorý nie je v UTF-8,
+sa číta ako Windows-1250 s upozornením. Iné zmeny – a/e (Mayer/Meyer), c/k/z, latinské a nemecké tvary,
 Andreas/Ondřej, skratky – treba zadať ako alternatívy. Prehľadá `data/` a `pracovni/` (`--len-data` len dáta, `--aj
-<cesta>` ďalší priečinok; kópie projektu v `pracovni/` s vlastným `data/osoby.py` preskočí a vypíše). Výstup: súbor,
+<cesta>` ďalší súbor alebo priečinok, aj súbor iného typu ako text – binárny nie; kópie projektu v `pracovni/`
+s vlastným `data/osoby.py` preskočí a vypíše). Výstup: súbor,
 pôvod (`#N (dátum)` denníka, `osoba N · note`, `SIDE[i] k=…`, kľúč zápisu a pole, `(kľúč)` pri dátovom kľúči,
 `komentár r. N`, `r. N [nadpis]`) a úryvok so zvýrazneným «slovom»; predvolene 40 položiek, ostatné aspoň menovkou
 (`--vsetko` všetky). Kód ukončenia 0 = našiel, 1 = nenašiel, 2 = chyba (`osoby.py` sa nedá načítať – výsledok by bol

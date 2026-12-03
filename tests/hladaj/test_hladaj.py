@@ -46,7 +46,9 @@ def projekt(kandidati=True, osoby=None):
           "|---|---|---|---|---|---|---|\n"
           f"| 1 | 2026-01-01 | ARON | sn. 1–400 | krst Václava | {DLHY}; na konci Ondřej «Hrachovec» sn. 399 | – |\n"
           "| 2 | 2026-01-02 | ARON | sn. 5–9 | sobáš | stopa: **Andreas Rotbart** × Sophia, dcéra 1728 | – |\n"
-          "| 3 | 2026-01-03 | ARON | sn. 10 | úmrtie | Matthias Zeyffer, mlynár | – |\n")
+          "| 3 | 2026-01-03 | ARON | sn. 10 | úmrtie | Matthias Zeyffer, mlynár; svedok Joseph Mareyt | – |\n"
+          "| 4 | 2026-01-04 | ARON | sn. 2661 | krst | dom č. 2661, otec Pavel Vrba | – |\n"
+          "| 5 | 2026-01-05 | ARON | sn. 266 | krst | dom č. 266, otec Pavel Vrba | – |\n")
     zapis(tmp, "data/osoby.py", osoby if osoby is not None else
           "# Rodina Rotbartovcov z Horní Lhoty (vymyslená)\n"
           "P = {\n"
@@ -135,7 +137,16 @@ try:
     ma("nič: kód 1, veta „neznamená, že osoba … nie je“, zoznam prehľadaného",
        kod == 1 and "nevyskytuje" in out and "Neznamená to" in out and "Prehľadané: data/" in out, out)
 
-    for q in ("ka", "ab|rotbart", "eis"):
+    kod, out, err = spust(tmp, "mare")
+    ma("koreň končí uprostred dvojice: mare → Mareyt (ey → i)", kod == 0 and "#3 (2026-01-03)" in out, out + err)
+    kod, out, err = spust(tmp, "josep")
+    ma("koreň končí uprostred dvojice: josep → Joseph (ph → f)", kod == 0 and "#3 (2026-01-03)" in out, out + err)
+    kod, out, err = spust(tmp, "266")
+    ma("číslo len celé: 266 nenájde 2661", "#5 (2026-01-05)" in out and "#4 (2026-01-04)" not in out, out + err)
+    kod, out, err = spust(tmp, "sn. 2661")
+    ma("krátke slovo popri dlhšom je povolené (sn. 2661)", kod == 0 and "#4 (2026-01-04)" in out, out + err)
+
+    for q in ("ka", "ab|rotbart", "eis", "ka ab"):
         kod, out, err = spust(tmp, q)
         ma(f"krátky koreň „{q}“ odmietnutý (kód 2)", kod == 2 and "krátky koreň" in err, out + err)
 
