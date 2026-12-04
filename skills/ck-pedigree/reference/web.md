@@ -1,23 +1,23 @@
-# Rodinný web – stavba, nastavení, zveřejnění
+# Rodinný web – stavba, nastavenie, zverejnenie
 
-Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `tools/export_web.py`.
-Stránky: úvod (lákadlo, statistiky, zajímavosti, mapa, rody, vějíř), příběh, zajímavosti, rody, stránka rodu,
-mapa (OpenStreetMap), vějíř přes celou obrazovku s hledáním, seznam předků, zápisy (s výřezem, rámečkem, přepisem
-a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hledání.
+Web je statický (Astro + vyhľadávanie Pagefind), dáta berie z `data/` cez `tools/export_web.py`.
+Stránky: úvod (lákadlo, štatistiky, zaujímavosti, mapa, rody, vejár), príbeh, zaujímavosti, rody, stránka rodu,
+mapa (OpenStreetMap), vejár cez celú obrazovku s hľadaním, zoznam predkov, zápisy (s výrezom, rámčekom, prepisom
+a prekladom), stránka osoby, rodiny, „Co hledáme“, výskumný denník, hľadanie.
 
-## Příkazy (ve složce `web/`)
-| příkaz | co dělá |
+## Príkazy (v priečinku `web/`)
+| príkaz | čo robí |
 |---|---|
-| `npm install` | jednou na začátku (stáhne knihovny, ~1 minuta) |
-| `npm run data` | převede data do webu (vždy po změně dat; `scripts/data.mjs` si sám najde funkční Python 3) |
-| `npm run build` | sestaví web do `dist/` |
-| `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
-| `npm run dev` | vývojový režim při úpravách vzhledu |
-| `npm run nasadit-cloudflare` | data + build + nahrání na Cloudflare (výchozí) + kontrola |
-| `npm run nasadit` | data + build + nahrání na Netlify + kontrola |
-| `npm run overit` | kontrola nasazeného webu bez přihlášení (rodinná otázka × ochrana týmu Netlify / stránka Cloudflare) |
+| `npm install` | raz na začiatku (stiahne knižnice, ~1 minúta) |
+| `npm run data` | prevedie dáta do webu (vždy po zmene dát; `scripts/data.mjs` si sám nájde funkčný Python 3) |
+| `npm run build` | zostaví web do `dist/` |
+| `npm run nahled` | dáta + build + náhľad na http://localhost:4321 (Ctrl+C ukončí) |
+| `npm run dev` | vývojový režim pri úpravách vzhľadu |
+| `npm run nasadit-cloudflare` | dáta + build + nahratie na Cloudflare (predvolené) + kontrola |
+| `npm run nasadit` | dáta + build + nahratie na Netlify + kontrola |
+| `npm run overit` | kontrola nasadeného webu bez prihlásenia (rodinná otázka × ochrana tímu Netlify / stránka Cloudflare) |
 
-Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (snímek obrazovky přes prohlížeč, je-li k dispozici).
+Náhľad spúšťaj na pozadí a používateľovi pošli odkaz. Vzhľad si over sám (snímka obrazovky cez prehliadač, ak je k dispozícii).
 
 ## `data/web.json`
 ```json
@@ -34,121 +34,121 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
 ```
 - **Viac prijatých odpovedí (ck-pedigree):** `"odpoved": ["Alík", "Alik", "pes Alík"]` – stačí ktorákoľvek (porovnáva sa bez
   diakritiky a veľkých písmen, duplicity zmiznú). Platí pre nginx, Netlify, Cloudflare aj `.htaccess`.
-- `kontakt.jmeno` je ve 3. pádě („Napište Petrovi na …“).
-- **Přihlášení:** otázka, na kterou zná odpověď jen rodina (ne snadno dohledatelná na sociálních sítích).
-  Odpověď se porovnává bez diakritiky a velkých písmen a musí obsahovat písmena nebo číslice z latinky (azbuka
-  a samotné symboly nejdou). Na serveru i v cookie prohlížeče je jen její otisk (SHA-256),
-  samotná odpověď se nikam neukládá. Krátkou nebo běžnou odpověď (jméno, obec) ale jde z otisku uhádnout zkoušením,
-  proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit-cloudflare`, `nasadit`, `deploy-caprover`)
-  skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
-  Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
-- `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
-- `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
-  Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
-- Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).
-- `citlive_schvaleno`: seznam úryvků textu, které uživatel na webu schválil (např. `["oběsil se ve stodole"]`) –
-  `kontrola.py` je pak nehlásí jako `CITLIVÉ`. Úryvek musí obsahovat hlášené slovo; když se text změní, hlásí se znovu.
+- `kontakt.jmeno` je v 3. páde („Napište Petrovi na …“).
+- **Prihlásenie:** otázka, na ktorú pozná odpoveď len rodina (nie ľahko dohľadateľná na sociálnych sieťach).
+  Odpoveď sa porovnáva bez diakritiky a veľkých písmen a musí obsahovať písmená alebo číslice z latinky (azbuka
+  a samotné symboly nejdú). Na serveri aj v cookie prehliadača je len jej odtlačok (SHA-256),
+  samotná odpoveď sa nikam neukladá. Krátku alebo bežnú odpoveď (meno, obec) však ide z odtlačku uhádnuť skúšaním,
+  preto nech ju používateľ nepoužíva ako heslo inde. Bez odpovede nasadenie (`npm run nasadit-cloudflare`, `nasadit`, `deploy-caprover`)
+  skončí chybou; otvorený web len výslovne cez `"otevreny": true` v `prihlaseni`.
+  Je to ľahká ochrana proti náhodným návštevníkom, nie bankové zabezpečenie – citlivé veci na web nepatria.
+- `uvod.foto` = kľúč obrázka vo `vyrezy/` (ulož cez `vyrez.py`).
+- `pribeh`: `menu` a `tlacitko` pomenuj podľa hlavného rodu („Príbeh Novákovcov“), `rod` = číslo rodu (8–15).
+  Bez vyplneného `uvod` ukáže úvodná stránka aspoň názov a `lead` príbehu. Pozri `pribehy.md`.
+- Šablóna `web.json` je prázdna – názov nastav hneď, ako poznáš priezvisko východiskovej osoby (`kontrola.py` hlási zvyšky ukážky).
+- `citlive_schvaleno`: zoznam úryvkov textu, ktoré používateľ na webe schválil (napr. `["oběsil se ve stodole"]`) –
+  `kontrola.py` ich potom nehlási ako `CITLIVÉ`. Úryvok musí obsahovať hlásené slovo; keď sa text zmení, hlási sa znova.
 
-## Zveřejnění na Cloudflare (výchozí, zdarma)
-Nasazování i přenos jsou zdarma bez limitu; brána běží před každým souborem a to se počítá do 100 000 požadavků denně
-(stránka webu je asi 20–40 požadavků → tisíce zobrazení denně; po vyčerpání vrací web do půlnoci UTC chybu 429).
-1. **Účet:** nemá-li uživatel účet Cloudflare, ať si ho **nejdřív** založí na dash.cloudflare.com (zdarma, stačí e-mail)
-   a potvrdí e-mail z pošty – registrace se do dvou minut přihlášení nevejde. Až je v dashboardu přihlášený, pokračuj.
-2. **Přihlášení:** spusť sám na pozadí `cd web && npx -y wrangler@4 login` – otevře prohlížeč. Řekni uživateli:
-   „Otevře se stránka Cloudflare – klikni na **Allow**, máš na to asi 2 minuty.“ Ověření: `npx -y wrangler@4 whoami`.
-   - **„Application authorization failed / Authentication error, please login“:** prohlížeč není u Cloudflare přihlášený
-     (typicky hned po registraci, nebo jiné okno/anonymní okno). „Retry authorization“ nepomůže, když login mezitím
-     vypršel. Ať se uživatel v tom prohlížeči přihlásí na dash.cloudflare.com, pak spusť `wrangler login` znovu
-     (nový odkaz). Odkaz bez otevření prohlížeče: `npx -y wrangler@4 login --browser=false`.
-   - „Timed out waiting for authorization code“ = vypršely 2 minuty, spusť login znovu.
-3. **Adresa webu:** web poběží na `https://rodokmen.<název>.workers.dev` (`rodokmen` = název webu na účtu, `<název>` =
-   subdoména účtu). Vymysli 2–3 názvy podle rodu (malá písmena
-   bez diakritiky, pomlčky: `novakovi`, `novakovi-holice`, `rod-novaku`), ověř je
-   `cd web && node scripts/nasadit_cloudflare.mjs --volno novakovi novakovi-holice rod-novaku` (ptá se DNS Cloudflare,
-   adresu tím „nevyplašíš“) a uživateli nabídni jen volné. Vybraný zapiš do `data/web.json` jako
-   `"cloudflare": {"nazev": "novakovi"}`. Název je subdoména celého účtu Cloudflare (založí se při prvním nasazení,
-   změnit jde jen v administraci); kdyby byl přece obsazený, nasazení zkusí variantu s číslem a řekne ji.
-   **Má-li uživatel účet Cloudflare už dřív**, použije se jeho stávající subdoména a název z `web.json` se nepoužije –
-   adresu pak řekne až nasazení. Subdoména je na účtu jen jedna a přes API ji změnit nejde (jen v administraci).
-   **Druhý rodokmen na stejném účtu** potřebuje jiný název webu, jinak by první web přepsal: zeptej se na něj (např.
-   `rodokmen-dvorakovi`), zapiš `"cloudflare": {"web": "rodokmen-dvorakovi"}` a ukaž celou adresu
-   `https://rodokmen-dvorakovi.<subdoména>.workers.dev`. Nasazení to samo hlídá: když web s tím názvem na účtu už je
-   a z téhle složky se ještě nenasazoval, skončí s radou (tentýž projekt z jiného počítače: `node scripts/nasadit_cloudflare.mjs --prepsat`).
-4. **Nasazení:** `cd web && npm run nasadit-cloudflare` (spusť sám). Vypíše adresu a sám spustí kontrolu
-   `scripts/overit.mjs`. U nové adresy kontrola počká, až se rozšíří (pár minut); když ji počítač ještě nezná, řekne to
-   a skončí bez chyby – pak ověř později `npm run overit`. Do té doby adresu v prohlížeči neotvírej: počítač nebo
-   router by si zapamatoval, že neexistuje, a až 30 minut by ji neviděl (jinde, třeba v telefonu na mobilních datech,
-   web už jede). Řekni to uživateli, ať se nelekne.
-5. Ověř i sám v anonymním okně: rodinná otázka, po správné odpovědi web.
-   Bránu (`web/cloudflare/worker.js`) a `web/wrangler.jsonc` vyrábí export – ručně neupravovat. Brána musí běžet
-   před každým souborem (`run_worker_first`), jinak by šly stránky a fotky stáhnout bez přihlášení.
-Další aktualizace = jen `npm run nasadit-cloudflare`.
+## Zverejnenie na Cloudflare (predvolené, zadarmo)
+Nasadzovanie aj prenos sú zadarmo bez limitu; brána beží pred každým súborom a to sa počíta do 100 000 požiadaviek denne
+(stránka webu je asi 20–40 požiadaviek → tisíce zobrazení denne; po vyčerpaní vracia web do polnoci UTC chybu 429).
+1. **Účet:** ak používateľ nemá účet Cloudflare, nech si ho **najprv** založí na dash.cloudflare.com (zadarmo, stačí e-mail)
+   a potvrdí e-mail z pošty – registrácia sa do dvoch minút prihlásenia nezmestí. Až keď je v dashboarde prihlásený, pokračuj.
+2. **Prihlásenie:** spusti sám na pozadí `cd web && npx -y wrangler@4 login` – otvorí prehliadač. Povedz používateľovi:
+   „Otvorí sa stránka Cloudflare – klikni na **Allow**, máš na to asi 2 minúty.“ Overenie: `npx -y wrangler@4 whoami`.
+   - **„Application authorization failed / Authentication error, please login“:** prehliadač nie je v Cloudflare prihlásený
+     (typicky hneď po registrácii, alebo iné okno/anonymné okno). „Retry authorization“ nepomôže, keď login medzitým
+     vypršal. Nech sa používateľ v tom prehliadači prihlási na dash.cloudflare.com, potom spusti `wrangler login` znova
+     (nový odkaz). Odkaz bez otvorenia prehliadača: `npx -y wrangler@4 login --browser=false`.
+   - „Timed out waiting for authorization code“ = vypršali 2 minúty, spusti login znova.
+3. **Adresa webu:** web pobeží na `https://rodokmen.<název>.workers.dev` (`rodokmen` = názov webu na účte, `<název>` =
+   subdoména účtu). Vymysli 2–3 názvy podľa rodu (malé písmená
+   bez diakritiky, pomlčky: `novakovi`, `novakovi-holice`, `rod-novaku`), over ich
+   `cd web && node scripts/nasadit_cloudflare.mjs --volno novakovi novakovi-holice rod-novaku` (pýta sa DNS Cloudflare,
+   adresu tým „nevyplašíš“) a používateľovi ponúkni len voľné. Vybraný zapíš do `data/web.json` ako
+   `"cloudflare": {"nazev": "novakovi"}`. Názov je subdoména celého účtu Cloudflare (založí sa pri prvom nasadení,
+   zmeniť ide len v administrácii); keby bol predsa obsadený, nasadenie skúsi variant s číslom a povie ho.
+   **Ak má používateľ účet Cloudflare už skôr**, použije sa jeho existujúca subdoména a názov z `web.json` sa nepoužije –
+   adresu potom povie až nasadenie. Subdoména je na účte len jedna a cez API ju zmeniť nejde (len v administrácii).
+   **Druhý rodokmeň na rovnakom účte** potrebuje iný názov webu, inak by prvý web prepísal: opýtaj sa naň (napr.
+   `rodokmen-dvorakovi`), zapíš `"cloudflare": {"web": "rodokmen-dvorakovi"}` a ukáž celú adresu
+   `https://rodokmen-dvorakovi.<subdoména>.workers.dev`. Nasadenie to samo stráži: keď web s tým názvom na účte už je
+   a z tohto priečinka sa ešte nenasadzoval, skončí s radou (ten istý projekt z iného počítača: `node scripts/nasadit_cloudflare.mjs --prepsat`).
+4. **Nasadenie:** `cd web && npm run nasadit-cloudflare` (spusti sám). Vypíše adresu a sám spustí kontrolu
+   `scripts/overit.mjs`. Pri novej adrese kontrola počká, kým sa rozšíri (pár minút); keď ju počítač ešte nepozná, povie to
+   a skončí bez chyby – potom over neskôr `npm run overit`. Dovtedy adresu v prehliadači neotváraj: počítač alebo
+   router by si zapamätal, že neexistuje, a až 30 minút by ju nevidel (inde, napríklad v telefóne na mobilných dátach,
+   web už ide). Povedz to používateľovi, nech sa nezľakne.
+5. Over aj sám v anonymnom okne: rodinná otázka, po správnej odpovedi web.
+   Bránu (`web/cloudflare/worker.js`) a `web/wrangler.jsonc` vyrába export – ručne neupravovať. Brána musí bežať
+   pred každým súborom (`run_worker_first`), inak by sa stránky a fotky dali stiahnuť bez prihlásenia.
+Ďalšia aktualizácia = len `npm run nasadit-cloudflare`.
 
-**Pasti:**
-- „You need to verify your email address to use Workers“ (403) u nového účtu: Cloudflare chce ověřený e-mail – ověření
-  v dashboardu (pruh nahoře / My Profile), potvrdit odkaz v poště, nasadit znovu (subdoména už zůstane založená).
-- Safari s blokátorem obsahu ukáže místo ověřovací stránky Cloudflare prázdnou stránku 403 – zkus jiný prohlížeč
-  (kontrola to pozná).
-- Nepoužívej `wrangler pages project create/deploy` ani „Import a repository“ v administraci – založí jiný typ projektu,
-  případně sám přepíše `astro.config`/`package.json`. Nasazuj jen přes `npm run nasadit-cloudflare`.
-- V cloudovém prostředí (claude.ai), kde se přihlášení přes prohlížeč nevrátí do terminálu, použij Netlify (`login --request`).
+**Pasce:**
+- „You need to verify your email address to use Workers“ (403) pri novom účte: Cloudflare chce overený e-mail – overenie
+  v dashboarde (pruh hore / My Profile), potvrdiť odkaz v pošte, nasadiť znova (subdoména už ostane založená).
+- Safari s blokátorom obsahu ukáže namiesto overovacej stránky Cloudflare prázdnu stránku 403 – skús iný prehliadač
+  (kontrola to spozná).
+- Nepoužívaj `wrangler pages project create/deploy` ani „Import a repository“ v administrácii – založí iný typ projektu,
+  prípadne sám prepíše `astro.config`/`package.json`. Nasadzuj len cez `npm run nasadit-cloudflare`.
+- V cloudovom prostredí (claude.ai), kde sa prihlásenie cez prehliadač nevráti do terminálu, použi Netlify (`login --request`).
 
-## Zveřejnění na Netlify (druhá možnost)
-Pro uživatele, kteří už web na Netlify mají. Bezplatný účet vystačí jen na asi 20 nasazení měsíčně (viz kredity níže).
-1. Uživatel si založí účet na netlify.com (stačí přihlášení přes Google/GitHub) – udělá sám.
-2. Přihlášení CLI (otevře prohlížeč) – dej uživateli: `! cd web && npx -y netlify-cli@latest login`.
-   Když `!` nejde (cloudové prostředí): `npx -y netlify-cli@latest login --request "Rodokmen"` vypíše odkaz a číslo
-   lístku – uživatel odkaz otevře a schválí, pak `npx -y netlify-cli@latest login --check <lístek>`.
-3. Založení webu a propojení složky (interaktivní, jednou) – dej uživateli:
-   `! cd web && npx -y netlify-cli@latest sites:create` (zvolí tým a název → adresa `https://<název>.netlify.app`),
-   případně `npx netlify-cli link`, pokud web už existuje. Je-li uživatel už přihlášený, jde web založit i bez dotazů
-   (můžeš spustit sám): `cd web && npx -y netlify-cli@latest sites:create --name <název> --account-slug <tým>`.
-   **Windows:** když `!` běží ve Windows PowerShellu 5.1 (`&&` tam nefunguje a `npx` blokuje Execution Policy), ať uživatel
-   otevře PowerShell 7 nebo Příkazový řádek, přejde do složky `web` a spustí `npx -y netlify-cli@latest login` (a `sites:create`).
-   **Nový web bývá „Private“ (ochrana týmu)** – rodina by místo rodinné otázky viděla přihlášení k Netlify a majitel to
-   nepozná (je přihlášený). Řekni to uživateli předem; kontrola po nasazení (krok 4) ji pozná. Vypni ji se souhlasem uživatele:
+## Zverejnenie na Netlify (druhá možnosť)
+Pre používateľov, ktorí už web na Netlify majú. Bezplatný účet vystačí len na asi 20 nasadení mesačne (pozri kredity nižšie).
+1. Používateľ si založí účet na netlify.com (stačí prihlásenie cez Google/GitHub) – urobí sám.
+2. Prihlásenie CLI (otvorí prehliadač) – daj používateľovi: `! cd web && npx -y netlify-cli@latest login`.
+   Keď `!` nejde (cloudové prostredie): `npx -y netlify-cli@latest login --request "Rodokmen"` vypíše odkaz a číslo
+   lístka – používateľ odkaz otvorí a schváli, potom `npx -y netlify-cli@latest login --check <lístek>`.
+3. Založenie webu a prepojenie priečinka (interaktívne, raz) – daj používateľovi:
+   `! cd web && npx -y netlify-cli@latest sites:create` (zvolí tím a názov → adresa `https://<název>.netlify.app`),
+   prípadne `npx netlify-cli link`, ak web už existuje. Ak je používateľ už prihlásený, ide web založiť aj bez otázok
+   (môžeš spustiť sám): `cd web && npx -y netlify-cli@latest sites:create --name <název> --account-slug <tým>`.
+   **Windows:** keď `!` beží vo Windows PowerShelli 5.1 (`&&` tam nefunguje a `npx` blokuje Execution Policy), nech používateľ
+   otvorí PowerShell 7 alebo Príkazový riadok (v českých Windows „Příkazový řádek“), prejde do priečinka `web` a spustí `npx -y netlify-cli@latest login` (a `sites:create`).
+   **Nový web býva „Private“ (ochrana tímu)** – rodina by namiesto rodinnej otázky videla prihlásenie k Netlify a majiteľ to
+   nespozná (je prihlásený). Povedz to používateľovi vopred; kontrola po nasadení (krok 4) ju spozná. Vypni ju so súhlasom používateľa:
    `npx -y netlify-cli@latest api updateSite --data '{"site_id":"<siteId z web/.netlify/state.json>","body":{"sso_login":false}}'`
-   (v administraci: Project configuration → Access & security → Visitor access → Project visibility → Edit visibility → Public).
-4. Nasazení: `cd web && npm run nasadit` (můžeš spustit sám; vypíše adresu webu). Na konci se sama spustí kontrola
-   `scripts/overit.mjs` (ručně `npm run overit`): otevře web bez přihlášení a pozná rodinnou otázku, ochranu týmu Netlify
-   (vypíše, jak ji vypnout) i web bez brány. Skončí-li chybou, oprav to a spusť `npm run overit` znovu.
-5. Ověř i sám: otevři adresu **v anonymním okně** → rodinná otázka, po správné odpovědi web.
-   Přihlášení zajišťuje Netlify Edge Function `web/netlify/edge-functions/brana.js` (generuje ji export).
-Další aktualizace = jen `npm run nasadit`. Vlastní doménu lze nastavit v administraci Netlify.
+   (v administrácii: Project configuration → Access & security → Visitor access → Project visibility → Edit visibility → Public).
+4. Nasadenie: `cd web && npm run nasadit` (môžeš spustiť sám; vypíše adresu webu). Na konci sa sama spustí kontrola
+   `scripts/overit.mjs` (ručne `npm run overit`): otvorí web bez prihlásenia a spozná rodinnú otázku, ochranu tímu Netlify
+   (vypíše, ako ju vypnúť) aj web bez brány. Ak skončí chybou, oprav to a spusti `npm run overit` znova.
+5. Over aj sám: otvor adresu **v anonymnom okne** → rodinná otázka, po správnej odpovedi web.
+   Prihlásenie zabezpečuje Netlify Edge Function `web/netlify/edge-functions/brana.js` (generuje ju export).
+Ďalšia aktualizácia = len `npm run nasadit`. Vlastnú doménu možno nastaviť v administrácii Netlify.
 
-**Kredity Netlify (bezplatný účet):** 300 kreditů měsíčně, nepřevádějí se. Každé nasazení stojí 15 (nepovedené nic),
-1 GB přenosu 20 → asi 20 nasazení měsíčně, nebo méně, když rodina stahuje velké výřezy ze `zdroje/`. Po vyčerpání
-Netlify nasazování pozastaví a `npm run nasadit` skončí „Forbidden“ – to jsou vyčerpané kredity, ne chyba webu
-(stav kreditů je v administraci Netlify). Proto nasazuj na pokyn uživatele nebo jednou na konci sezení, mezitím jen
-náhled. Řekni to uživateli hned při prvním zveřejnění.
+**Kredity Netlify (bezplatný účet):** 300 kreditov mesačne, neprenášajú sa. Každé nasadenie stojí 15 (nepodarené nič),
+1 GB prenosu 20 → asi 20 nasadení mesačne, alebo menej, keď rodina sťahuje veľké výrezy zo `zdroje/`. Po vyčerpaní
+Netlify nasadzovanie pozastaví a `npm run nasadit` skončí „Forbidden“ – to sú vyčerpané kredity, nie chyba webu
+(stav kreditov je v administrácii Netlify). Preto nasadzuj na pokyn používateľa alebo raz na konci sedenia, medzitým len
+náhľad. Povedz to používateľovi hneď pri prvom zverejnení.
 
-**Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
+**Pozor:** „Netlify Drop“ (pretiahnutie priečinka v prehliadači) nevie Edge Functions → web by bol bez prihlásenia. Nepoužívať.
 
-## Náhled v Claude desktop
-Projekt má `.claude/launch.json` – náhled webu v Claude desktop spustí `npm --prefix web run dev` (port 4321). Data se
-předtím musí vyexportovat (`cd web && npm run data`). Když náhled nenaběhne (třeba na Windows, kde je `npm` jako `npm.cmd`),
-zkus v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_modules/astro/bin/astro.mjs", "dev", "--root", "web"]`
-(Astro 7 má spouštěč `astro.mjs`, ne `astro.js`). Server běží jen na tomto počítači – nepřidávej `--host`.
+## Náhľad v Claude desktop
+Projekt má `.claude/launch.json` – náhľad webu v Claude desktop spustí `npm --prefix web run dev` (port 4321). Dáta sa
+predtým musia vyexportovať (`cd web && npm run data`). Keď náhľad nenabehne (napríklad na Windows, kde je `npm` ako `npm.cmd`),
+skús v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_modules/astro/bin/astro.mjs", "dev", "--root", "web"]`
+(Astro 7 má spúšťač `astro.mjs`, nie `astro.js`). Server beží len na tomto počítači – nepridávaj `--host`.
 
-## Vlastní server (pokročilé)
-- Docker: `web/Dockerfile` (build Astro → nginx s `nginx.conf` z `nginx.sablona.conf`). Před buildem image vždy `npm run data`.
-  Bez Node.js na počítači: `python3 -I tools/export_web.py --nasazeni`, pak `docker build` ve `web/` (Astro se sestaví v image).
-- Přestavba nechává na disku starý image bez tagu (stovky MB). Po `docker build` smaž jen starý image tohoto webu:
+## Vlastný server (pokročilé)
+- Docker: `web/Dockerfile` (build Astro → nginx s `nginx.conf` z `nginx.sablona.conf`). Pred buildom image vždy `npm run data`.
+  Bez Node.js na počítači: `python3 -I tools/export_web.py --nasazeni`, potom `docker build` vo `web/` (Astro sa zostaví v image).
+- Prestavba necháva na disku starý image bez tagu (stovky MB). Po `docker build` zmaž len starý image tohto webu:
   ```
   OLD=$(docker images -q rodokmen-web:latest); docker build -t rodokmen-web .
   docker rm -f rodokmen-web; docker run -d --name rodokmen-web --restart unless-stopped -p 8080:80 rodokmen-web
   [ -n "$OLD" ] && [ "$OLD" != "$(docker images -q rodokmen-web:latest)" ] && docker image rm "$OLD"
   ```
-  `docker system/image/builder prune` nepoužívej – platí pro celý server a smaže i věci jiných projektů.
-- Web počítá s během v kořeni domény (odkazy, cookie přihlášení i hledání od `/`) – za reverse proxy mu dej
-  subdoménu (`rodokmen.server.cz`), ne podadresář (`server.cz/rodokmen/`).
-- **Jen přes https** (reverse proxy s Let's Encrypt, DSM, CapRover to umí): přihlašovací stránka počítá otisk odpovědi
-  v prohlížeči a ten to přes obyčejné http (mimo localhost) nedovolí – přihlášení by nefungovalo.
-- CapRover: `npm run deploy-caprover` (vyžaduje nainstalovaný a přihlášený `caprover` CLI).
+  `docker system/image/builder prune` nepoužívaj – platí pre celý server a zmaže aj veci iných projektov.
+- Web počíta s behom v koreni domény (odkazy, cookie prihlásenia aj hľadanie od `/`) – za reverse proxy mu daj
+  subdoménu (`rodokmen.server.cz`), nie podpriečinok (`server.cz/rodokmen/`).
+- **Len cez https** (reverse proxy s Let's Encrypt, DSM, CapRover to vedia): prihlasovacia stránka počíta odtlačok odpovede
+  v prehliadači a ten to cez obyčajné http (mimo localhost) nedovolí – prihlásenie by nefungovalo.
+- CapRover: `npm run deploy-caprover` (vyžaduje nainštalovaný a prihlásený `caprover` CLI).
 
 ## Vlastný hosting cez FTP/SFTP (ck-pedigree)
 Pre používateľa, ktorý má vlastnú doménu alebo subdoménu u bežného webhostingu (Apache) a prístup cez SFTP, FTPS
-alebo FTP. Web sa nahrá príkazom `npm run nasadit-ftp` (ve složce `web/`): export s `--nasazeni`, build
+alebo FTP. Web sa nahrá príkazom `npm run nasadit-ftp` (v priečinku `web/`): export s `--nasazeni`, build
 a `tools/nasadit_ftp.py`.
 
 **Predpoklady na hostingu** (over s používateľom, prípadne v administrácii hostingu):
@@ -201,7 +201,7 @@ bez prihlásenia ako cudzí návštevník a povie, či ho chráni rodinná otáz
 
 **Prepínače:** `--skusobne` (nič nenahrá, len vypíše plán; `.env` nečíta – to smie Claude spustiť kedykoľvek),
 `--vsetko` (nahrá všetko znova), `--nemazat`, `--bez-overenia`, `--url ADRESA`, `--prijmi-kluc`. Skúšobný beh
-ručne: `python3 -I tools/slusne.py tools/nasadit_ftp.py --skusobne` (hlídač sítě priame spustenie nástroja so sieťou
+ručne: `python3 -I tools/slusne.py tools/nasadit_ftp.py --skusobne` (strážca siete priame spustenie nástroja so sieťou
 zamietne). Nasadenie len so súhlasom používateľa, ako pri Cloudflare a Netlify.
 
 **Časté chyby:** „Server odmietol prihlásenie“ → meno/heslo v `.env`; „Certifikát … sa nedá overiť“ → na Macu
@@ -260,46 +260,46 @@ Hneď vidno hlavné udalosti, políčko „zobraziť aj podrobnejšie“ pridá 
   vykresľuje `web/src/components/HistorickeUdalosti.astro`. Texty sekcie sú po slovensky – pri preklade webu ich
   uprav v súčasti a v `udalosti.py` (odhad rokov, vek).
 
-## Úpravy vzhledu
-Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`.
-Barvy rodů jsou v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` (`BASE`). Upravuj jen na přání uživatele
-a po úpravě zkontroluj web na mobilu i počítači.
+## Úpravy vzhľadu
+Štýly `web/src/styles/global.css` (farby v `:root`), rozloženie `web/src/layouts/Base.astro`, stránky `web/src/pages/`.
+Farby rodov sú v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` (`BASE`). Upravuj len na želanie používateľa
+a po úprave skontroluj web na mobile aj počítači.
 
-## Vějíř jako plakát
-`python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, je-li nainstalovaný Google Chrome, na Windows i Microsoft Edge) k tisku.
+## Vejár ako plagát
+`python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, ak je nainštalovaný Google Chrome, na Windows aj Microsoft Edge) na tlač.
 
-## Aktualizace staršího projektu
-Znovu spusť `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu>`. Data (`data/`, výřezy) zůstanou. Projekt má
-v `.skill_sablona/` kopii šablony `web/` a `tools/`, ze které vznikl (commitovat s projektem), a skript podle ní rozhodne
-o každém souboru a vypíše seznam:
-- **Přepsáno**: soubor projekt neupravoval, nahradila ho nová verze.
-- **Ponecháno**: vlastní úprava, šablona se nezměnila.
-- **Sloučeno**: změnila se úprava i šablona, každá jinde; `git merge-file` je spojil. Ověř, že soubor dává smysl.
-- **Ke kontrole**: úprava i šablona změnily stejná místa, chybí `git`, soubor přidal projekt i nová šablona, nebo ho
-  projekt smazal a šablona změnila. Soubor zůstal, jak byl; nová verze je v `pracovni/zaloha_<datum>/nova_sablona/`
-  (u konfliktu sloučení, kdy je `git`, vedle i návrh se značkami `<<<<<<<` jako `.konflikt`). Převezmi změny šablony
-  ručně a pak spusť `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu> --vyreseno web/src/…` (volbu lze
-  opakovat). Jako základ uloží přesně ten návrh, který je v záloze (zapamatovaný v `.skill_sablona/cekajici.json`),
-  takže pozdější změny šablony přijdou při další aktualizaci; soubor v projektu nezmění. Bez záznamu uloží aktuální
-  verzi šablony a řekne to. Do té doby se soubor hlásí při každé aktualizaci. Do ke kontrole patří i složka na místě
-  souboru (nebo naopak) a na Windows a macOS cesty, které se liší jen velikostí písmen; ty skript nezmění.
-- **Smazáno v projektu**: soubor projekt smazal a šablona ho nezměnila, zůstane smazaný.
-- **Šablona už nemá**: soubor zůstal (skript nic nemaže) a hlásí se při každé aktualizaci. Zkontroluj, jestli ho web
-  ještě potřebuje; případně ho smaž ručně a spusť `--vyreseno` s jeho cestou.
-- **Přepsáno, původní verze v záloze**: projekt ze starší verze bez `.skill_sablona/`. Upravené soubory nahradila nová
-  verze a původní jsou v `pracovni/zaloha_<datum>/puvodni/`; vlastní úpravy z nich převezmi (porovnej soubory).
+## Aktualizácia staršieho projektu
+Znova spusti `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu>`. Dáta (`data/`, výrezy) ostanú. Projekt má
+v `.skill_sablona/` kópiu šablóny `web/` a `tools/`, z ktorej vznikol (commitovať s projektom), a skript podľa nej rozhodne
+o každom súbore a vypíše zoznam:
+- **Přepsáno**: súbor projekt neupravoval, nahradila ho nová verzia.
+- **Ponecháno**: vlastná úprava, šablóna sa nezmenila.
+- **Sloučeno**: zmenila sa úprava aj šablóna, každá inde; `git merge-file` ich spojil. Over, že súbor dáva zmysel.
+- **Ke kontrole**: úprava aj šablóna zmenili rovnaké miesta, chýba `git`, súbor pridal projekt aj nová šablóna, alebo ho
+  projekt zmazal a šablóna zmenila. Súbor ostal, ako bol; nová verzia je v `pracovni/zaloha_<datum>/nova_sablona/`
+  (pri konflikte zlúčenia, keď je `git`, vedľa aj návrh so značkami `<<<<<<<` ako `.konflikt`). Prevezmi zmeny šablóny
+  ručne a potom spusti `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu> --vyreseno web/src/…` (voľbu možno
+  opakovať). Ako základ uloží presne ten návrh, ktorý je v zálohe (zapamätaný v `.skill_sablona/cekajici.json`),
+  takže neskoršie zmeny šablóny prídu pri ďalšej aktualizácii; súbor v projekte nezmení. Bez záznamu uloží aktuálnu
+  verziu šablóny a povie to. Dovtedy sa súbor hlási pri každej aktualizácii. Do skupiny „Ke kontrole“ patrí aj priečinok na mieste
+  súboru (alebo naopak) a na Windows a macOS cesty, ktoré sa líšia len veľkosťou písmen; tie skript nezmení.
+- **Smazáno v projektu**: súbor projekt zmazal a šablóna ho nezmenila, ostane zmazaný.
+- **Šablona už nemá**: súbor ostal (skript nič nemaže) a hlási sa pri každej aktualizácii. Skontroluj, či ho web
+  ešte potrebuje; prípadne ho zmaž ručne a spusti `--vyreseno` s jeho cestou.
+- **Přepsáno, původní verze v záloze**: projekt zo staršej verzie bez `.skill_sablona/`. Upravené súbory nahradila nová
+  verzia a pôvodné sú v `pracovni/zaloha_<datum>/puvodni/`; vlastné úpravy z nich prevezmi (porovnaj súbory).
 
-Odkaz (symlink, junction) ve `web/`, `tools/`, `.skill_sablona/` nebo `pracovni/`, který vede mimo projekt, a odkaz
-nebo složku na místě zálohy skript odmítne s hláškou POZOR a soubory za nimi přeskočí (bez zálohy nic nepřepíše).
+Odkaz (symlink, junction) vo `web/`, `tools/`, `.skill_sablona/` alebo `pracovni/`, ktorý vedie mimo projekt, a odkaz
+alebo priečinok na mieste zálohy skript odmietne s hláškou POZOR a súbory za nimi preskočí (bez zálohy nič neprepíše).
 
-`web/package-lock.json` (mění ho `npm install`) se neslučuje: změnila-li ho šablona, vezme se nový a starý jde do zálohy.
+`web/package-lock.json` (mení ho `npm install`) sa nezlučuje: ak ho zmenila šablóna, vezme sa nový a starý ide do zálohy.
 
-**Po aktualizaci projdi výpis s uživatelem** (skript řeší jen mechanické případy):
-1. **Ke kontrole:** porovnej, co změnila šablona (`.skill_sablona/<soubor>` proti `nova_sablona/<soubor>` v záloze)
-   a co projekt (`.skill_sablona/<soubor>` proti souboru v projektu). Uživateli řekni jednou dvěma větami, co je nového
-   a co je jeho úprava, navrhni sloučení a po souhlasu ho udělej a spusť `--vyreseno`.
-2. **Přepsáno, původní verze v záloze:** porovnej `puvodni/<soubor>` s novou verzí. Jsou-li v ní vlastní úpravy
-   (ne jen starší stav šablony), nabídni jejich převzetí do nové verze.
-3. **Sloučeno:** prohlédni výsledek (`git diff`), jestli dává smysl.
-4. Ve `web/` `npm install`, `npm run data` a `npm run build`, pak `python3 -I tools/kontrola.py`.
-Starou šablonu přihlášení `export_web.py` odmítne s výzvou k aktualizaci.
+**Po aktualizácii prejdi výpis s používateľom** (skript rieši len mechanické prípady):
+1. **Ke kontrole:** porovnaj, čo zmenila šablóna (`.skill_sablona/<soubor>` proti `nova_sablona/<soubor>` v zálohe)
+   a čo projekt (`.skill_sablona/<soubor>` proti súboru v projekte). Používateľovi povedz jednou-dvoma vetami, čo je nové
+   a čo je jeho úprava, navrhni zlúčenie a po súhlase ho urob a spusti `--vyreseno`.
+2. **Přepsáno, původní verze v záloze:** porovnaj `puvodni/<soubor>` s novou verziou. Ak sú v nej vlastné úpravy
+   (nie len starší stav šablóny), ponúkni ich prevzatie do novej verzie.
+3. **Sloučeno:** prezri výsledok (`git diff`), či dáva zmysel.
+4. Vo `web/` `npm install`, `npm run data` a `npm run build`, potom `python3 -I tools/kontrola.py`.
+Starú šablónu prihlásenia `export_web.py` odmietne s výzvou na aktualizáciu.

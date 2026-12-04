@@ -1,102 +1,102 @@
-# Jak číst matriky – praktický návod
+# Ako čítať matriky – praktický návod
 
-## Druhy knih
-| Zkratka | Kniha | Co v ní je | Proč je cenná |
+## Druhy kníh
+| Skratka | Kniha | Čo v nej je | Prečo je cenná |
 |---|---|---|---|
-| **N** | narození (křty), *Liber natorum / baptisatorum*, *Geburtsbuch* | datum narození a křtu, dům (čp.), dítě, rodiče (od ~1784 i jejich rodiče a bydliště), kmotři, porodní bába | pohlaví, legitimita, rodiče matky → další generace |
-| **O** | oddaní (sňatky), *Liber copulatorum*, *Trauungsbuch* | datum, dům, ženich a nevěsta (věk, stav, náboženství), jejich rodiče, svědci | **nejlepší první cíl** – otevírá dvě rodiny naráz |
-| **Z** | zemřelí, *Liber defunctorum*, *Sterbebuch* | datum úmrtí a pohřbu, dům, jméno, věk, příčina | věk → odhad roku narození, stav (vdova po…) |
-| **I** | index (rejstřík) k N/O/Z | jméno → datum / strana | rychlé hledání; **index bývá neúplný**, negativní výsledek v indexu nic nedokazuje – a „v rejstříku není“ ověř čtením po sloupcích (Čtení písma) |
+| **N** | narodení (krsty), *Liber natorum / baptisatorum*, *Geburtsbuch* | dátum narodenia a krstu, dom (čp.), dieťa, rodičia (od ~1784 aj ich rodičia a bydlisko), krstní rodičia, pôrodná baba | pohlavie, legitimita, rodičia matky → ďalšia generácia |
+| **O** | sobášení (sobáše), *Liber copulatorum*, *Trauungsbuch* | dátum, dom, ženích a nevesta (vek, stav, náboženstvo), ich rodičia, svedkovia | **najlepší prvý cieľ** – otvára dve rodiny naraz |
+| **Z** | zomrelí, *Liber defunctorum*, *Sterbebuch* | dátum úmrtia a pohrebu, dom, meno, vek, príčina | vek → odhad roku narodenia, stav (vdova po…) |
+| **I** | index (register) k N/O/Z | meno → dátum / strana | rýchle hľadanie; **index býva neúplný**, negatívny výsledok v indexe nič nedokazuje – a „v registri nie je“ over čítaním po stĺpcoch (Čítanie písma) |
 
-Další prameny: sčítání lidu (1857–1921; domácnosti s daty narození; operáty 1930 jsou jen v Národním archivu,
-běžně nepřístupné a online nejsou), soupis poddaných 1651 (celé rodiny s věkem),
-berní rula 1654 (jen hospodáři), gruntovní/pozemkové knihy (kdo vlastnil který dům – propojí generace přes dům),
-vojenské záznamy, domovské listy, parte. Viz `portaly.md` a `metodika.md` (prameny mimo ČR).
+Ďalšie pramene: sčítanie ľudu (1857–1921; domácnosti s dátumami narodenia; operáty 1930 má len Národní archiv,
+bežne sú neprístupné a online nie sú), súpis poddaných 1651 (celé rodiny s vekom),
+berní rula 1654 (len hospodári), gruntovné/pozemkové knihy (kto vlastnil ktorý dom – prepoja generácie cez dom),
+vojenské záznamy, domovské listy, parte. Pozri `portaly.md` a `metodika.md` (pramene mimo ČR).
 
-## Lhůty (zákon 301/2000 Sb.)
-Do archivu (a tedy online) jde svazek, až od jeho **posledního** zápisu uplyne: narození **100 let**, sňatky **75**, úmrtí **30**.
-Mladší knihy jsou na matričním úřadě obce s rozšířenou působností / pověřeném úřadě. **Matriční úřad ale počítá lhůtu
-u každého zápisu zvlášť** (§ 25b zákona 301/2000 Sb.): zápis starší 100 / 75 / 30 let (narození / sňatek / úmrtí) vydá
-**komukoli** i ze svazku, který je ještě na úřadě, a dovolí do knihy nahlédnout. Mladší zápis dostane jen osoba, které
-se týká, nebo člen rodiny (manžel, partner, rodiče, děti, sourozenci, prarodiče, vnuci, pravnuci) s doložením
-příbuzenství. Žádej o **doslovný výpis** – na rozdíl od rodného či oddacího listu obsahuje i okrajové poznámky
-(pozdější sňatek, úmrtí, legitimaci). Stejné lhůty platí pro sbírku listin a druhopisy do roku 1958. Slovensko má jiná
-pravidla (`metodika.md` → Prameny mimo ČR, Slovensko). Zapiš do `archivni_dotazy.md`.
-Katalogy archivů uvádějí **i svazky, které jsou ještě na úřadě**: v detailu „Technická poznámka: MATRIKA JE DOSUD
-ULOŽENA NA MATRIČNÍM ÚŘADĚ“, „Místo uložení: Obecní úřad X“ a 0 příloh (snímků). Tu poznámku přečti dřív, než hledáš
-snímky; svazek rovnou zapiš do `archivni_dotazy.md` i s místem uložení (tam se píše o výpis). Zkus **samostatný rejstřík**
-(I-N, I-O, I-Z) přes stejné roky nebo **druhopis** (může končit dřív než originál, a být tak už v archivu) – bývá online a dá aspoň datum a číslo domu. Uživateli řekni předem, že narození
-zhruba po roce 1910 často online nebudou (kniha pokračuje za rok 1926, lhůta běží od posledního zápisu).
+## Lehoty (zákon 301/2000 Sb.)
+Do archívu (a teda online) ide zväzok, až keď od jeho **posledného** zápisu uplynie: narodenia **100 rokov**, sobáše **75**, úmrtia **30**.
+Mladšie knihy sú na matričnom úrade obce s rozšírenou pôsobnosťou / poverenom úrade. **Matričný úrad však počíta lehotu
+pri každom zápise osobitne** (§ 25b zákona 301/2000 Sb.): zápis starší ako 100 / 75 / 30 rokov (narodenie / sobáš / úmrtie) vydá
+**komukoľvek** aj zo zväzku, ktorý je ešte na úrade, a dovolí do knihy nahliadnuť. Mladší zápis dostane len osoba, ktorej
+sa týka, alebo člen rodiny (manžel, partner, rodičia, deti, súrodenci, starí rodičia, vnuci, pravnuci) s doložením
+príbuzenstva. Žiadaj o **doslovný výpis** – na rozdiel od rodného či sobášneho listu obsahuje aj okrajové poznámky
+(neskorší sobáš, úmrtie, legitimáciu). Rovnaké lehoty platia pre zbierku listín a druhopisy do roku 1958. Slovensko má iné
+pravidlá (`metodika.md` → Pramene mimo ČR, Slovensko). Zapíš do `archivni_dotazy.md`.
+Katalógy archívov uvádzajú **aj zväzky, ktoré sú ešte na úrade**: v detaile „Technická poznámka: MATRIKA JE DOSUD
+ULOŽENA NA MATRIČNÍM ÚŘADĚ“, „Místo uložení: Obecní úřad X“ a 0 príloh (snímok). Túto poznámku prečítaj skôr, než hľadáš
+snímky; zväzok rovno zapíš do `archivni_dotazy.md` aj s miestom uloženia (tam sa píše o výpis). Skús **samostatný register**
+(I-N, I-O, I-Z) za tie isté roky alebo **druhopis** (môže končiť skôr ako originál, a byť tak už v archíve) – býva online a dá aspoň dátum a číslo domu. Používateľovi povedz vopred, že narodenia
+zhruba po roku 1910 často nebudú online (kniha pokračuje za rok 1926, lehota beží od posledného zápisu).
 
-## Jak vypadá hledání v praxi
-1. **Obec → farnost.** Malé vesnice patřily k faře v sousední obci; popis svazku vyjmenovává všechny obce farnosti.
-   Hledej obec v popisu svazku (`aron_search.py "Obec"`), ne jen v názvu – a hledej i podle obce, ne jen podle fary
-   z pozdějšího zápisu: obec mohla mít vlastní matriku (filiální kostel, lokálie), i když list vydala mateřská fara.
-   Obec rozdělená mezi dvě fary má dvě řady knih, každou jen pro „svá“ čísla domů.
-2. **Svazek podle roku a druhu.** Pozor na překryvy: jedna kniha pro více obcí, zvláštní knihy pro jednotlivé obce.
-   **Druhopisy** (duplikáty pro děkanát nebo úřad, např. „T“ svazky v ZA Opava) mívají N, O a Z jednoho roku u sebe –
-   hodí se, když originál chybí, je nečitelný nebo velký.
-3. **Index, pak kniha.** Index řazený po písmenech a letech dá stránku/folio; snímek odhadni (snímek ≈ folio × 1 až 2) a dolaď.
-   Když posun mezi foliem a snímkem v knize kolísá (knihy po vsích, vlepené listy), zapiš si ze 2–3 otevřených snímků
-   dvojice snímek=folio a `python3 -I tools/folio.py 14=5r 31=13v 52=24r 20r` dopočítá snímek (`--pagina` pro strany).
-   Starší rejstříky (18. stol.) občas ukazují o 1–4 strany vedle – když zápis na udané straně není, listuj kolem.
-   Posun „snímek – strana“ se v knize mění (vložené listy, chybějící strany) – přečti číslo strany na náhledu a dopočítej.
-   **Posun nikdy nedomýšlej:** přečti „Pag./fol.“ na 2–3 snímcích, spočítej ho a teprve pak skoč (bývá +1, +2, ale i −19).
-   U knih **dodatečně přefoliovaných** odkazuje rejstřík na původní ruční číslo listu (vpravo nahoře), ne na archivní
-   foliaci. Farní rejstřík bývá společný pro víc obcí (sloupec obec) a folio pak platí v knize té obce.
-   U starých far se vyplatí nejdřív najít **souhrnný index** přes víc desetiletí (např. N/O/Z 1636–1746) – dovede
-   rychle až do 17. století. Rejstříky bývají podle **německého pravopisu**: česká jména na O a V hledej i pod W
-   (Otava = Wotawa, Vávra = Wawra). Knihy pro více obcí bývají řazené po obcích, rejstřík na konci (viz níže).
-   Velké fary mají rejstříky i jako **samostatné svazky** (např. rejstřík oddaných přes 300 let) – hledej je nejdřív.
-   **Když matrika chybí** (není online nebo se nedochovala), zkus rejstřík – bývá vedený zvlášť a přežil i tam, kde kniha
-   ne. Zápis v rejstříku dokládá datum, místo a otce; zapiš ho jako `prob` (opis, ne originál) a matriku zkus později.
-4. **Bez indexu: listuj chronologicky** – ale nejdřív ověř, že kniha není řazená po vsích (níže). Odhadni pozici podle let na prvních a posledních snímcích svazku (půlení intervalu).
-   Staré knihy svázané z **ročních výtahů** (Extractus, Consignatio, 18. stol.) nemusí jít po sobě a ročníky chybí;
-   rok bývá jen v nadpisu výtahu. Než napíšeš „zápis tam není“, ověř hlavičky ročníků.
-   **Nejisté datum** (číslice z pozdější poznámky): nejdřív projdi všechny možné roky v domovské farnosti, teprve pak
-   okolní fary. (Skutečná chyba: „9?“ přečteno jako 97, prošlo se pět okolních far; sňatek byl doma o pět let dřív.)
-5. **Přečti celý zápis**, pak se podívej i na okolí (dvojčata, další děti stejných rodičů).
-6. **Sňatek se obvykle konal ve farnosti nevěsty** (v jejím bydlišti) – hledej ho nejdřív tam, pak ve faře ženicha.
-   Nedaří se? Ve křtu dítěte bývá (Praha ~1880–1890) připsané datum a místo sňatku rodičů – ověř ho v oddaných.
-7. **Rodina v katolické matrice chybí? Zkus evangelickou nebo židovskou.** Po toleranci (1781) vedly vlastní matriky
-   evangelické sbory (a. v. i h. v.), jeden sbor pokrýval desítky obcí; v ARONu mají signatury „R …“ a `aron_search.py`
-   je najde podle obce. Ve východních Čechách časté (Rychnovsko, Dobrušsko, Opočensko). Židovské matriky viz `portaly.md`.
-   Ve 20. století (1920–1945) zkus i **civilní matriky** lidí bez vyznání u okresních úřadů (vyzkoušeno v SOA Třeboň, viz `portaly.md`).
-   **Smíšená manželství:** od roku 1868 šli synové po otci a dcery po matce, pokud se rodiče nedohodli jinak.
-   Před rokem 1868 byly při katolickém otci katolické všechny děti. Dceru evangelíka a katoličky proto hledej
-   nejdřív v katolické matrice, syna v evangelické.
+## Ako vyzerá hľadanie v praxi
+1. **Obec → farnosť.** Malé dediny patrili k fare v susednej obci; popis zväzku vymenúva všetky obce farnosti.
+   Hľadaj obec v popise zväzku (`aron_search.py "Obec"`), nie len v názve – a hľadaj aj podľa obce, nie len podľa fary
+   z neskoršieho zápisu: obec mohla mať vlastnú matriku (filiálny kostol, lokália), aj keď list vydala materská fara.
+   Obec rozdelená medzi dve fary má dva rady kníh, každý len pre „svoje“ čísla domov.
+2. **Zväzok podľa roku a druhu.** Pozor na prekryvy: jedna kniha pre viac obcí, osobitné knihy pre jednotlivé obce.
+   **Druhopisy** (duplikáty pre dekanát alebo úrad, napr. „T“ zväzky v ZA Opava) mávajú N, O a Z jedného roku pri sebe –
+   hodia sa, keď originál chýba, je nečitateľný alebo veľký.
+3. **Index, potom kniha.** Index zoradený podľa písmen a rokov dá stranu/folio; snímku odhadni (snímka ≈ folio × 1 až 2) a dolaď.
+   Keď posun medzi foliom a snímkou v knihe kolíše (knihy po dedinách, vlepené listy), zapíš si z 2–3 otvorených snímok
+   dvojice snímka=folio a `python3 -I tools/folio.py 14=5r 31=13v 52=24r 20r` dopočíta snímku (`--pagina` pre strany).
+   Staršie registre (18. stor.) občas ukazujú o 1–4 strany vedľa – keď zápis na udanej strane nie je, listuj okolo.
+   Posun „snímka – strana“ sa v knihe mení (vložené listy, chýbajúce strany) – prečítaj číslo strany na náhľade a dopočítaj.
+   **Posun nikdy nedomýšľaj:** prečítaj „Pag./fol.“ na 2–3 snímkach, spočítaj ho a až potom skoč (býva +1, +2, ale aj −19).
+   Pri knihách **dodatočne prefoliovaných** odkazuje register na pôvodné ručné číslo listu (vpravo hore), nie na archívnu
+   foliáciu. Farský register býva spoločný pre viac obcí (stĺpec obec) a folio potom platí v knihe tej obce.
+   Pri starých farách sa oplatí najprv nájsť **súhrnný index** za viac desaťročí (napr. N/O/Z 1636–1746) – dovedie
+   rýchlo až do 17. storočia. Registre bývajú podľa **nemeckého pravopisu**: české mená na O a V hľadaj aj pod W
+   (Otava = Wotawa, Vávra = Wawra). Knihy pre viac obcí bývajú zoradené po obciach, register na konci (pozri nižšie).
+   Veľké fary majú registre aj ako **samostatné zväzky** (napr. register sobášených za viac ako 300 rokov) – hľadaj ich najprv.
+   **Keď matrika chýba** (nie je online alebo sa nezachovala), skús register – býva vedený osobitne a prežil aj tam, kde kniha
+   nie. Zápis v registri dokladá dátum, miesto a otca; zapíš ho ako `prob` (odpis, nie originál) a matriku skús neskôr.
+4. **Bez indexu: listuj chronologicky** – ale najprv over, že kniha nie je zoradená po dedinách (nižšie). Odhadni pozíciu podľa rokov na prvých a posledných snímkach zväzku (polenie intervalu).
+   Staré knihy zviazané z **ročných výťahov** (Extractus, Consignatio, 18. stor.) nemusia ísť po sebe a ročníky chýbajú;
+   rok býva len v nadpise výťahu. Kým napíšeš „zápis tam nie je“, over hlavičky ročníkov.
+   **Neistý dátum** (číslice z neskoršej poznámky): najprv prejdi všetky možné roky v domovskej farnosti, až potom
+   okolité fary. (Skutočná chyba: „9?“ prečítané ako 97, prešlo sa päť okolitých fár; sobáš bol doma o päť rokov skôr.)
+5. **Prečítaj celý zápis**, potom sa pozri aj na okolie (dvojčatá, ďalšie deti tých istých rodičov).
+6. **Sobáš sa obvykle konal vo farnosti nevesty** (v jej bydlisku) – hľadaj ho najprv tam, potom vo fare ženícha.
+   Nedarí sa? V krste dieťaťa býva (Praha ~1880–1890) pripísaný dátum a miesto sobáša rodičov – over ho v sobášených.
+7. **Rodina v katolíckej matrike chýba? Skús evanjelickú alebo židovskú.** Po tolerancii (1781) viedli vlastné matriky
+   evanjelické zbory (a. v. aj h. v.), jeden zbor pokrýval desiatky obcí; v ARONe majú signatúry „R …“ a `aron_search.py`
+   ich nájde podľa obce. Vo východných Čechách časté (Rychnovsko, Dobrušsko, Opočensko). Židovské matriky pozri `portaly.md`.
+   V 20. storočí (1920–1945) skús aj **civilné matriky** ľudí bez vyznania pri okresných úradoch (vyskúšané v SOA Třeboň, pozri `portaly.md`).
+   **Zmiešané manželstvá:** od roku 1868 išli synovia po otcovi a dcéry po matke, ak sa rodičia nedohodli inak.
+   Pred rokom 1868 boli pri katolíckom otcovi katolícke všetky deti. Dcéru evanjelika a katolíčky preto hľadaj
+   najprv v katolíckej matrike, syna v evanjelickej.
 
-## Knihy řazené po vsích (časté 1784–1900, všechny archivy)
-Venkovské fary vedly knihu často **po vsích**: každá ves má vlastní oddíl s vlastním stránkováním (foliací) a roky běží
-jen uvnitř oddílu. Oddíly nejdou podle let, pokračují vzadu („ad pag. 70“, „vide reliquos pag.“) a oddíl jedné vsi bývá
-až na konci knihy. Odhad snímku podle roku pak selže a „zápis tam není“ bývá omyl (skutečné chyby: prošel se jen oddíl
-vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–405).
-1. **Popis knihy první:** eBadatelna „Obecný popis“ (rozvržení stran po vsích), MZA „Části matriky“, ARON „územní
-   rozsah“, Porta fontium `info`. Přechody vsí mezi farami mívají mezery – zápis z mezery hledej v obou farách.
-   Popis bývá **neúplný**: eBadatelna rozvržení ořízne asi na 250 znaků (konec chybí i na webu archivu), u jiných knih
-   chybí úplně, i když je kniha po vsích řazená, a název vsi bývá zkomolený („Onšovec“ = Vonšovec). Úplný seznam vsí
-   knihy je v poli **Lokality**; zbylé oddíly najdi mapou knihy (bod 3) podle čísel stran „Pag.“ a nadpisu vsi
-   (bývá jen na první straně oddílu).
-2. **Rejstřík fary:** uvádí ves (písmenem nebo „tom“ = kniha vsi, ne pořadí svazku) a **stranu uvnitř oddílu**, ne celé
-   knihy. Snímek ≈ začátek oddílu + strana/2 (folio/2), dolaď podle čísla na snímku. Uvnitř písmene jde rejstřík podle let.
-   Staré rejstříky odkazují často na **přeškrtnutá stará čísla** listů a rok s listem bývá posunutý o řádek proti jménu –
-   čti i sousední položky a ověř na snímku. Na konci knih bývá i ručně psaný **rejstřík po obcích** (prohlédni poslední
-   snímky). Dobrovolnické rejstříky nejsou úplné – při neúspěchu čti oddíl vsi přímo.
-   Klíč písmeno/tom → ves zjistíš ze záhlaví stránek; sestav si tabulku do deníku.
-3. **Mapa knihy:** z každého 5.–30. snímku jen horní pruh (název vsi, rok) v malém rozlišení, slepit pod sebe s číslem
-   snímku → stavba celé knihy na jednom obrázku: `python3 -I tools/mapa_knihy.py aron|pf|ahmp <kniha> <od> <do> [krok]`
-   (u archivů jen v prohlížeči z uložených snímků obrazovky: `mapa_knihy.py soubory pracovni/x_*.png`). Pak v plném
-   rozlišení jen oddíl hledané vsi. Mapu oddílů zapiš do deníku.
-4. **Montáž sloupců:** uvnitř oddílu vyřízni sloupec se jmény (ženich/nevěsta, dítě, ves na okraji – aspoň 35 % šířky
-   strany, užší usekne jména) ze 4–8 snímků a slep vedle sebe (`mapa_knihy.py … <od> <do> 1 --vedle --ostre --vyrez
-   x0,y0,x1,y1`); celý zápis čti jen u kandidátů. U vybledlých knih se
-   zápisy snadno přehlédnou – tam raději celé strany.
-5. **Pasti:** sňatek bývá v oddílu vsi nevěsty, ale některé fary řadily podle ženicha (Držkov); starší knihy mají
-   narozené, oddané a zemřelé proložené a bez obsahu; čísla stran v samostatném rejstříku nemusí sedět se stránkováním
-   knihy. Než napíšeš „nenalezeno“, zmapuj **všechny** oddíly.
-6. **Samostatné knihy vsí:** velké fary vedly pro některé vesnice vlastní knihy (Nové Strašecí × Pecínov). Hledej knihy
-   i podle obce bydliště, ne jen podle fary, a u každé zkontroluj Lokality. **„Nenalezeno“ platí jen pro knihu, která ves
-   pokrývá** (skutečná chyba: sňatek „nenalezen“ ve dvou farách, přitom byl ve vesnické knize správné fary).
+## Knihy zoradené po dedinách (časté 1784–1900, všetky archívy)
+Vidiecke fary viedli knihu často **po dedinách**: každá dedina má vlastný oddiel s vlastným stránkovaním (foliáciou) a roky bežia
+len vnútri oddielu. Oddiely nejdú podľa rokov, pokračujú vzadu („ad pag. 70“, „vide reliquos pag.“) a oddiel jednej dediny býva
+až na konci knihy. Odhad snímky podľa roku potom zlyhá a „zápis tam nie je“ býva omyl (skutočné chyby: prešiel sa len oddiel
+dediny a sobáš bol v oddiele mestečka; dedina mala oddiel až na snímkach 380–405).
+1. **Popis knihy ako prvý:** eBadatelna „Obecný popis“ (rozvrhnutie strán po dedinách), MZA „Části matriky“, ARON „územní
+   rozsah“, Porta fontium `info`. Prechody dedín medzi farami mávajú medzery – zápis z medzery hľadaj v oboch farách.
+   Popis býva **neúplný**: eBadatelna rozvrhnutie oreže asi na 250 znakov (koniec chýba aj na webe archívu), pri iných knihách
+   chýba úplne, aj keď je kniha po dedinách zoradená, a názov dediny býva skomolený („Onšovec“ = Vonšovec). Úplný zoznam dedín
+   knihy je v poli **Lokality**; zvyšné oddiely nájdi mapou knihy (bod 3) podľa čísel strán „Pag.“ a nadpisu dediny
+   (býva len na prvej strane oddielu).
+2. **Register fary:** uvádza dedinu (písmenom alebo „tom“ = kniha dediny, nie poradie zväzku) a **stranu vnútri oddielu**, nie celej
+   knihy. Snímka ≈ začiatok oddielu + strana/2 (folio/2), dolaď podľa čísla na snímke. Vnútri písmena ide register podľa rokov.
+   Staré registre odkazujú často na **prečiarknuté staré čísla** listov a rok s listom býva posunutý o riadok oproti menu –
+   čítaj aj susedné položky a over na snímke. Na konci kníh býva aj ručne písaný **register po obciach** (prezri posledné
+   snímky). Dobrovoľnícke registre nie sú úplné – pri neúspechu čítaj oddiel dediny priamo.
+   Kľúč písmeno/tom → dedina zistíš zo záhlaví strán; zostav si tabuľku do denníka.
+3. **Mapa knihy:** z každej 5.–30. snímky len horný pruh (názov dediny, rok) v malom rozlíšení, zlepiť pod seba s číslom
+   snímky → stavba celej knihy na jednom obrázku: `python3 -I tools/mapa_knihy.py aron|pf|ahmp <kniha> <od> <do> [krok]`
+   (pri archívoch len v prehliadači z uložených snímok obrazovky: `mapa_knihy.py soubory pracovni/x_*.png`). Potom v plnom
+   rozlíšení len oddiel hľadanej dediny. Mapu oddielov zapíš do denníka.
+4. **Montáž stĺpcov:** vnútri oddielu vyrež stĺpec s menami (ženích/nevesta, dieťa, dedina na okraji – aspoň 35 % šírky
+   strany, užší odsekne mená) zo 4–8 snímok a zlep vedľa seba (`mapa_knihy.py … <od> <do> 1 --vedle --ostre --vyrez
+   x0,y0,x1,y1`); celý zápis čítaj len pri kandidátoch. Pri vyblednutých knihách sa
+   zápisy ľahko prehliadnu – tam radšej celé strany.
+5. **Pasce:** sobáš býva v oddiele dediny nevesty, ale niektoré fary radili podľa ženícha (Držkov); staršie knihy majú
+   narodených, sobášených a zomrelých premiešaných a bez obsahu; čísla strán v samostatnom registri nemusia sedieť so stránkovaním
+   knihy. Kým napíšeš „nenájdené“, zmapuj **všetky** oddiely.
+6. **Samostatné knihy dedín:** veľké fary viedli pre niektoré dediny vlastné knihy (Nové Strašecí × Pecínov). Hľadaj knihy
+   aj podľa obce bydliska, nie len podľa fary, a pri každej skontroluj Lokality. **„Nenájdené“ platí len pre knihu, ktorá dedinu
+   pokrýva** (skutočná chyba: sobáš „nenájdený“ v dvoch farách, pritom bol v dedinskej knihe správnej fary).
 
 **Doplnky (ck-pedigree):**
 - **Rok oddielu určuj z najbližšieho „Anno“ na snímke**, nie z poradia snímok (jeden starší odhad sa posunul o ~6 rokov).
@@ -110,37 +110,37 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
 - **Nemanželské deti a nepokrstené úmrtia** bývajú v prílohe na konci knihy („Proles sine baptismo mortua“ a pod.) –
   pri hľadaní úmrtia dieťaťa ju prezri.
 
-## Čtení písma
-- **Rejstřík čti po sloupcích, ne celou dvoustranu naráz.** Při rychlém čtení sloupce příjmení se jméno snadno přehlédne
-  (skutečná chyba: „v rejstříku oddaných 1686–1739 není“, a bylo tam třikrát – rod se pak dohledal o tři generace dál).
-  Snímek v plném rozlišení rozřež na svislé pruhy a každý přečti zvlášť, řádek po řádku:
-  `python3 -I tools/mapa_knihy.py aron <apu> <snímek> <snímek> --sloupce 4` (nebo `soubory <obrázek>`; hranice podle
-  sloupců rejstříku, např. rodič – jméno – rok – folio: `--sloupce 0.3,0.55,0.8`; jednu stranu dvoustrany vybere
-  `--vyrez 0,0,0.5,1`). **Negativní výsledek z rejstříku zapiš až po takovém čtení.**
-- Ozdobná velká písmena v rejstřících 17. a 18. století řadí jména jinam, než čekáš: **Š psané jako „St“ / „Sſt“**
-  (Sſtiepanek = Štěpánek), W místo V a O (Wawra, Wotawa), C/K a G/K zaměněné. Než napíšeš „pod písmenem není“, projdi
-  i písmena, pod která mohl písař jméno zařadit.
-- Kurentový rejstřík: totéž, plné rozlišení a pruhy (`--sloupce`). **Dopisované řádky** se snadno přečtou špatně
-  (Franziska × Heinrich, strana 131 × 151) – údaj z rejstříku vždy ověř v matrice.
-- **Vybledlé písmo** (mikrofilm, propiska nebo tužka 1945–1949, celé knihy hlavně v eBadatelně): je-li písmo zápisu
-  světlé nebo stránka vypadá skoro prázdná, čti z výřezu s `--kontrast` (`vyrez.py … --kontrast`,
-  `overit.py … --kontrast`; jinak `magick x.jpg -colorspace Gray -contrast-stretch 2%x35% x_k.jpg`). Stránku
-  **neprohlašuj za prázdnou a zápis za nenalezený**, dokud ji nezkusíš s kontrastem. Do webu pak dej kontrastní výřez
-  a poznamenej to v přepisu. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
-- Do ~1780 latina nebo čeština, pak hodně němčina (kurent), od ~1860 často čeština, ve 20. století čeština.
-- Česká jména v němčině/latině: Johann/Joannes = Jan, Wenzel/Wenceslaus = Václav, Joseph = Josef, Franz/Franciscus = František,
+## Čítanie písma
+- **Register čítaj po stĺpcoch, nie celú dvojstranu naraz.** Pri rýchlom čítaní stĺpca priezvisk sa meno ľahko prehliadne
+  (skutočná chyba: „v registri sobášených 1686–1739 nie je“, a bolo tam trikrát – rod sa potom dohľadal o tri generácie ďalej).
+  Snímku v plnom rozlíšení rozrež na zvislé pruhy a každý prečítaj osobitne, riadok po riadku:
+  `python3 -I tools/mapa_knihy.py aron <apu> <snímek> <snímek> --sloupce 4` (alebo `soubory <obrázek>`; hranice podľa
+  stĺpcov registra, napr. rodič – meno – rok – folio: `--sloupce 0.3,0.55,0.8`; jednu stranu dvojstrany vyberie
+  `--vyrez 0,0,0.5,1`). **Negatívny výsledok z registra zapíš až po takom čítaní.**
+- Ozdobné veľké písmená v registroch 17. a 18. storočia radia mená inam, než čakáš: **Š písané ako „St“ / „Sſt“**
+  (Sſtiepanek = Štěpánek), W namiesto V a O (Wawra, Wotawa), C/K a G/K zamenené. Kým napíšeš „pod písmenom nie je“, prejdi
+  aj písmená, pod ktoré mohol pisár meno zaradiť.
+- Kurentový register: to isté, plné rozlíšenie a pruhy (`--sloupce`). **Dopisované riadky** sa ľahko prečítajú zle
+  (Franziska × Heinrich, strana 131 × 151) – údaj z registra vždy over v matrike.
+- **Vyblednuté písmo** (mikrofilm, guľôčkové pero alebo ceruzka 1945–1949, celé knihy hlavne v eBadatelni): ak je písmo zápisu
+  svetlé alebo strana vyzerá skoro prázdna, čítaj z výrezu s `--kontrast` (`vyrez.py … --kontrast`,
+  `overit.py … --kontrast`; inak `magick x.jpg -colorspace Gray -contrast-stretch 2%x35% x_k.jpg`). Stranu
+  **nevyhlasuj za prázdnu a zápis za nenájdený**, kým ju neskúsiš s kontrastom. Do webu potom daj kontrastný výrez
+  a poznamenaj to v prepise. Zelený tón snímky: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
+- Do ~1780 latinčina alebo čeština, potom veľa nemčiny (kurent), od ~1860 často čeština, v 20. storočí čeština.
+- České mená v nemčine/latinčine: Johann/Joannes = Jan, Wenzel/Wenceslaus = Václav, Joseph = Josef, Franz/Franciscus = František,
   Maria = Marie, Anna, Katharina = Kateřina, Barbara = Barbora, Magdalena = Majdalena/Magdaléna, Theresia = Terezie,
   Ludmilla = Lidmila, Dorothea = Dorota, Apollonia = Apolena, Georg/Georgius = Jiří, Matthias = Matěj, Adalbert = Vojtěch.
-- Příjmení se píše foneticky a mění se (Šaršon/Scharschon/Šaršoun, Kroupa/Kraupa). Hledej všechny varianty.
-- Ženská příjmení v němčině bez „-ová“ (Maria Novak = Marie Nováková).
-- Názvy obcí mívají staré tvary, třeba s předsunutým „V“ („Volešnice“ = Olešnice); při hledání obce zkus i ty.
-- Kurent: dlouhé „ſ“ vypadá jako „f“, „e“ jako „n“, „h“ s kličkou dolů. Při nejistotě porovnej se stejným písmenem
-  jinde na stránce stejné ruky – i u „divného“ příjmení (koncové „k“ psané skoro jako „r“: „-ek“ vypadá jako „-er“).
-  Slovo rozdělené přes konec řádku („Urlau-“ / „ber“) dočti na začátku dalšího řádku.
-- Daty bývají svátky (*Dominica*, *festum S. Joannis*) – v nejasných případech dopočítej: *feria* = den v týdnu
-  (*feria 2da* = pondělí), neděle se jmenují podle introitu (*Dominica Laetare* = 4. neděle postní), takže
-  „feria 2da post Dominicam Laetare“ = pondělí po 4. neděli postní; přesné datum dá věčný (liturgický) kalendář pro
-  daný rok (Velikonoce se mění).
+- Priezvisko sa píše foneticky a mení sa (Šaršon/Scharschon/Šaršoun, Kroupa/Kraupa). Hľadaj všetky varianty.
+- Ženské priezviská v nemčine bez „-ová“ (Maria Novak = Marie Nováková).
+- Názvy obcí mávajú staré tvary, napríklad s predsunutým „V“ („Volešnice“ = Olešnice); pri hľadaní obce skús aj tie.
+- Kurent: dlhé „ſ“ vyzerá ako „f“, „e“ ako „n“, „h“ so slučkou dole. Pri neistote porovnaj s tým istým písmenom
+  inde na strane tej istej ruky – aj pri „čudnom“ priezvisku (koncové „k“ písané skoro ako „r“: „-ek“ vyzerá ako „-er“).
+  Slovo rozdelené cez koniec riadka („Urlau-“ / „ber“) dočítaj na začiatku ďalšieho riadka.
+- Dátumy bývajú sviatky (*Dominica*, *festum S. Joannis*) – v nejasných prípadoch dopočítaj: *feria* = deň v týždni
+  (*feria 2da* = pondelok), nedele sa volajú podľa introitu (*Dominica Laetare* = 4. pôstna nedeľa), takže
+  „feria 2da post Dominicam Laetare“ = pondelok po 4. pôstnej nedeli; presný dátum dá večný (liturgický) kalendár pre
+  daný rok (Veľká noc sa mení).
 
 **Doplnky (ck-pedigree):**
 - **Vek a rok v ručne písaných kolónkach** zväčši na 4–8× a skontroluj proti roku narodenia (chyba: „37 / 1819“ čítané ako
@@ -178,99 +178,99 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
 - **Strojové čítanie kurentu (TrOCR a pod.)** vymýšľa mená s vysokou „istotou“ aj pri nezmysloch; ako náhradu čítania ho
   nepoužívaj.
 
-### Slovníček (lat. / něm. → česky)
+### Slovníček (lat. / nem. → slovensky)
 | výraz | význam |
 |---|---|
-| *natus / geboren*, *baptisatus / getauft* | narozen, pokřtěn |
-| *copulati / getraut*, *sponsus / Bräutigam*, *sponsa / Braut* | oddáni, ženich, nevěsta |
-| *mortuus, sepultus / gestorben, begraben* | zemřel, pohřben |
+| *natus / geboren*, *baptisatus / getauft* | narodený, pokrstený |
+| *copulati / getraut*, *sponsus / Bräutigam*, *sponsa / Braut* | zosobášení, ženích, nevesta |
+| *mortuus, sepultus / gestorben, begraben* | zomrel, pochovaný |
 | *legitimus / ehelich*, *illegitimus / unehelich* | manželský, nemanželský |
 | *viduus, vidua / Witwer, Witwe* | vdovec, vdova |
-| *filius, filia / Sohn, Tochter* | syn, dcera |
-| *patrini / Pathen*, *testes / Zeugen*, *obstetrix / Hebamme* | kmotři, svědci, porodní bába |
-| *agricola, rusticus / Bauer* | sedlák, rolník |
-| *Häusler*, *domunculus* | domkář |
-| *Inwohner / inquilinus*, *podruh* | podruh (bydlel v cizím domě) |
-| *Gärtner* (na vsi) | zahradník = malý usedlík, ne nutně pěstitel |
-| *Inleute*, *Taglöhner* | podruzi, nádeníci |
-| *Bürger*, *civis* | měšťan |
-| *Schneider / sartor*, *Schuhmacher / sutor*, *Weber / textor*, *Schmied / faber*, *Müller / molitor* | krejčí, švec, tkadlec, kovář, mlynář |
-| *N.* / *No.* / *Haus Nr.* | číslo domu (popisné) |
+| *filius, filia / Sohn, Tochter* | syn, dcéra |
+| *patrini / Pathen*, *testes / Zeugen*, *obstetrix / Hebamme* | krstní rodičia, svedkovia, pôrodná baba |
+| *agricola, rusticus / Bauer* | sedliak, roľník |
+| *Häusler*, *domunculus* | domkár |
+| *Inwohner / inquilinus*, *podruh* | podruh (býval v cudzom dome) |
+| *Gärtner* (na dedine) | záhradník = malý usadlík, nie nutne pestovateľ |
+| *Inleute*, *Taglöhner* | podruhovia, nádenníci |
+| *Bürger*, *civis* | mešťan |
+| *Schneider / sartor*, *Schuhmacher / sutor*, *Weber / textor*, *Schmied / faber*, *Müller / molitor* | krajčír, obuvník, tkáč, kováč, mlynár |
+| *N.* / *No.* / *Haus Nr.* | číslo domu (čp.) |
 | *ex*, *aus*, *von* | z (obce) |
-| *Lungensucht*, *Abzehrung* | souchotiny (TBC) |
-| *Cholera*, *Blattern* | cholera, neštovice |
-| *Fraisen* | křeče (časté u kojenců) |
-| *avus, avia / Großvater, Großmutter* | děd, babička |
-| *nepos / Enkel, Neffe* | vnuk i synovec (podle souvislosti) |
+| *Lungensucht*, *Abzehrung* | suchoty (TBC) |
+| *Cholera*, *Blattern* | cholera, kiahne |
+| *Fraisen* | kŕče (časté u dojčiat) |
+| *avus, avia / Großvater, Großmutter* | starý otec, stará matka |
+| *nepos / Enkel, Neffe* | vnuk aj synovec (podľa súvislosti) |
 | *maritus, uxor / Ehemann, Ehefrau* | manžel, manželka |
-| *gener / Schwiegersohn*, *nurus / Schwiegertochter* | zeť, snacha |
-| *socer / Schwiegervater* | tchán |
-| *vitricus / Stiefvater*, *noverca / Stiefmutter*, *privignus / Stiefsohn* | otčím, macecha, nevlastní syn |
-| *tutor, curator / Vormund*, *orphanus / Waise* | poručník, sirotek |
-| *gemelli / Zwillinge* | dvojčata |
-| *posthumus / nachgeboren* | pohrobek (narozen po otcově smrti) |
-| *expositus, inventus / Findelkind* | nalezenec |
-| *spurius* | nemanželský (hanlivě) |
-| *legitimatus per subsequens matrimonium / legitimiert durch nachfolgende Ehe* | legitimován následným sňatkem rodičů |
-| *parvulus*, *infans / Kind* | nemluvně, dítě |
-| *in periculo mortis baptizatus / nottgetauft*, *mortuus natus / totgeboren* | pokřtěn z nouze, mrtvě narozený |
+| *gener / Schwiegersohn*, *nurus / Schwiegertochter* | zať, nevesta (synova manželka) |
+| *socer / Schwiegervater* | svokor |
+| *vitricus / Stiefvater*, *noverca / Stiefmutter*, *privignus / Stiefsohn* | otčim, macocha, nevlastný syn |
+| *tutor, curator / Vormund*, *orphanus / Waise* | poručník, sirota |
+| *gemelli / Zwillinge* | dvojčatá |
+| *posthumus / nachgeboren* | pohrobok (narodený po otcovej smrti) |
+| *expositus, inventus / Findelkind* | nájdenec |
+| *spurius* | nemanželský (hanlivo) |
+| *legitimatus per subsequens matrimonium / legitimiert durch nachfolgende Ehe* | legitimovaný následným sobášom rodičov |
+| *parvulus*, *infans / Kind* | nemluvňa, dieťa |
+| *in periculo mortis baptizatus / nottgetauft*, *mortuus natus / totgeboren* | pokrstený z núdze, mŕtvo narodený |
 | *proclamationes, banna / Aufgebot* | ohlášky |
-| *consanguinitas*, *dispensatio / Dispens*, *Konsens* | pokrevní příbuzenství, dispens (od překážky sňatku), povolení k sňatku |
-| *provisus sacramentis / versehen* | zaopatřen (svátostmi před smrtí) |
-| *Ausgedinger, Auszügler* | výměnkář (předal grunt, žije na výměnku) |
-| *colonus* | sedlák |
-| *casarius / Chalupner* | chalupník (menší usedlost s polem) |
-| *servus, famulus / Knecht*, *ancilla / Magd* | čeledín, děvečka |
-| *subditus / Untertan*, *dominium / Herrschaft*, *judex / Richter* | poddaný, panství, rychtář |
-| *miles / Soldat*, *miles emeritus / Invalide* | voják, vysloužilec |
-| *ludimagister / Schullehrer*, *aedituus / Mesner* | učitel, kostelník |
-| *Grund*, *Kaufbrief*, *Waisenbuch*, *Heiratsvertrag*, *Verlassenschaft* | grunt (usedlost), trhová smlouva, sirotčí kniha, svatební smlouva, pozůstalost |
-| *Heimatrecht, Heimatschein*, *Entlassungsschein* | domovské právo, domovský list; výhostní list (propuštění z poddanství) |
-| *vulgo / genannt*, *olim / ehemals* | řečený (jméno po chalupě), dříve |
-| *quondam (q.) / weiland, verstorben*, *hujas / hiesig* | nebožtík (zesnulý), zdejší |
-| *annorum 40 / alt 40 J.*, *eodem*, *ut supra (u. s.)*, *anno currente* | 40 let, téhož dne, jako výše, letošního roku |
-| *7bris, 8bris, 9bris, Xbris* | září, říjen, listopad, prosinec (ne 7.–10. měsíc!) |
-| *febris*, *hydrops / Wassersucht*, *apoplexia / Schlagfluss*, *marasmus senilis / Altersschwäche* | horečka, vodnatelnost, mrtvice, sešlost věkem |
-| *dysenteria / Ruhr*, *typhus / Nervenfieber*, *angina, diphtheria / Halsbräune* | úplavice, tyfus, záškrt |
-| *morbilli / Masern*, *pertussis / Keuchhusten*, *partus / Kindbett*, *submersus / ertrunken* | spalničky, černý kašel, šestinedělí, utonul |
-| *obiit, denatus* | zemřel |
-| *phthisis, tabes*, *variolae*, *convulsiones* | souchotiny, neštovice, křeče (u dětí „psotník“) |
-| *confirmatus* | biřmován |
-| *A.C. / Augsburger*, *H.C. / Helvetisch*, *acatholicus*, *Judaeus*, *conversus* | luterán, kalvinista (evangelík a. v. / h. v.), nekatolík, Žid, konvertita |
-| *lanio*, *pistor*, *braxator*, *caupo* | řezník, pekař, sládek, hostinský |
-| *figulus*, *faber lignarius*, *murarius* | hrnčíř, tesař, zedník |
-| *opilio*, *pastor*, *venator* | ovčák, **pastýř** (ne farář!), myslivec |
-| *mendicus*, *testamentum*, *mane / vespere* | žebrák, závěť, ráno / večer |
+| *consanguinitas*, *dispensatio / Dispens*, *Konsens* | pokrvné príbuzenstvo, dišpenz (od prekážky sobáša), povolenie na sobáš |
+| *provisus sacramentis / versehen* | zaopatrený (sviatosťami pred smrťou) |
+| *Ausgedinger, Auszügler* | výmenkár (odovzdal grunt, žije na výmenku) |
+| *colonus* | sedliak |
+| *casarius / Chalupner* | chalupník (menšia usadlosť s poľom) |
+| *servus, famulus / Knecht*, *ancilla / Magd* | paholok, slúžka |
+| *subditus / Untertan*, *dominium / Herrschaft*, *judex / Richter* | poddaný, panstvo, richtár |
+| *miles / Soldat*, *miles emeritus / Invalide* | vojak, vyslúžilec |
+| *ludimagister / Schullehrer*, *aedituus / Mesner* | učiteľ, kostolník |
+| *Grund*, *Kaufbrief*, *Waisenbuch*, *Heiratsvertrag*, *Verlassenschaft* | grunt (usadlosť), kúpna zmluva, sirotská kniha, svadobná zmluva, pozostalosť |
+| *Heimatrecht, Heimatschein*, *Entlassungsschein* | domovské právo, domovský list; výhostný list (prepustenie z poddanstva) |
+| *vulgo / genannt*, *olim / ehemals* | rečený (meno podľa chalupy), predtým |
+| *quondam (q.) / weiland, verstorben*, *hujas / hiesig* | nebohý (zosnulý), tunajší |
+| *annorum 40 / alt 40 J.*, *eodem*, *ut supra (u. s.)*, *anno currente* | 40 rokov, v ten istý deň, ako vyššie, tohto roku |
+| *7bris, 8bris, 9bris, Xbris* | september, október, november, december (nie 7.–10. mesiac!) |
+| *febris*, *hydrops / Wassersucht*, *apoplexia / Schlagfluss*, *marasmus senilis / Altersschwäche* | horúčka, vodnatieľka, mŕtvica, starecká slabosť |
+| *dysenteria / Ruhr*, *typhus / Nervenfieber*, *angina, diphtheria / Halsbräune* | úplavica, týfus, záškrt |
+| *morbilli / Masern*, *pertussis / Keuchhusten*, *partus / Kindbett*, *submersus / ertrunken* | osýpky, čierny kašeľ, šestonedelie, utopil sa |
+| *obiit, denatus* | zomrel |
+| *phthisis, tabes*, *variolae*, *convulsiones* | suchoty, kiahne, kŕče (u detí „psotník“) |
+| *confirmatus* | birmovaný |
+| *A.C. / Augsburger*, *H.C. / Helvetisch*, *acatholicus*, *Judaeus*, *conversus* | luterán, kalvinista (evanjelik a. v. / h. v.), nekatolík, Žid, konvertita |
+| *lanio*, *pistor*, *braxator*, *caupo* | mäsiar, pekár, sládok, hostinský |
+| *figulus*, *faber lignarius*, *murarius* | hrnčiar, tesár, murár |
+| *opilio*, *pastor*, *venator* | ovčiar, **pastier** (nie farár!), poľovník |
+| *mendicus*, *testamentum*, *mane / vespere* | žobrák, závet, ráno / večer |
 
-## Odhad roků
-- Věk při úmrtí/sňatku je často zaokrouhlený o ±2–5 let. Uváděj „asi 1756“ a hledej křest v širším okně.
-  I přesné datum narození v oddacím zápisu mívá špatný měsíc: když křest v něm není, projdi celý rok ±1 a farnost
-  matky (dítě se často narodilo u jejích rodičů).
-- Nevěsta mívala 18–28, ženich 22–32; děti po 1,5–3 letech.
-- „Vdovec“ u ženicha = hledej první manželství a děti z něj.
+## Odhad rokov
+- Vek pri úmrtí/sobáši je často zaokrúhlený o ±2–5 rokov. Uvádzaj „asi 1756“ a hľadaj krst v širšom okne.
+  Aj presný dátum narodenia v sobášnom zápise máva zlý mesiac: keď krst v ňom nie je, prejdi celý rok ±1 a farnosť
+  matky (dieťa sa často narodilo u jej rodičov).
+- Nevesta mávala 18–28, ženích 22–32; deti po 1,5–3 rokoch.
+- „Vdovec“ pri ženíchovi = hľadaj prvé manželstvo a deti z neho.
 
-## Stavy údajů v datech
-| stav | kdy |
+## Stavy údajov v dátach
+| stav | kedy |
 |---|---|
-| `doc` | přečteno přímo na snímku zápisu, který osobu jednoznačně identifikuje |
-| `prob` | silná shoda (jméno, doba, místo, dům, řemeslo), ale bez přímého zápisu; vždy `note` proč |
+| `doc` | prečítané priamo na snímke zápisu, ktorý osobu jednoznačne identifikuje |
+| `prob` | silná zhoda (meno, doba, miesto, dom, remeslo), ale bez priameho zápisu; vždy `note` prečo |
 | `fam` | od rodiny / z rodinného dokumentu |
-| `mh` | jen z cizího stromu na internetu |
-| `unk` | známe jen místo v rodokmenu |
+| `mh` | len z cudzieho stromu na internete |
+| `unk` | poznáme len miesto v rodokmeni |
 
-## Typické pasti (ze skutečného výzkumu)
-- Písař spletl jméno dědečka (Josef místo Václava) – rozhodne více zápisů téže rodiny.
-- Dítě zapsané pod jiným křestním jménem, než jakým ho volala rodina (Františka → v rodině Anna).
-- Předek v dospělosti „Jan“ byl pokřtěn jako Václav: starší Václav zemřel a mladší dítě dostalo jeho jméno, v dospělosti
-  ho volali jinak. V rejstříku proto hledej **všechny děti rodičů** (podle příjmení a domu), ne jen hledané jméno.
-- Rejstřík ukazuje „špatné“ křestní jméno ve správné rodině nebo domě? Otevři zápis – písař mohl jméno v matrice
-  opravit (přeškrtnuté Jan → František) a do rejstříku se opsalo to původní.
-- Sňatek pár měsíců před porodem nebo po něm – není chyba, jen „svatba na poslední chvíli“; zajímavost pro web.
-- Nemanželské dítě nese příjmení matky; otec chybí nebo je dopsán později (legitimace na okraji).
-- Stejný předek dvakrát v rodokmenu (vzdálení příbuzní se vzali) – v datech `SAME`.
-- Index nenašel ≠ zápis neexistuje. Zapiš, co přesně jsi prošel.
-- Oddací zápis uvádí „narozen dle mat. IV f. 149“ – podle folia najdeš křest jedním stažením (folio ≈ snímek − posun knihy).
-- Čtení pomocníků (subagentů) i jiných nástrojů na čtení písma vždy ověř sám na snímku (princip čtyř očí, SKILL.md → Pomocníci).
+## Typické pasce (zo skutočného výskumu)
+- Pisár poplietol meno starého otca (Josef namiesto Václava) – rozhodne viac zápisov tej istej rodiny.
+- Dieťa zapísané pod iným krstným menom, než akým ho volala rodina (Františka → v rodine Anna).
+- Predok v dospelosti „Jan“ bol pokrstený ako Václav: starší Václav zomrel a mladšie dieťa dostalo jeho meno, v dospelosti
+  ho volali inak. V registri preto hľadaj **všetky deti rodičov** (podľa priezviska a domu), nie len hľadané meno.
+- Register ukazuje „zlé“ krstné meno v správnej rodine alebo dome? Otvor zápis – pisár mohol meno v matrike
+  opraviť (prečiarknuté Jan → František) a do registra sa odpísalo to pôvodné.
+- Sobáš pár mesiacov pred pôrodom alebo po ňom – nie je to chyba, len „svadba na poslednú chvíľu“; zaujímavosť pre web.
+- Nemanželské dieťa nesie priezvisko matky; otec chýba alebo je dopísaný neskôr (legitimácia na okraji).
+- Ten istý predok dvakrát v rodokmeni (vzdialení príbuzní sa zobrali) – v dátach `SAME`.
+- Index nenašiel ≠ zápis neexistuje. Zapíš, čo presne si prešiel.
+- Sobášny zápis uvádza „narozen dle mat. IV f. 149“ – podľa folia nájdeš krst jedným stiahnutím (folio ≈ snímka − posun knihy).
+- Čítanie pomocníkov (subagentov) aj iných nástrojov na čítanie písma vždy over sám na snímke (princíp štyroch očí, SKILL.md → Pomocníci).
 
 **Doplnky (ck-pedigree):**
 - **Priženený muž preberá meno domu:** v 18. stor. sa ženích priženený do domu vdovy alebo dedičky v ďalších zápisoch
@@ -284,16 +284,16 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
 - **Domicil nie je pôvod:** pri robotníckych rodinách (cukrovar, huta) hľadaj pôvod v zápise o úmrtí. Zápisy o úmrtí
   z formulárov po ~1895 často uvádzajú aj dátum narodenia a sobáša – čítaj všetky knihy zomrelých po 1895 na hľadané priezvisko.
 
-## Technické pasti (macOS, zsh) – napiš je i pomocníkům do zadání
-- Shell je zsh: `for a in "x y z"; do set -- $a` slova nerozdělí (v zsh `${=a}`); `ls F*` bez shody = chyba
-  „no matches found“; `echo ====` je chyba (`=` na začátku slova). Složitější smyčky pouštěj přes `bash -c '…'`.
-- ImageMagick: seznam souborů předávej jako jednotlivé argumenty, ne jednou proměnnou s mezerami.
-  `-annotate` potřebuje písmo: `-font /System/Library/Fonts/Supplemental/Arial.ttf` (bez něj spadne na „unable to read
-  font“; totéž `montage` s popisky) – pořadí výřezů raději vypiš zvlášť.
-- Ověření čtení: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, ne pixely) – zápis rozdělený na dvě poloviny
-  zmenšené na 1900 px (dvoustrana je jinak nečitelná).
-- Výřez pro web (`vyrez.py`) dělej jen na **čtený zápis** (případně s hlavičkou sloupců), ne na celou dvoustranu –
-  na webu by byl nečitelně malý. Celá stránka je v `zdroje/` a na portálu přes odkaz.
+## Technické pasce (macOS, zsh) – napíš ich aj pomocníkom do zadania
+- Shell je zsh: `for a in "x y z"; do set -- $a` slová nerozdelí (v zsh `${=a}`); `ls F*` bez zhody = chyba
+  „no matches found“; `echo ====` je chyba (`=` na začiatku slova). Zložitejšie slučky spúšťaj cez `bash -c '…'`.
+- ImageMagick: zoznam súborov odovzdávaj ako jednotlivé argumenty, nie jednou premennou s medzerami.
+  `-annotate` potrebuje písmo: `-font /System/Library/Fonts/Supplemental/Arial.ttf` (bez neho spadne na „unable to read
+  font“; to isté `montage` s popiskami) – poradie výrezov radšej vypíš osobitne.
+- Overenie čítania: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, nie pixely) – zápis rozdelený na dve polovice
+  zmenšené na 1900 px (dvojstrana je inak nečitateľná).
+- Výrez pre web (`vyrez.py`) rob len na **čítaný zápis** (prípadne s hlavičkou stĺpcov), nie na celú dvojstranu –
+  na webe by bol nečitateľne malý. Celá strana je v `zdroje/` a na portáli cez odkaz.
 
 **Doplnky (ck-pedigree):**
 - Bez ImageMagicku aj Pillow (macOS): `sips -c V Š --cropOffset Y X in.jpg --out out.jpg` (výrez), `sips -Z 1600` (zmenšenie),
@@ -302,20 +302,20 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
 - Riadok v zsh iba s presmerovaním (prázdna premenná + `2>/dev/null`) spustí `cat` a čaká na vstup – úloha na pozadí visí.
   Nástrojom dávaj `< /dev/null`.
 
-## Technické pasti (Windows) – napiš je i pomocníkům do zadání
-(Nahrazují první dva body macOS sekce; body o `overit.py` a výřezu platí i tady.)
-- Python: `python -I -X utf8 tools/<nástroj>.py` (ne `python3` – bývá to nefunkční alias z Microsoft Store). Bez `-X utf8`
-  je výstup do roury v cp1250: čeština se rozbije a skripty spadnou na „≈“ a „→“ (nástroje skillu si výstup přepnou
-  do UTF-8 samy, vlastní jednorázové skripty ne – `-X utf8` proto používej vždy). Totéž platí při
-  přesměrování do souboru (soubor z `… --osoby > x.py` by jinak vznikl v cp1250; ve Windows PowerShellu 5.1 `>` dokonce
-  zapisuje UTF-16 – přesměrovávej v Git Bash). Proměnná `PYTHONUTF8` s `-I` nefunguje.
-- ImageMagick je `magick`, nikdy `convert` (`convert` je ve Windows systémový nástroj na převod disku z FAT na NTFS).
-  Po instalaci přes winget je `magick` v PATH až po restartu Claude Code. Písmo pro `-annotate`: `-font C:/Windows/Fonts/arial.ttf`.
-- Limit délky příkazové řádky je 32 767 znaků – stovky souborů (dlaždic) v jednom příkazu `magick` neprojdou
-  (WinError 206); skládej po řádcích.
-- Skripty `.sh` přes Git Bash (`bash tools/…`). Markdown a JSON nikdy neupravuj `sed -i` (escapy v Git Bash rozbijí
-  soubor) – data zapisuj podle pravidla „Zápis do dat“ v SKILL.md.
-- Windows nerozlišuje velikost písmen v názvech (`o_29.jpg` = `O_29.jpg`) – náhled a plné rozlišení odliš předponou
-  (`nahled_`, `plne_`), jinak se přepíšou.
-- Datové soubory zapisuj v UTF-8 **bez BOM** (Windows PowerShell 5.1 s `-Encoding UTF8` přidá BOM a `osoby.py` pak nejde načíst).
+## Technické pasce (Windows) – napíš ich aj pomocníkom do zadania
+(Nahrádzajú prvé dva body sekcie macOS; body o `overit.py` a výreze platia aj tu.)
+- Python: `python -I -X utf8 tools/<nástroj>.py` (nie `python3` – býva to nefunkčný alias z Microsoft Store). Bez `-X utf8`
+  je výstup do rúry v cp1250: diakritika sa rozbije a skripty spadnú na „≈“ a „→“ (nástroje skillu si výstup prepnú
+  do UTF-8 samy, vlastné jednorazové skripty nie – `-X utf8` preto používaj vždy). To isté platí pri
+  presmerovaní do súboru (súbor z `… --osoby > x.py` by inak vznikol v cp1250; vo Windows PowerShelli 5.1 `>` dokonca
+  zapisuje UTF-16 – presmerúvaj v Git Bash). Premenná `PYTHONUTF8` s `-I` nefunguje.
+- ImageMagick je `magick`, nikdy `convert` (`convert` je vo Windows systémový nástroj na prevod disku z FAT na NTFS).
+  Po inštalácii cez winget je `magick` v PATH až po reštarte Claude Code. Písmo pre `-annotate`: `-font C:/Windows/Fonts/arial.ttf`.
+- Limit dĺžky príkazového riadka je 32 767 znakov – stovky súborov (dlaždíc) v jednom príkaze `magick` neprejdú
+  (WinError 206); skladaj po riadkoch.
+- Skripty `.sh` cez Git Bash (`bash tools/…`). Markdown a JSON nikdy neupravuj `sed -i` (escapy v Git Bash rozbijú
+  súbor) – dáta zapisuj podľa pravidla „Zápis do dát“ v SKILL.md.
+- Windows nerozlišuje veľkosť písmen v názvoch (`o_29.jpg` = `O_29.jpg`) – náhľad a plné rozlíšenie odlíš predponou
+  (`nahled_`, `plne_`), inak sa prepíšu.
+- Dátové súbory zapisuj v UTF-8 **bez BOM** (Windows PowerShell 5.1 s `-Encoding UTF8` pridá BOM a `osoby.py` potom nejde načítať).
 
