@@ -243,6 +243,9 @@ class TestRozsahSnimky(unittest.TestCase):
             "140,142": ({140, 142}, []),
             "URL 26-99 (Snímek 27-100)": (set(range(27, 101)), []),
             "Snímek 383-386 (URL 382-385)": (set(range(383, 387)), []),
+            "Snímka 383-386 (URL 382-385)": (set(range(383, 387)), []),     # slovenský zápis = český
+            "URL 26-99 (Snímka 27-100)": (set(range(27, 101)), []),
+            "snímka 5, Snimka 7": ({5, 7}, []),
             "URL 2-22 (Image 1-21)": (set(range(1, 22)), []),
             "Image 36-39": (set(range(36, 40)), []),
             "4-80 (Image v prehliadači)": (set(range(4, 81)), []),
@@ -466,7 +469,7 @@ class TestUcastniciZapis(Projekt):
         for data, text in (([u("x1", "farar", "P. Nescius")], "neplatná rola"),
                            ([u("x1", "ina", "Nescius")], "chýba „opis“"),
                            ([{"id": "x1", "rola": "dieta", "citanie": "iste"}], "chýba „meno“"),
-                           ({"nieco": 1}, "čakám zoznam účastníkov")):
+                           ({"nieco": 1}, "očakávam zoznam účastníkov")):
             with self.subTest(text=text):
                 kod, out = self.run_tool("tools/pripad.py", "ucastnici", "fikt_stary_zapis", self.vstup(data))
                 self.assertEqual(kod, 2, out)

@@ -19,7 +19,7 @@ def zapis(cesta, text):
         f.write(text)
 
 
-def kontrola(P, SAME=None, zaznamy=(), prepisy=None, ukazka=(), mista=None):
+def kontrola(P, SAME=None, zaznamy=(), prepisy=None, ukazka=(), mista=None, web=None):
     """Postaví projekt a vrátí výstup kontrola.py; zápisy s klíčem v `ukazka` jsou vymyšlené (jako v ukázce).
     Když kontrola neskončí kódem 0 (chyba v datech, pád), výstup začíná „NÁVRATOVÝ KÓD“ a případ neprojde."""
     tmp = tempfile.mkdtemp(prefix="kontrola_cisla_")
@@ -27,6 +27,8 @@ def kontrola(P, SAME=None, zaznamy=(), prepisy=None, ukazka=(), mista=None):
         zapis(os.path.join(tmp, "data", "osoby.py"), f"P = {P!r}\nSAME = {SAME or {}!r}\n")
         if mista:
             zapis(os.path.join(tmp, "data", "mista.json"), json.dumps(mista, ensure_ascii=False))
+        if web is not None:
+            zapis(os.path.join(tmp, "data", "web.json"), json.dumps(web, ensure_ascii=False))
         zaz = [dict(klic=k, druh="křest", datum="1900", nazev=k, shrnuti=s, odkaz="https://example.org/snimek",
                     **({"ukazka": True} if k in ukazka else {})) for k, s in zaznamy]
         zapis(os.path.join(tmp, "data", "zaznamy.json"), json.dumps(zaz, ensure_ascii=False))
@@ -53,7 +55,7 @@ def osoba(n, *f, **kw):
     return dict(n=n, y="", st=kw.pop("st", "fam"), f=list(f), **kw)
 
 
-PARTNER = "nejmenuje partnera"
+PARTNER = "nemenuje partnera"
 ZAKLAD = {1: osoba("Petr Novák"), 2: osoba("Jan Novák", "× 1950 Holice Marie Králová"),
           3: osoba("Marie Králová", "× 1950 Holice Jan Novák")}
 
@@ -64,9 +66,9 @@ ma("partner jmenovaný ve sňatku – bez upozornění", kontrola(ZAKLAD), PARTN
 P = dict(ZAKLAD)
 P[3] = osoba("Marie Králová", "× 1955 Holice Anna Hrubá")
 out = kontrola(P)
-ma("sňatek nejmenuje partnera – upozornění", out, "osoba 3 (Marie Králová): žádný sňatek (×) nejmenuje partnera 2",
+ma("sňatek nejmenuje partnera – upozornění", out, "osoba 3 (Marie Králová): žiadny sobáš (×) nemenuje partnera 2",
    True)
-ma("u partnera se správným sňatkem bez upozornění", out, "osoba 2 (Jan Novák): žádný sňatek", False)
+ma("u partnera se správným sňatkem bez upozornění", out, "osoba 2 (Jan Novák): žiadny sobáš", False)
 
 # 3. Vdovec: druhý sňatek s jinou ženou a sňatek s partnerkou
 P = dict(ZAKLAD)
@@ -90,14 +92,14 @@ ma("SAME – partner pod druhým číslem jmenovaný – bez upozornění", kont
 P[4] = osoba("Josef Novák", "× 1920 Holice Rozálie Hrubá")
 out = kontrola(P, SAME={12: 4})
 ma("SAME – partner pod druhým číslem nejmenovaný – upozornění", out,
-   "osoba 4 (Josef Novák): žádný sňatek (×) nejmenuje partnera 13", True)
+   "osoba 4 (Josef Novák): žiadny sobáš (×) nemenuje partnera 13", True)
 P[4] = osoba("Josef Novák", "× 1920 Holice Anna Malá")
 P[13] = osoba("Anna Malá", "× 1920 Holice Karel Hrubý")
 ma("SAME – alias se převede na hlavní osobu – upozornění u 13", kontrola(P, SAME={12: 4}),
-   "osoba 13 (Anna Malá): žádný sňatek (×) nejmenuje partnera 4", True)
+   "osoba 13 (Anna Malá): žiadny sobáš (×) nemenuje partnera 4", True)
 
 # Čísla domů
-CP = "není v žádném citovaném zápisu"
+CP = "nie je v žiadnom citovanom zápise"
 ZAZ = [("krest_jan_1900", "Křest Jana Nováka v Holicích")]
 PRE = {"krest_jan_1900": {"orig": "[Datum] 3. 5. 1900\n[Dům] No 34\n[Jméno] Jan", "cs": "Jan se narodil v Holicích."}}
 P = {1: osoba("Jan Novák", "* 3. 5. 1900 Holice čp. 34", st="doc", r=["krest_jan_1900"])}
@@ -105,7 +107,7 @@ ma("čp. v přepisu jako „No 34“ – bez upozornění", kontrola(P, zaznamy=
 
 P = {1: osoba("Jan Novák", "* 3. 5. 1900 Holice čp. 36", "rolník v Holicích čp. 134", st="doc", r=["krest_jan_1900"])}
 out = kontrola(P, zaznamy=ZAZ, prepisy=PRE)
-ma("čp. chybí v zápisech – upozornění", out, "osoba 1 (Jan Novák): čp. 36 není v žádném citovaném zápisu", True)
+ma("čp. chybí v zápisech – upozornění", out, "osoba 1 (Jan Novák): čp. 36 nie je v žiadnom citovanom zápise", True)
 ma("čp. 134 neodpovídá „34“ (hranice čísla) – upozornění", out, "čp. 134 " + CP, True)
 
 ZAZ2 = [("krest_jan_1900", "Křest Jana Nováka, Holice čp. 36")]
@@ -190,7 +192,7 @@ MISTA = {"Holice": {"lat": 50.0, "lon": 16.0, "re": "Holic"}}
 P = {1: osoba("Petr Novák"), 2: osoba("Jan Holický", "× 1950 Holice Marie Králová"),
      3: osoba("Anna Malá", "× 1950 Holice Karel Hrubý")}
 ma("místo sňatku (Holice) neznamená partnera Holického – upozornění", kontrola(P, mista=MISTA),
-   "osoba 3 (Anna Malá): žádný sňatek (×) nejmenuje partnera 2", True)
+   "osoba 3 (Anna Malá): žiadny sobáš (×) nemenuje partnera 2", True)
 
 # Regrese z 2. revize
 # Výraz obce s vlastním příznakem nebo skupinou: kontrola nespadne a číslo za obcí najde
@@ -228,13 +230,67 @@ ma("obec bez souřadnic – „z Holic 23“ dokládá čp. 23", out, "čp. 23 "
 P = {1: osoba("Petr Novák"), 2: osoba("Jan Holický", "× 1950 Holice Marie Králová"),
      3: osoba("Anna Malá", "× 1950 Holice Karel Hrubý")}
 ma("obec bez souřadnic – Holice neznamená partnera Holického – upozornění", kontrola(P, mista=BEZ_LAT),
-   "osoba 3 (Anna Malá): žádný sňatek (×) nejmenuje partnera 2", True)
+   "osoba 3 (Anna Malá): žiadny sobáš (×) nemenuje partnera 2", True)
 
 # Číslo zápisu, strany nebo snímku není číslo domu
 for cislo in ("zápis č. 23", "str. č. 23", "snímek č. 23", "fol. No 23"):
     P = {1: osoba("Jan Novák", "* Holice čp. 23", st="doc", r=["krest_jan_1900"])}
     out = kontrola(P, zaznamy=[("krest_jan_1900", f"Křest Jana Nováka, {cislo}")])
     ma(f"„{cislo}“ nedokládá čp. 23 – upozornění", out, "čp. 23 " + CP, True)
+
+# --- Slovenské dáta (staršie zápisy po česky, nové po slovensky – kontrola berie oboje) ---
+ma("súhrn po slovensky so správnym tvarom čísla", kontrola(ZAKLAD), "3 osoby, 0 zápisov, 0 zväzkov, 0 riadkov denníka", True)
+
+# Zástupný rodič po slovensky („otec neuvedený“, „matka neuvedená“) aj po česky nie je partner
+for nezn in ("matka neuvedená", "matka neuvedena"):
+    P = {1: osoba("Petr Novák"), 2: osoba("Jan Novák", "× 1900 Holice Anna Hrubá"), 3: osoba(nezn, st="unk")}
+    ma(f"partnerka „{nezn}“ – bez upozornenia", kontrola(P), PARTNER, False)
+P = {1: osoba("Petr Novák"), 2: osoba("otec neuvedený", st="unk"), 3: osoba("Anna Malá", "× 1900 Holice Josef Hrubý")}
+ma("partner „otec neuvedený“ – bez upozornenia", kontrola(P), PARTNER, False)
+
+# Slovenský mesiac v dátume nie je číslo domu (český „23. února“ je vyššie)
+for datum in ("v Holiciach 23. februára 1890", "Holice 23. augusta 1890"):
+    P = {1: osoba("Jan Novák", "* Holice čp. 23", st="doc", r=["krest_jan_1900"])}
+    out = kontrola(P, zaznamy=ZAZ, prepisy={"krest_jan_1900": {"orig": "", "cs": f"Ján sa narodil {datum}."}},
+                   mista=MISTA)
+    ma(f"„{datum}“ nedokladá čp. 23 – upozornenie", out, "čp. 23 " + CP, True)
+
+# Slovenské pole „[Dom]“ a skratka „č. d.“ dokladajú číslo domu (české „[Dům]“, „čp.“ vyššie)
+P = {1: osoba("Jan Novák", "* Holice čp. 34", "roľník, Holice čp. 36", "Holice čp. 37", st="doc", r=["krest_jan_1900"])}
+out = kontrola(P, zaznamy=[("krest_jan_1900", "Krst Jána Nováka, Holice č. d. 36")],
+               prepisy={"krest_jan_1900": {"orig": "[Dátum] 3. 5. 1900\n[Dom] 34", "cs": "v dome č. 37 v Holiciach"}})
+ma("„[Dom] 34“ dokladá čp. 34", out, "čp. 34 " + CP, False)
+ma("„č. d. 36“ dokladá čp. 36", out, "čp. 36 " + CP, False)
+ma("„v dome č. 37“ dokladá čp. 37", out, "čp. 37 " + CP, False)
+P = {1: osoba("Jan Novák", "* Holice čp. 38", st="doc", r=["krest_jan_1900"])}
+out = kontrola(P, zaznamy=ZAZ, prepisy={"krest_jan_1900": {"orig": "[Domovská obec] Holice 38", "cs": ""}})
+ma("pole „[Domovská obec]“ nie je pole domu – upozornenie", out, "čp. 38 " + CP, True)
+
+# Zdroj označený po slovensky: „(podľa stromu)“, „(z rozprávania)“
+P = {1: osoba("Jan Novák", "* 3. 5. 1900 Holice čp. 36 (podľa stromu)", "roľník, Holice čp. 41 (z rozprávania)",
+              st="doc", r=["krest_jan_1900"])}
+out = kontrola(P, zaznamy=ZAZ, prepisy=PRE)
+ma("čp. so zdrojom „(podľa stromu)“ – bez upozornenia", out, "čp. 36 " + CP, False)
+ma("čp. so zdrojom „(z rozprávania)“ – bez upozornenia", out, "čp. 41 " + CP, False)
+
+# CITLIVÉ: slovenské aj české slová v texte z posledných ~100 rokov (osoba 1 je vždy „nedávna“)
+CITL = "CITLIVÉ (osoba 1)"
+for veta in ("Spáchal samovraždu.", "Bol tri roky vo väzení.", "Po vojne bol uväznený.", "Mal veľké dlhy.",
+             "Splácal dlh za dom.", "Rozviedli sa v roku 1960.", "Bola rozvedená.", "Zomrel v liečebni.",
+             "Nemanželské dieťa.", "Obesil sa v stodole.", "Exekúcia na dom.",
+             "Spáchal sebevraždu.", "Byl ve vězení.", "Měl velké dluhy."):
+    ma(f"CITLIVÉ: „{veta}“ – upozornenie", kontrola({1: osoba("Jan Novák", note=veta)}), CITL, True)
+for veta in ("Nemal dlhy.", "Zomrel bez dlhov.", "Nebol rozvedený.", "Neměl dluhy.", "Žil dlho v Holiciach.",
+             "Mal dlhý život.", "Dlhoročný richtár.", "Pracoval dlhé roky."):
+    ma(f"CITLIVÉ: „{veta}“ – bez upozornenia", kontrola({1: osoba("Jan Novák", note=veta)}), CITL, False)
+
+# web.json: zvyšky ukážky po česky aj po slovensky
+UKAZKA_WEB = "web.json: sú v ňom ešte ukážkové texty"
+P1 = {1: osoba("Petr Dvořák")}
+for nazov in ({"nazev": "Rodokmen Novákových"}, {"nazev": "Rodokmeň Novákovcov"},
+              {"popis": "Rodokmeň rodu Novákovcov. (Ukážka – vymyslená rodina.)"}):
+    ma(f"web.json s ukážkou {nazov} – upozornenie", kontrola(P1, web=nazov), UKAZKA_WEB, True)
+ma("web.json vlastný – bez upozornenia", kontrola(P1, web={"nazev": "Rodokmeň Dvořákovcov"}), UKAZKA_WEB, False)
 
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

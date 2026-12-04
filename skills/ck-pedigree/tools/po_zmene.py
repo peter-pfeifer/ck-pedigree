@@ -44,12 +44,22 @@ def spust(nazov, prikaz, cwd=ROOT):
     return r.returncode, out
 
 
+def pocet(n, jeden, dva, pat):
+    """Číslo so slovenským tvarom podstatného mena: 1 / 2–4 / 0 a 5+ (pocet(3, "osoba", "osoby", "osôb"))."""
+    return f"{n} {jeden if n == 1 else dva if 2 <= n <= 4 else pat}"
+
+
 def ukaz(riadky, kolko=3):
     vyber = riadky if VSETKO else riadky[:kolko]
     for r in vyber:
         print("     " + r.strip()[:220])
     if len(riadky) > len(vyber):
-        print(f"     … a ďalších {len(riadky) - len(vyber)} (pracovni/po_zmene.log, alebo --vsetko)")
+        print(f"     … a {pocet(len(riadky) - len(vyber), 'ďalší', 'ďalšie', 'ďalších')} (pracovni/po_zmene.log, alebo --vsetko)")
+
+
+# Hlášky nástrojov: nové po slovensky, staršie verzie nástrojov v projekte po česky – čítať oboje.
+UPOZ = ("upozornenie:", "upozornění:")
+UPOZ_POLOZKA = ("upozornenie:   ·", "upozornění:   ·")   # riadky súhrnu výrezov pod jedným upozornením
 
 
 def main():
@@ -57,8 +67,9 @@ def main():
     # 1. kontrola.py
     kod, out = spust("kontrola.py", PY + [os.path.join(TOOLS, "kontrola.py")])
     chyby = [l for l in out.splitlines() if l.startswith("CHYBA")]
-    upoz = [l for l in out.splitlines() if l.startswith("upozornění:") and not l.startswith("upozornění:   ·")]
-    print(f"kontrola.py: {len(chyby)} chýb, {len(upoz)} upozornení" + ("" if kod == 0 else f" (kód {kod})"))
+    upoz = [l for l in out.splitlines() if l.startswith(UPOZ) and not l.startswith(UPOZ_POLOZKA)]
+    print(f"kontrola.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}"
+          + ("" if kod == 0 else f" (kód {kod})"))
     ukaz(chyby + upoz)
     zle |= kod != 0 or bool(chyby)
 
@@ -66,9 +77,10 @@ def main():
     if os.path.exists(os.path.join(TOOLS, "kontrola_plus.py")):
         kod, out = spust("kontrola_plus.py", PY + [os.path.join(TOOLS, "kontrola_plus.py")])
         chyby = [l for l in out.splitlines() if l.startswith("CHYBA")]
-        upoz = [l for l in out.splitlines() if l.startswith("upozornenie")]
+        upoz = [l for l in out.splitlines() if l.startswith(("upozornenie", "upozornění"))]
         ist = [l for l in out.splitlines() if l.startswith("istota:")]
-        print(f"kontrola_plus.py: {len(chyby)} chýb, {len(upoz)} upozornení" + ("" if kod == 0 else f" (kód {kod})"))
+        print(f"kontrola_plus.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}"
+              + ("" if kod == 0 else f" (kód {kod})"))
         ukaz(chyby + upoz)
         for l in ist[:1]:
             print("     " + l[:220])
@@ -82,15 +94,17 @@ def main():
             print(f"vitalne.py: chyba (kód {kod})")
             zle = True
         else:
-            print(f"vitalne.py: {len(prazdne)} osôb bez dátumov v hornej časti stránky (oprava poľom hore=[…])")
+            print(f"vitalne.py: {pocet(len(prazdne), 'osoba', 'osoby', 'osôb')} bez dátumov v hornej časti stránky "
+                  "(oprava poľom hore=[…])")
             ukaz(prazdne)
 
     # 3b. udalosti.py – historické udalosti (data/historicke_udalosti.md)
     if os.path.exists(os.path.join(TOOLS, "udalosti.py")) and os.path.exists(os.path.join(ROOT, "data", "historicke_udalosti.md")):
         kod, out = spust("udalosti.py kontrola", PY + [os.path.join(TOOLS, "udalosti.py"), "kontrola"])
         chyby = [l for l in out.splitlines() if l.startswith("CHYBA")]
-        upoz = [l for l in out.splitlines() if l.startswith("UPOZORNENIE")]
-        print(f"udalosti.py: {len(chyby)} chýb, {len(upoz)} upozornení v historických udalostiach"
+        upoz = [l for l in out.splitlines() if l.startswith(("UPOZORNENIE", "UPOZORNĚNÍ"))]
+        print(f"udalosti.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}"
+              " v historických udalostiach"
               + ("" if kod in (0, 1) else f" (kód {kod})"))
         ukaz(chyby + upoz)
         zle |= kod not in (0, 1) or bool(chyby)
@@ -98,7 +112,8 @@ def main():
     # 3c. stránka na ručné sťahovanie z DigiArchivu (trebon_rucne.py nič nesťahuje, robí len miestnu stránku)
     if os.path.exists(os.path.join(TOOLS, "trebon_rucne.py")):
         kod, out = spust("trebon_rucne.py zoznam", PY + [os.path.join(TOOLS, "trebon_rucne.py"), "zoznam", "--ak-je"])
-        suhrn = re.search(r"čaká (\d+) snímok, stiahnutých (\d+)", out)
+        # súhrn „čakajú N snímky, stiahnuté: M“ – aj starší „čaká N snímok, stiahnutých M“ a česká verzia („čeká … stažených“)
+        suhrn = re.search(r"(?:čak|ček)\w*\s+(\d+)\s+sním\w*,\s+(?:stiahnut|stažen)\w*:?\s+(\d+)", out, re.I)
         zle_riadky = [l.strip()[2:] for l in out.splitlines() if l.strip().startswith("! ")]
         if kod == 2 and "--ak-je" in out:   # vlastná staršia verzia nástroja v projekte (argparse nepozná voľbu)
             print("stiahnutie DigiArchiv: tools/trebon_rucne.py v projekte je starší (nepozná --ak-je) – stránku obnov "
@@ -108,8 +123,8 @@ def main():
             ukaz([l for l in out.splitlines() if l.strip()][-5:], 5)
             zle = True
         elif suhrn:
-            print(f"stiahnutie DigiArchiv: stránka obnovená – čaká {suhrn.group(1)} snímok, stiahnutých {suhrn.group(2)}"
-                  + (f", {len(zle_riadky)} riadkov zoznamu nerozumiem" if zle_riadky else "")
+            print(f"stiahnutie DigiArchiv: stránka obnovená – čaká na stiahnutie: {suhrn.group(1)}, stiahnuté: {suhrn.group(2)}"
+                  + (f", nerozumiem {pocet(len(zle_riadky), 'riadku', 'riadkom', 'riadkom')} zoznamu" if zle_riadky else "")
                   + " (pracovni/trebon_stiahnut.html)")
             ukaz(zle_riadky)
 

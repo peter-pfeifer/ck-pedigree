@@ -130,7 +130,7 @@ def test_vystup():
         open(os.path.join(plna, "media", f), "rb").read() == puvod(f)
         for f in os.listdir(os.path.join(plna, "media")) if f.endswith(".jpg")))
     os.remove(os.path.join(d, "zdroje", vyrez + ".jpg"))
-    ok("--slozka: návod na import složky", "Family Tree Builderu importujte" in out, out)
+    ok("--slozka: návod na import složky", "Family Tree Builderi importujte" in out, out)
     r = spust(d, "--slozka")
     ok("--slozka: existující export bez --prepsat odmítnut", r.returncode != 0 and "--prepsat" in r.stderr, r.stderr)
     stary = os.path.join(sl, "media", "stary.jpg")
@@ -149,9 +149,9 @@ def test_vystup():
     ok("--slozka: samotná složka web/ odmítnuta", r.returncode != 0 and "web/" in r.stderr, r.stderr)
 
     out = export(d, "--zijici", "--vystup", os.path.join(prac, "OneDrive", "vse.zip"))
-    ok("--zijici v cloudové složce: upozornění", "synchronizované do cloudu (OneDrive)" in out, out)
+    ok("--zijici v cloudové složce: upozornění", "synchronizovanom do cloudu (OneDrive)" in out, out)
     out = export(d, "--zijici", "--vystup", os.path.join(prac, "vse.zip"))
-    ok("--zijici jinde: obecné upozornění na cloud", "synchronizuje-li ji cloud" in out, out)
+    ok("--zijici jinde: obecné upozornění na cloud", "ak ho synchronizuje cloud" in out, out)
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
@@ -196,7 +196,7 @@ def spolecne(ged, recs, files):
     ok("řádky nejvýš 255 znaků", all(len(line) <= 255 for line in ged.splitlines()))
     soubory = re.findall(r"^\d+ FILE (.+)$", ged, re.M)
     ok("každý FILE je v ZIP", all(f in files for f in soubory), [f for f in soubory if f not in files])
-    chranene = [r for r in recs.values() if r["_type"] == "INDI" and gi.first(r, "NAME") in ("Žijící osoba", "Chráněná osoba")]
+    chranene = [r for r in recs.values() if r["_type"] == "INDI" and gi.first(r, "NAME") in ("Žijúca osoba", "Chránená osoba")]
     ok("chránění mají jen NAME/SEX/RESN/FAMC/FAMS",
        all(set(tags(r)) <= {"NAME", "SEX", "RESN", "FAMC", "FAMS"} for r in chranene),
        [(r["_id"], tags(r)) for r in chranene])
@@ -216,9 +216,9 @@ def test_ukazka():
     indi = [r for r in recs.values() if r["_type"] == "INDI"]
     ok("round-trip: počet osob", len(indi) == len(cekane), (len(indi), len(cekane)))
     ok("výchozí osoba a rodiče žijící", {"@I1@", "@I2@", "@I3@"} <= {r["_id"] for r in chranene})
-    ok("zemřelý 1990 není chráněný (36 let)", gi.first(recs["@I4@"], "NAME") not in ("Žijící osoba", "Chráněná osoba"))
-    ok("žijící = „Žijící osoba“, zemřelá 2011 = „Chráněná osoba“",
-       gi.first(recs["@I2@"], "NAME") == "Žijící osoba" and gi.first(recs["@I5@"], "NAME") == "Chráněná osoba",
+    ok("zemřelý 1990 není chráněný (36 let)", gi.first(recs["@I4@"], "NAME") not in ("Žijúca osoba", "Chránená osoba"))
+    ok("žijící = „Žijúca osoba“, zemřelá 2011 = „Chránená osoba“",
+       gi.first(recs["@I2@"], "NAME") == "Žijúca osoba" and gi.first(recs["@I5@"], "NAME") == "Chránená osoba",
        (gi.first(recs["@I2@"], "NAME"), gi.first(recs["@I5@"], "NAME")))
 
     jan = recs["@I8@"]
@@ -234,7 +234,7 @@ def test_ukazka():
     ok("křest syna NENÍ citován u narození otce", not sub(first(vaclav, "BIRT"), "SOUR"))
     ok("křest syna citován u osoby otce s poznámkou",
        any("Křest Jana" in p for p in page(recs, vaclav))
-       and any("jiné události" in gi.first(c, "NOTE") for c in sub(vaclav, "SOUR")))
+       and any("inej udalosti" in gi.first(c, "NOTE") for c in sub(vaclav, "SOUR")))
 
     f = fam_of(recs, "@I16@", "@I17@")
     marr = first(f, "MARR") if f else None
@@ -247,7 +247,7 @@ def test_ukazka():
     f29 = next(r for r in recs.values() if r["_type"] == "FAM" and "@I29@" in [n["val"] for n in sub(r, "CHIL")])
     ok("rodina se zástupným otcem má jen matku", not sub(f29, "HUSB") and gi.first(f29, "WIFE") == "@I59@")
     ok("svazek jako SOUR s REPO", any(r["_type"] == "SOUR" and sub(r, "REPO") for r in recs.values()))
-    ok("souhrn hlásí chybějící obrázky jednou větou", out.count("Chybí ") == 1, out)
+    ok("souhrn hlásí chybějící obrázky jednou větou", out.count("Chýbajúce obrázky") == 1, out)
 
     gp = os.path.join(d, "pracovni", "rodokmen.ged")
     export(d, "--bez-obrazku")
@@ -276,7 +276,7 @@ def test_ukazka():
     ok("--koren 3: bez otcovy strany a výchozí osoby", not ({"@I1@", "@I2@", "@I8@"} & ids3))
     ok("--koren 3: matka bez rodiny s dětmi", not sub(recs3["@I3@"], "FAMS") and sub(recs3["@I3@"], "FAMC"))
     ok("--koren 3: obrázky jen z větve (Novákovi ne)", files3 == {"rodokmen.ged"}, files3)
-    ok("--koren 3: souhrn jmenuje kořen", "jen osoba č. 3" in out, out)
+    ok("--koren 3: souhrn jmenuje kořen", "len osoba č. 3" in out, out)
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
@@ -348,7 +348,7 @@ def test_umely():
     marie = recs["@I3@"]
     ok("provd. → druhé NAME married", any(gi.first(n, "TYPE") == "married" and "/Malá/" in n["val"] for n in sub(marie, "NAME")))
     ok("neznámá obec zůstane jako text", gi.first(first(marie, "BIRT"), "PLAC") == "Lhota u Nikde")
-    ok("Původ údajů u fam", any("od rodiny" in n["val"] for n in sub(marie, "NOTE")))
+    ok("Původ údajů u fam", any(n["val"] == "Pôvod údajov: údaj od rodiny" for n in sub(marie, "NOTE")))
 
     kat = recs["@I5@"]
     ok("před 1860 → BEF 1860", gi.first(first(kat, "BIRT"), "DATE") == "BEF 1860")
@@ -362,7 +362,7 @@ def test_umely():
     ok("≈1855 → ABT 1855", gi.first(first(recs["@I7@"], "BIRT"), "DATE") == "ABT 1855")
     ok("nepřevedené datum jako fráze", gi.first(first(josef, "DEAT"), "DATE") == "(31. 13. 1900)")
     ok("nepřevedené datum v souhrnu", "31. 13. 1900" in out, out)
-    ok("chráněná výchozí osoba", gi.first(recs["@I1@"], "NAME") == "Žijící osoba")
+    ok("chráněná výchozí osoba", gi.first(recs["@I1@"], "NAME") == "Žijúca osoba")
     sv = [r for r in recs.values() if r["_type"] == "SOUR"]
     ok("signatura v CALN", any(gi.first(first(r, "REPO"), "CALN") == "1234" for r in sv if first(r, "REPO")))
 
@@ -469,6 +469,111 @@ def test_data():
     ok("nesmysl jako fráze", ge.ged_date("podzim 1951") == ("(podzim 1951)", False))
 
 
+SK_OSOBY = '''
+P = {
+ 1: dict(n="Ján Malý", y="* 1900", st="fam", f=["* 1900 Holice"], note="Žijúci – len základné údaje.", sex="M"),
+ 2: dict(n="Jozef Malý", y="* 1900", st="fam", f=["* 1900 Holice"], note="Žijúca vetva – len základné údaje."),
+ 3: dict(n="Mária Malá", y="* 1900", st="fam", f=["* 1900 Holice"], note="Žijící – údaje jen základní."),
+ 4: dict(n="Štefan Malý", y="1850–1915", st="doc", f=["* pred 1850 Holice", "† okolo 1915 Holice", "pokrstený v Holiciach",
+         "brat Jána", "kováč", "TÁ ISTÁ OSOBA ako 12"]),
+ 5: dict(n="Zuzana Krátka", y="1852–1920", st="doc", f=["* medzi 1851 a 1853 Holice", "vyd. Malá", "† 1920 Holice"]),
+ 6: dict(n="otec neuvedený", y="", st="unk", f=[]),
+ 7: dict(n="matka neuvedená", y="", st="unk", f=[]),
+ 12: dict(n="Štefan Malý", y="1850–1915", st="doc", f=["TÁ ISTÁ OSOBA ako 4"]),
+}
+SIDE = [dict(k=4, n="Ján Malý a Ľudmila Malá", t="súrodenci Štefana (4)"),
+        dict(k=4, n="Pavol Malý (1852–1910)", t="azda brat Štefana (4)"),
+        dict(k=4, n="Anna Malá (1854–1912)", t="nie je sestra Štefana (4)"),
+        dict(k=4, n="Eva Malá (1856–1914)", t="sestra Štefana (4)"),
+        dict(k=4, n="Ida Krátka, rod. Malá (1857–1920)", t="sestra Štefana (4)"),
+        dict(k=4, n="Oto Malý (1859–1900)", t="brat Štefana (4), žijúca vetva rodu")]
+SAME = {12: 4}
+'''
+
+
+def test_slovenske_vzory():
+    """Bod 3: v dátach pribúdajú slovenské zápisy – nástroje ich musia čítať rovnako ako staré české."""
+    for vstup, cil in (("pred 1700", "BEF 1700"), ("před 1700", "BEF 1700"), ("okolo 1850", "ABT 1850"),
+                       ("kolem 1850", "ABT 1850"), ("medzi 1720 a 1725", "BET 1720 AND 1725"),
+                       ("mezi 1720 a 1725", "BET 1720 AND 1725"), ("medzi 3. 1. 1800 a 5. 1. 1800", "BET 3 JAN 1800 AND 5 JAN 1800")):
+        ok(f"dátum „{vstup}“ → {cil}", ge.ged_date(vstup)[0] == cil, ge.ged_date(vstup))
+    places = ge.Places({})
+    for fakt, cil, miesto in (("* pred 1890 Holice", "BEF 1890", "Holice"), ("* před 1890 Holice", "BEF 1890", "Holice"),
+                              ("† okolo 1950", "ABT 1950", ""), ("* medzi 1893 a 1895 Holice", "BET 1893 AND 1895", "Holice"),
+                              ("* mezi 1893 a 1895 Holice", "BET 1893 AND 1895", "Holice")):
+        e = ge.parse_fact(fakt, places)
+        ok(f"fakt „{fakt}“: dátum {cil}, miesto „{miesto}“", e["date"] == cil and e["plac"] == miesto, e)
+    for meno in ("otec neuveden", "matka neuvedena", "otec neuvedený", "matka neuvedená"):
+        ok(f"zástupná osoba „{meno}“", ge.placeholder({"n": meno}))
+    for poznamka in ("Žijící – údaje jen základní.", "Žijúci – len základné údaje.", "žijúca", "Žijúce"):
+        ok(f"poznámka „{poznamka}“ = chránená osoba", ge.is_protected({"note": poznamka, "y": "1800–1850"}, [], 2026))
+    ok("poznámka bez „žijúci“ nechráni", not ge.is_protected({"note": "Kováč.", "y": "1800–1850"}, [], 2026))
+    for t, cakane in (("sestra Štefana (4)", ("sib", 4, "F")), ("azda brat (4)", None), ("snáď syn (4)", None),
+                      ("nie sestra (4)", None), ("dcérka (4)", ("child", 4, "F")), ("synček (4)", ("child", 4, "M")),
+                      ("možná bratr (4)", None), ("bratr (4)", ("sib", 4, "M")), ("snad dcera (4)", None)):
+        ok(f"vzťah SIDE „{t}“", ge.side_relation({"n": "X Y", "t": t}) == cakane, ge.side_relation({"n": "X Y", "t": t}))
+    ok("rodné meno „rod.“", ge.side_name("Ida Krátka, rod. Malá (1897)") == ("Ida", "Krátka", "", "Malá"),
+       ge.side_name("Ida Krátka, rod. Malá (1897)"))
+    ok("rodné meno „roz.“ (česky)", ge.side_name("Ida Krátka, roz. Malá (1897)")[3] == "Malá")
+    ok("skupina „… a Ľudmila“ (slovenské písmená)", ge.side_group({"n": "Ján Malý a Ľudmila Malá"}))
+    ok("skupina „… a Marie“ (česky)", ge.side_group({"n": "Jan Malý a Marie Malá"}))
+    for f in ("brat Jána", "bratr Jana", "pokrstený v Holiciach", "křtěn v Holicích", "býval v Holiciach", "bydlel v Holicích",
+              "vyd. Malá", "provd. Malá", "rod. Malá", "roz. Malá", "zomrel mladý", "zemřel mladý", "narodený v Holiciach",
+              "narozen v Holicích", "pochovaný v Holiciach", "pohřben v Holicích", "dcéra Jána", "dcera Jana",
+              "tá istá osoba", "táž osoba"):
+        ok(f"„{f}“ nie je povolanie", f.lower().startswith(ge.NOT_OCCU))
+    for f in ("kováč", "bývalý richtár", "vydavateľ", "bratislavský mešťan", "rodák"):
+        ok(f"„{f}“ môže byť povolanie", not f.lower().startswith(ge.NOT_OCCU))
+    for f, cakane in (("provd. Nováková", "Nováková"), ("vyd. Nováková", "Nováková"), ("vydavateľ", None)):
+        m = ge.MARRIED.match(f)
+        ok(f"priezvisko po sobáši z „{f}“", (m.group(1) if m else None) == cakane, m)
+    # ged_import: dátumy z Brother's Keepera (české aj slovenské) → zápis do osoby.py po slovensky
+    for vstup, cil in (("SRPEN 1945", "8. 1945"), ("AUGUST 1945", "8. 1945"), ("MÁJ 1945", "5. 1945"),
+                       ("KVĚTEN 1945", "5. 1945"), ("OKTÓBER 1918", "10. 1918"), ("DECEMBER 1918", "12. 1918"),
+                       ("PODZIM 1951", "jeseň 1951"), ("JESEŇ 1951", "jeseň 1951"), ("1926 NEBO 1927", "1926 alebo 1927"),
+                       ("1926 ALEBO 1927", "1926 alebo 1927"), ("PŘED 1900", "pred 1900"), ("PRED 1900", "pred 1900"),
+                       ("MEZI 1900 A 1905", "medzi 1900 a 1905"), ("11.11.1934", "11. 11. 1934"),
+                       ("BEF 1850", "pred 1850"), ("BET 1720 AND 1725", "medzi 1720 a 1725"), ("ABT 1850", "asi 1850"),
+                       ("14 FEB 1890", "14. 2. 1890"), ("AFT 1921", "po 1921")):
+        ok(f"ged_import: „{vstup}“ → „{cil}“", gi.cz_date(vstup) == cil, gi.cz_date(vstup))
+    for vstup in ("BEF 1850", "BET 1720 AND 1725", "ABT 1850", "AFT 1921", "14 FEB 1890"):
+        ok(f"ged_import → ged_export späť: {vstup}", ge.ged_date(gi.cz_date(vstup))[0] == vstup, ge.ged_date(gi.cz_date(vstup)))
+
+    d = projekt(False)
+    open(os.path.join(d, "data", "osoby.py"), "w", encoding="utf-8").write(SK_OSOBY)
+    gp = os.path.join(d, "pracovni", "sk.ged")
+    r = spust(d, "--bez-obrazku", "--vystup", gp)
+    ok("slovenské dáta: export prebehne", r.returncode == 0, r.stdout + r.stderr)
+    if r.returncode:
+        shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+        return
+    text = open(gp, encoding="utf-8").read()
+    recs = gi.read(gp)
+    ok("poznámka žijúci/žijúca/žijící: všetci traja chránení",
+       [gi.first(recs[f"@I{k}@"], "NAME") for k in (1, 2, 3)] == ["Žijúca osoba"] * 3,
+       [gi.first(recs[f"@I{k}@"], "NAME") for k in (1, 2, 3)])
+    stefan = recs["@I4@"]
+    ok("pred 1850 → BEF 1850", gi.first(first(stefan, "BIRT"), "DATE") == "BEF 1850")
+    ok("okolo 1915 → ABT 1915", gi.first(first(stefan, "DEAT"), "DATE") == "ABT 1915")
+    ok("„brat Jána“, „pokrstený…“ ako poznámka, „kováč“ ako povolanie",
+       [n["val"] for n in sub(stefan, "OCCU")] == ["kováč"]
+       and {"brat Jána", "pokrstený v Holiciach"} <= {n["val"] for n in sub(stefan, "NOTE")},
+       (sub(stefan, "OCCU"), [n["val"] for n in sub(stefan, "NOTE")]))
+    ok("TÁ ISTÁ OSOBA: alias sa nevyváža a fakt nie je v súbore", "@I12@" not in recs and "TÁ ISTÁ" not in text)
+    zuz = recs["@I5@"]
+    ok("medzi 1851 a 1853 → BET", gi.first(first(zuz, "BIRT"), "DATE") == "BET 1851 AND 1853")
+    ok("vyd. Malá → druhé NAME married", any(gi.first(n, "TYPE") == "married" and "/Malá/" in n["val"] for n in sub(zuz, "NAME")))
+    ok("otec neuvedený / matka neuvedená sa nevyvážajú", "@I6@" not in recs and "@I7@" not in recs)
+    side = {gi.name(x): x for x in recs.values() if x["_type"] == "INDI" and x["_id"].startswith("@X")}
+    ok("SIDE „sestra … (4)“ zaradená, „azda brat“ a „nie je sestra“ nie",
+       "Eva Malá" in side and "Pavol Malý" not in side and "Anna Malá" not in side, sorted(side))
+    ok("SIDE „rod. Malá“: rodné priezvisko ako hlavné meno, po sobáši druhé", "Ida Malá" in side
+       and any(gi.first(n, "TYPE") == "married" and "/Krátka/" in n["val"] for n in sub(side["Ida Malá"], "NAME")), sorted(side))
+    ok("SIDE „Ján Malý a Ľudmila Malá“ = skupina, nie osoba", not any("Ľudmila" in k for k in side), sorted(side))
+    ok("SIDE so slovom „žijúca“ chránený", "Chránená osoba" in side and "Oto" not in text, sorted(side))
+    shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
 def test_import_bez_argumentu():
     r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c",
                         f"import sys; sys.argv=['x']; sys.path.insert(0, {TOOLS!r}); import ged_import; print('ok')"],
@@ -478,6 +583,7 @@ def test_import_bez_argumentu():
 
 if __name__ == "__main__":
     test_data()
+    test_slovenske_vzory()
     test_import_bez_argumentu()
     test_ukazka()
     test_umely()

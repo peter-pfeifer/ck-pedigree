@@ -105,10 +105,10 @@ def test_ged_id_ukazka():
     pred = osoby(d)["P"]
     r = spust(d, "ged_import.py", "dokumenty/strom.ged", "Petr Novák", "--ged-id")
     out = r.stdout
-    ok("--ged-id: shody 1–3", r.returncode == 0 and "Shoda (3)" in out, out + r.stderr)
+    ok("--ged-id: shody 1–3", r.returncode == 0 and "Zhoda (3)" in out, out + r.stderr)
     nesedi = out.split("NESEDÍ", 1)[1] if "NESEDÍ" in out else ""
     ok("--ged-id: 4 (rok) a 5 (jméno) nesedí", "František" in nesedi and "Marie Králová" in nesedi, out)
-    ok("--ged-id: nově zjištění předci vypsáni", "Nejsou ve stromu" in out and " 8" in out.split("Nejsou ve stromu")[1], out)
+    ok("--ged-id: nově zjištění předci vypsáni", "Nie sú v strome" in out and " 8" in out.split("Nie sú v strome")[1], out)
     ok("--ged-id bez --zapsat nic nemění", osoby(d)["P"] == pred)
 
     r = spust(d, "ged_import.py", "dokumenty/strom.ged", "Petr Novák", "--ged-id", "--zapsat")
@@ -122,7 +122,7 @@ def test_ged_id_ukazka():
     zdroj = open(os.path.join(d, "data", "osoby.py"), encoding="utf-8").read()
     ok("--zapsat: styl souboru zachován (apostrofy)", "'ged': '@I1@'" in zdroj, zdroj[:400])
     r = spust(d, "ged_import.py", "dokumenty/strom.ged", "Petr Novák", "--ged-id")
-    ok("--ged-id podruhé: už mají správné ged", "Už mají správné ged: 3" in r.stdout and "Shoda (0)" in r.stdout, r.stdout)
+    ok("--ged-id podruhé: už mají správné ged", "Už majú správne ged: 3" in r.stdout and "Zhoda (0)" in r.stdout, r.stdout)
 
     r = spust(d, "zapis.py", "ged", "4", "@I4@", "U4")
     ok("zapis.py ged: ruční vazba", r.returncode == 0 and osoby(d)["P"][4].get("ged") == "@I4@", r.stdout + r.stderr)
@@ -132,12 +132,26 @@ def test_ged_id_ukazka():
     ok("zapis.py ged: stejná hodnota nic nezmění", r.returncode == 0 and "už má" in r.stdout, r.stdout)
 
     r = spust(d, "kontrola.py")
-    ok("kontrola: osoby bez vazby jako informace", "informace:" in r.stdout and "bez vazby na původní strom" in r.stdout,
+    ok("kontrola: osoby bez vazby jako informace", "informácia:" in r.stdout and "bez väzby na pôvodný strom" in r.stdout,
        r.stdout)
     spust(d, "zapis.py", "ged", "5", "@I4@")
     r = spust(d, "kontrola.py")
-    ok("kontrola: stejné ged u dvou osob", "stejné ged @I4@" in r.stdout, r.stdout)
+    ok("kontrola: stejné ged u dvou osob", "rovnaké ged @I4@" in r.stdout, r.stdout)
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
+def test_ged_id_vyd():
+    """Bod 3: priezvisko po sobáši z faktu „vyd. Nováková“ (slovensky) sa pri --ged-id berie ako „provd. Nováková“."""
+    for fakt, zhody in (("vyd. Nováková", 3), ("provd. Nováková", 3), ("kuchárka", 2)):
+        d = projekt(True)
+        path = os.path.join(d, "data", "osoby.py")
+        text = open(path, encoding="utf-8").read()
+        open(path, "w", encoding="utf-8").write(text.replace("'provd. Nováková'", repr(fakt)))
+        r = spust(d, "ged_import.py", "dokumenty/strom.ged", "Petr Novák", "--ged-id")
+        zhoda = r.stdout.split("NESEDÍ")[0]
+        ok(f"--ged-id: Eva Dvořáková s „{fakt}“ = Eva Nováková v strome: {'áno' if zhody == 3 else 'nie'}",
+           f"Zhoda ({zhody})" in r.stdout and (("Eva Dvořáková" in zhoda) == (zhody == 3)), r.stdout + r.stderr)
+        shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
 def test_ged_id_dict():
@@ -154,7 +168,7 @@ def test_ged_id_dict():
     ok("dict(…): ged a uid zapsány", P[1].get("ged") == "@I1@" and P[2].get("uid") == "U2", r.stdout + r.stderr)
     ok("dict(…): zapsáno jako klíčové argumenty", 'r=[], ged="@I1@", uid="U1")' in zdroj, zdroj)
     r = spust(d, "kontrola.py")
-    ok("kontrola: všichni mají vazbu – bez informace", "bez vazby" not in r.stdout, r.stdout)
+    ok("kontrola: všichni mají vazbu – bez informace", "bez väzby" not in r.stdout, r.stdout)
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
@@ -190,16 +204,16 @@ def test_rozdil():
        "1 NAME Josef Karel /Novák/" in osoby_v["@I2@"] and "2 DATE 12 MAR 1952" in osoby_v["@I2@"]
        and "KOTVA" in osoby_v["@I2@"] and "FAMC" in osoby_v["@I2@"], osoby_v["@I2@"])
     ok("--rozdil: nová chráněná osoba dál bez údajů", all("RESN privacy" in b for k, b in osoby_v.items()
-       if k not in ("@I2@", "@I3@") and ("Žijící osoba" in b or "Chráněná osoba" in b)))
+       if k not in ("@I2@", "@I3@") and ("Žijúca osoba" in b or "Chránená osoba" in b)))
     ok("--rozdil: přehled – kotvy, nové, postup", "## 1. Kotvy" in prehled and "## 2. Nové osoby" in prehled
        and "Kontrola duplicit" in prehled and "--ged-id --zapsat" in prehled, prehled[:600])
     ok("--rozdil: nová osoba na obsazeném místě ve stromu (4 × František Novák, jiný rok)",
-       "Ve stromu je na tomto místě František Novák" in prehled and "zapis.py ged 4 @I4@" in prehled, prehled)
-    ok("--rozdil: souhrn hlásí obsazená místa", "na místě, kde strom už někoho má" in r.stdout, r.stdout)
-    ok("--rozdil: přehled uvádí dvojice ID ke spojení", "spojit **ID " in prehled and "× ID 2**" in prehled, prehled)
+       "V strome je na tomto mieste František Novák" in prehled and "zapis.py ged 4 @I4@" in prehled, prehled)
+    ok("--rozdil: souhrn hlásí obsazená místa", "na mieste, kde strom už niekoho má" in r.stdout, r.stdout)
+    ok("--rozdil: přehled uvádí dvojice ID ke spojení", "spojiť **ID " in prehled and "× ID 2**" in prehled, prehled)
     r = spust(d, "ged_export.py", "--rozdil", "dokumenty/strom.ged", "--bez-obrazku", "--prepsat", "--se-zmenenymi")
     prehled = open(os.path.join(prac, "rozdil_zmeny.md"), encoding="utf-8").read()
-    ok("--se-zmenenymi: přehled uvádí, že změněné jsou v souboru", r.returncode == 0 and "– v souboru, spojit" in prehled,
+    ok("--se-zmenenymi: přehled uvádí, že změněné jsou v souboru", r.returncode == 0 and "– v súbore, spojiť" in prehled,
        r.stdout + r.stderr)
     r = spust(d, "ged_export.py", "--rozdil", "dokumenty/strom.ged", "--bez-obrazku")
     ok("--rozdil: existující výstup bez --prepsat odmítnut", r.returncode != 0, r.stderr)
@@ -209,6 +223,7 @@ def test_rozdil():
 if __name__ == "__main__":
     test_kostra()
     test_ged_id_ukazka()
+    test_ged_id_vyd()
     test_ged_id_dict()
     test_rozdil()
     print(f"\n{sum(vysledky)}/{len(vysledky)} v pořádku")

@@ -2,30 +2,31 @@
 """Horná časť stránky osoby: z faktov (pole f v data/osoby.py) vyberie narodenie/krst, sobáše a úmrtie/pohreb
 a skráti ich na značku + dátum + miesto. Ostatné fakty (a plné znenie skrátených riadkov) idú do časti „Podrobnosti“.
 
+Značky a slová dátumu z českých faktov sa v hornej časti ukážu po slovensky („pokřtěn před 1750“ → „pokrstený pred 1750“).
 Ručná oprava pre jednu osobu: v osoby.py pole `hore=[...]` (presné riadky hornej časti) – má prednosť pred odhadom.
 Kontrola výstupu: `python3 -I tools/vitalne.py` vypíše hornú časť všetkých osôb.
 """
 import re
 
 MES = r"(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)"
-DATUM = (r"(?:(?:asi|kolem|okolo|před|pred|po|mezi|cca|nejpozději|najneskôr|nejdříve|ca\.?|≈)\s+)*"
+DATUM = (r"(?:(?:asi|kolem|okolo|před|pred|po|mezi|medzi|cca|nejpozději|najneskôr|nejdříve|najskôr|ca\.?|≈)\s+)*"
          r"(?:\d{1,2}\.(?:/\d{1,2}\.)?\s*(?:\[\d{1,2}\.\]|\d{1,2}\.)\s*\d{3,4}|\d{1,2}\.\s*" + MES + r"\.?\s*\d{4}|" + MES + r"/\d{4}|\d{4}(?:\s*/\s*\d{2,4})?(?:\s*[–-]\s*\d{2,4})?)"
          r"(?:\s*\(\?\))?"
          r"(?:\s+(?:a|nebo|alebo|či|–|-)\s+\d{1,2}\.\s*\d{1,2}\.\s*\d{3,4})?")
 ZNACKY = [
     ("N", r"^\*\s*"),
-    ("N", r"^(?:pokřtěn[aý]?|pokrsten[áý]?|narozen[aý]?|narodil[a]?\s+sa|nar\.)\s+"),
+    ("N", r"^(?:pokřtěn[aý]?|pokrsten[áý]?|narozen[aý]?|naroden[áý]|narodil[a]?\s+sa|nar\.)\s+"),
     ("Z", r"^†\s*"),
     ("Z", r"^(?:zemřel[a]?|zomrel[a]?|pohřben[aý]?|pochovan[áý]?)\s+"),
     ("O", r"^(?:×|∞|⚭)\s*"),
-    ("O", r"^(?:sňatek|sobáš|oddán[aý]?|oddaní)\s+"),
+    ("O", r"^(?:sňatek|sobáš|oddán[aý]?|oddaní|zosobášen[ýáí])\s+"),
 ]
 # kde končí miesto: zátvorka s poznámkou, čiarka, pomlčka, dvojbodka, úvodzovky, „ve věku“ …
-KONIEC = re.compile(r"\s*(?:\((?![^)]*\b(?:dnes|dnešní|dnešn[ýé]|=)\b)|,|;|:|\s[–—-]\s|„|\"|\bjako\b|\bako\b|\bve věku\b|\bvo veku\b|\bv \d|\bstár\w*\s|\bpohřben|\bpochovan|\bmanžel|\bvdov|\bsyn\b|\bdcer|\bdcér|\bčteno|\bčítané|\bindex|\bpodle|\bpodľa|\bsvědci|\bsvedkovia|\bzáznam|\bzápis)", re.I)
-PRISL = re.compile(r"^(?:v|ve|vo|na|u|z|ze)\s+", re.I)
+KONIEC = re.compile(r"\s*(?:\((?![^)]*\b(?:dnes|dnešní|dnešn[ýéá]|=)\b)|,|;|:|\s[–—-]\s|„|\"|\bjako\b|\bako\b|\bve věku\b|\bvo veku\b|\bv \d|\bstár\w*\s|\bpohřben|\bpochovan|\bmanžel|\bvdov|\bsyn\b|\bdcer|\bdcér|\bčteno|\bčítané|\bindex|\bpodle|\bpodľa|\bsvědci|\bsvedkovia|\bzáznam|\bzápis)", re.I)
+PRISL = re.compile(r"^(?:v|ve|vo|na|u|z|ze|zo)\s+", re.I)
 
 
-NEISTE = re.compile(r"^(?:PRAVDĚPODOBNĚ|pravděpodobně|PRAVDEPODOBNE|pravdepodobne|snad|asi)\s+(?=[*†×∞])")
+NEISTE = re.compile(r"^(?:PRAVDĚPODOBNĚ|pravděpodobně|PRAVDEPODOBNE|pravdepodobne|snad|azda|asi)\s+(?=[*†×∞])")
 
 
 def _znacka(line):
@@ -43,7 +44,8 @@ Jakob Jacobus Jakub Jan Ján Joannes Johann Johanna Josef Josefa Josephus Joseph
 Katarína Katharina Kašpar Klara Klára Lajos Laurentius Lorenz Lucia Ludmilla Magdalena Margaretha Maria Mária Marie Mariana Marianna
 Marina Maryna Martin Martinus Matěj Mathias Matthias Matthäus Matouš Michael Michal Mikuláš Miklós Nicolaus Pál Paulina Paulus Pavel
 Petrus Petr Róbert Robert Rosalia Rozálie Rosina Stephanus Štefan Susanna Tomáš Thomas Theresia Ursula Valentin Valentín Václav
-Vavřinec Veronica Veronika Vojtěch Wenzel Wentzl Zsófia Zsuzsanna""".split())
+Vavřinec Veronica Veronika Vojtěch Wenzel Wentzl Zsófia Zsuzsanna
+Juraj Pavol Peter Imrich Ondrej Matej Vojtech Ladislav Šimon Zuzana Terézia Rozália Magdaléna Juliana Apolónia""".split())
 
 
 def _mena_partnera(k, P):
@@ -88,7 +90,7 @@ def skrat(line, k=None, P=None):
     if miesto.count("(") > miesto.count(")"):
         i = miesto.rfind("(")
         vnutri = miesto[i + 1:].strip()
-        miesto = (miesto[:i].strip() + f" ({vnutri})") if vnutri.startswith(("dnes", "dnešní")) else miesto[:i]
+        miesto = (miesto[:i].strip() + f" ({vnutri})") if vnutri.startswith(("dnes", "dnešní", "dnešn")) else miesto[:i]
     if druh == "O" and miesto:
         slova = miesto.split()
         for i, w in enumerate(slova):
@@ -108,11 +110,31 @@ def skrat(line, k=None, P=None):
 
 
 def _presne(datum_riadok):
-    return bool(re.search(r"\d{1,2}\.\s*\d{1,2}\.\s*\d{3,4}", datum_riadok)) and not re.search(r"\b(asi|kolem|okolo|před|pred|po|mezi)\b", datum_riadok)
+    return bool(re.search(r"\d{1,2}\.\s*\d{1,2}\.\s*\d{3,4}", datum_riadok)) and not re.search(r"\b(asi|kolem|okolo|před|pred|po|mezi|medzi)\b", datum_riadok)
+
+
+SK_ZNAK = (("pokřt", "pokrstená", "pokrstený"), ("pohřb", "pochovaná", "pochovaný"))
+SK_DATUM = {"před": "pred", "kolem": "okolo", "mezi": "medzi", "nejpozději": "najneskôr", "nejdříve": "najskôr", "nebo": "alebo"}
+
+
+def po_slovensky(kratky):
+    """Krátky riadok hornej časti po slovensky: české „pokřtěn/pohřbena“ → „pokrstený/pochovaná“, slová dátumu
+    („před“, „kolem“, „mezi“, „nebo“ …) → „pred“, „okolo“, „medzi“, „alebo“. Miesto (za dátumom) zostane, ako je."""
+    znak, _, zvysok = kratky.partition(" ")
+    for cz, zena, muz in SK_ZNAK:
+        if znak.lower().startswith(cz):
+            sk = zena if znak.lower().endswith("a") else muz
+            znak = sk[0].upper() + sk[1:] if znak[:1].isupper() else sk
+    m = re.match(r"\s*(" + DATUM + r")", zvysok)
+    if m:
+        datum = re.sub(r"\b(" + "|".join(SK_DATUM) + r")\b", lambda x: SK_DATUM[x.group(1)], m.group(1))
+        zvysok = zvysok[:m.start(1)] + datum + zvysok[m.end(1):]
+    return (znak + " " + zvysok).strip()
 
 
 def vitalne(p, k=None, P=None):
-    """Vráti (hore, podrobnosti): hore = krátke riadky (narodenie, sobáše, úmrtie), podrobnosti = ostatné fakty."""
+    """Vráti (hore, podrobnosti): hore = krátke riadky (narodenie, sobáše, úmrtie) po slovensky, podrobnosti = ostatné
+    fakty (porovnávajú sa s pôvodnými krátkymi riadkami, ručné hore=[…] sa nemení)."""
     fakty = list(p.get("f", []))
     if p.get("hore") is not None:
         hore = list(p["hore"])
@@ -148,7 +170,7 @@ def vitalne(p, k=None, P=None):
     vyber = n + o + z
     hore = [kr for kr, _ in vyber]
     podrobnosti = [x for x in fakty if x.strip() not in hore]
-    return hore, podrobnosti
+    return [po_slovensky(kr) for kr in hore], podrobnosti
 
 
 if __name__ == "__main__":

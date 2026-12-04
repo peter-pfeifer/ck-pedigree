@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Kontrola verze na začátku konverzace: nainstalovaný skill × projekt × nejnovější vydání na GitHubu.
-Použití: python3 -I <skill>/tools/verze.py [<složka projektu>]
+"""Kontrola verzie na začiatku konverzácie: nainštalovaný skill × projekt × najnovšie vydanie na GitHube.
+Použitie: python3 -I <skill>/tools/verze.py [<priečinok projektu>]
 
-GitHubu se ptá nejvýš jednou za 24 hodin (mezipaměť ~/.cache/rodokmen_verze.json, Windows %LOCALAPPDATA%),
-bez sítě nebo při chybě se ho prostě nezeptá. Poslední řádek začíná „→“ a klíčovým slovem pro Clauda:
-  NOVA_VERZE_SKILLU   na GitHubu je novější verze než nainstalovaný skill – ať uživatel aktualizuje skill
-                      (projekt se pak aktualizuje z nového skillu, ne z GitHubu)
-  AKTUALIZUJ_PROJEKT  nainstalovaný skill je novější než projekt – nabídni novy_projekt.py
-  PROJEKT_NOVEJSI     projekt vznikl novějším skillem než ten nainstalovaný (stará kopie skillu) – projekt neměnit
-  SKILL_NEZJISTEN     spuštěno z kopie v projektu a nainstalovaný skill se nenašel – verze skillu neověřena
-  AKTUALNI            vše sedí
-Kopie v tools/ projektu najde nainstalovaný skill sama (registr pluginů Claude Code, ~/.claude/skills/ck-pedigree).
-Kód je vždy 0 (kontrola nesmí zastavit práci).
+GitHubu sa pýta najviac raz za 24 hodín (medzipamäť ~/.cache/rodokmen_verze.json, Windows %LOCALAPPDATA%),
+bez siete alebo pri chybe sa ho jednoducho nespýta. Posledný riadok začína „→“ a kľúčovým slovom pre Clauda:
+  NOVA_VERZE_SKILLU   na GitHube je novšia verzia než nainštalovaný skill – nech používateľ aktualizuje skill
+                      (projekt sa potom aktualizuje z nového skillu, nie z GitHubu)
+  AKTUALIZUJ_PROJEKT  nainštalovaný skill je novší než projekt – ponúkni novy_projekt.py
+  PROJEKT_NOVEJSI     projekt vznikol novším skillom než ten nainštalovaný (stará kópia skillu) – projekt nemeniť
+  SKILL_NEZJISTEN     spustené z kópie v projekte a nainštalovaný skill sa nenašiel – verzia skillu neoverená
+  AKTUALNI            všetko sedí
+Kópia v tools/ projektu nájde nainštalovaný skill sama (register pluginov Claude Code, ~/.claude/skills/ck-pedigree).
+Kód je vždy 0 (kontrola nesmie zastaviť prácu).
 """
 import glob, json, os, re, sys, time, urllib.request
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo kontroly (jinak by „--help“ bral jako složku projektu)
     print(__doc__.strip())
     sys.exit(0)   # kód vždy 0, viz výše
 if len(sys.argv) > 1 and (sys.argv[1].startswith("-") or not os.path.isdir(sys.argv[1])):
-    print(f"verze.py: „{sys.argv[1]}“ není složka projektu – zadej cestu ke složce projektu (nebo nic).")
+    print(f"verze.py: „{sys.argv[1]}“ nie je priečinok projektu – zadaj cestu k priečinku projektu (alebo nič).")
     sys.exit(0)
 
 for _s in (sys.stdout, sys.stderr):
@@ -33,7 +33,7 @@ DEN = 24 * 3600
 
 
 def cislo(v):
-    """„v0.10.0“ → (0, 10, 0); nesrozumitelná verze → None."""
+    """„v0.10.0“ → (0, 10, 0); nezrozumiteľná verzia → None."""
     m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", (v or "").strip())
     return tuple(int(x) for x in m.groups()) if m else None
 
@@ -47,7 +47,7 @@ def cti(cesta):
 
 
 def github():
-    """Nejnovější vydání na GitHubu (text verze) nebo None; nejvýš jeden dotaz za 24 hodin."""
+    """Najnovšie vydanie na GitHube (text verzie) alebo None; najviac jeden dopyt za 24 hodín."""
     try:
         with open(CACHE, encoding="utf-8") as f:
             c = json.load(f)
@@ -74,8 +74,8 @@ def github():
 
 
 def nainstalovany(projekt_dir):
-    """Kopie v tools/ projektu nemá vedle sebe VERZE – najde nainstalovaný skill: plugin z registru Claude Code
-    (pro tento projekt, jinak pro uživatele), nebo ručně nakopírovaný ~/.claude/skills/ck-pedigree. Vrátí (verze, cesta)."""
+    """Kópia v tools/ projektu nemá vedľa seba VERZE – nájde nainštalovaný skill: plugin z registra Claude Code
+    (pre tento projekt, inak pre používateľa), alebo ručne skopírovaný ~/.claude/skills/ck-pedigree. Vráti (verzia, cesta)."""
     cfg = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
     projekt = os.path.realpath(projekt_dir) if projekt_dir else None
     try:
@@ -103,8 +103,8 @@ def nainstalovany(projekt_dir):
 
 
 def desktop():
-    """Skill u účtu v aplikaci Claude desktop (Windows %LOCALAPPDATA%\\Claude-Data\\claude_…\\rpm\\…\\plugin_…\\
-    skills\\rodokmen, obdobně na macOSu) – nejvyšší nalezená verze, jinak (None, None)."""
+    """Skill pri účte v aplikácii Claude desktop (Windows %LOCALAPPDATA%\\Claude-Data\\claude_…\\rpm\\…\\plugin_…\\
+    skills\\rodokmen, podobne na macOS) – najvyššia nájdená verzia, inak (None, None)."""
     zaklady = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "Claude-Data"),
                os.path.join(os.path.expanduser("~"), "Library", "Application Support", "Claude-Data")]
     nalez = []
@@ -133,31 +133,31 @@ def main():
     projekt = cti(os.path.join(projekt_dir, ".skill_verze")) if projekt_dir else None
     gh = github()
 
-    print(f"Skill (nainstalovaný): {skill}")
+    print(f"Skill (nainštalovaný): {skill}")
     if projekt_dir:
         print(f"Projekt: {projekt or 'bez .skill_verze (starší než 0.4)'}")
-    print(f"GitHub (nejnovější vydání): {gh or 'nezjištěno (bez sítě nebo GitHub neodpověděl)'}")
+    print(f"GitHub (najnovšie vydanie): {gh or 'nezistené (bez siete alebo GitHub neodpovedal)'}")
 
     s, p, g = cislo(skill), cislo(projekt), cislo(gh)
     if g and s and g > s:
         if os.sep + "plugins" + os.sep in SKILL:   # nainstalovaný jako plugin (…/.claude/plugins/…)
-            jak = ("jako plugin: `claude plugin marketplace update ck-pedigree` a `claude plugin update\n"
-                   "  ck-pedigree@ck-pedigree`, pak restart Claude Code (natrvalo: v /plugin zapnout automatické aktualizace;\n"
-                   "  když příkaz `claude` nejde spustit, stejné příkazy jdou v Claude Code přes /plugin)")
+            jak = ("ako plugin: `claude plugin marketplace update ck-pedigree` a `claude plugin update\n"
+                   "  ck-pedigree@ck-pedigree`, potom reštart Claude Code (natrvalo: v /plugin zapnúť automatické aktualizácie;\n"
+                   "  keď príkaz `claude` nejde spustiť, rovnaké príkazy idú v Claude Code cez /plugin)")
         else:                                       # nakopírovaný ručně (~/.claude/skills/ck-pedigree …)
-            jak = (f"ručně nakopírovaný skill ({SKILL}): stáhnout novou verzi z https://github.com/peter-pfeifer/ck-pedigree\n"
-                   "  (Code → Download ZIP), složkou skills/ck-pedigree nahradit tu stávající a restartovat Claude")
-        print(f"→ NOVA_VERZE_SKILLU: vyšla verze {gh}, nainstalovaný skill je {skill}. Řekni to uživateli jednou větou a poraď,\n"
-              f"  jak skill aktualizovat – {jak}. Projekt aktualizuj až z nového skillu.")
+            jak = (f"ručne skopírovaný skill ({SKILL}): stiahnuť novú verziu z https://github.com/peter-pfeifer/ck-pedigree\n"
+                   "  (Code → Download ZIP), priečinkom skills/ck-pedigree nahradiť ten súčasný a reštartovať Claude")
+        print(f"→ NOVA_VERZE_SKILLU: vyšla verzia {gh}, nainštalovaný skill je {skill}. Povedz to používateľovi jednou vetou a poraď,\n"
+              f"  ako skill aktualizovať – {jak}. Projekt aktualizuj až z nového skillu.")
     elif projekt_dir and p and s and p > s:
-        print(f"→ PROJEKT_NOVEJSI: projekt je z verze {projekt}, nainstalovaný skill je starší ({skill}). Projekt neaktualizuj\n"
-              "  (vrátil bys ho ke starší verzi); ať uživatel aktualizuje skill (viz README, část Instalace).")
+        print(f"→ PROJEKT_NOVEJSI: projekt je z verzie {projekt}, nainštalovaný skill je starší ({skill}). Projekt neaktualizuj\n"
+              "  (vrátil by si ho k staršej verzii); nech používateľ aktualizuje skill (pozri README, časť Inštalácia).")
     elif projekt_dir and s and (not p or s > p):
-        print(f"→ AKTUALIZUJ_PROJEKT: skill {skill} je novější než projekt. Nabídni aktualizaci projektu:\n"
-              f"  python3 -I {os.path.join(SKILL, 'tools', 'novy_projekt.py')} <složka projektu>")
+        print(f"→ AKTUALIZUJ_PROJEKT: skill {skill} je novší než projekt. Ponúkni aktualizáciu projektu:\n"
+              f"  python3 -I {os.path.join(SKILL, 'tools', 'novy_projekt.py')} <priečinok projektu>")
     elif not s:
-        print("→ SKILL_NEZJISTEN: nainstalovaný skill jsem nenašel, verzi skillu neporovnávám. Spusť kontrolu ze složky\n"
-              "  skillu: python3 -I SKILL_DIR/tools/verze.py <složka projektu>")
+        print("→ SKILL_NEZJISTEN: nainštalovaný skill som nenašiel, verziu skillu neporovnávam. Spusti kontrolu z priečinka\n"
+              "  skillu: python3 -I SKILL_DIR/tools/verze.py <priečinok projektu>")
     else:
         print("→ AKTUALNI")
 

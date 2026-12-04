@@ -127,5 +127,36 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# karty po česky aj po slovensky (zmiešané dáta): zamietnuté, uzavretý stav a téma karty v nadpise
+for jazyk, zam, vyr, nadpis in (("cs", "**Zamítnuto:**", "VYŘEŠENO", "Křest Jana Nováka"),
+                                 ("sk", "**Zamietnuté:**", "VYRIEŠENÉ", "Krst Jána Nováka")):
+    karta = (f"## K2 – {nadpis} (8)\n- {zam} Jan * 1849 – iný Jan. Nevracať.\n- **Stav:** prob\n")
+    tmp = projekt(osoby, ZAZ, kandidati=karta)
+    try:
+        kod, out = spust(tmp, "tools/uloha.py", "8", "krst")
+        ma(f"karta {jazyk}: zamietnuté vypíše", f"{zam} Jan * 1849" in out and "pozri zamietnuté" in out, out)
+        ma(f"karta {jazyk}: otvorená karta ku krstu zníži VYRIEŠENÁ na OVERIŤ", "STAV ÚLOHY: OVERIŤ" in out, out)
+        kod, out = spust(tmp, "tools/uloha.py", "8", "umrtie")
+        ma(f"karta {jazyk}: karta ku krstu sa úmrtia netýka", "karta k tejto otázke" not in out, out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    tmp = projekt(osoby, ZAZ, kandidati=karta.replace("**Stav:** prob", f"**Stav:** {vyr} 2026-01-05 (#9)"))
+    try:
+        kod, out = spust(tmp, "tools/uloha.py", "8", "krst")
+        ma(f"karta {jazyk}: uzavretá karta ({vyr}) stav neznižuje", "STAV ÚLOHY: VYRIEŠENÁ" in out, out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+# karta k sobášu (nadpis po česky aj po slovensky) sa krstu netýka
+for nadpis in ("Svatba Jana Nováka", "Svadba Jána Nováka", "Sňatek Jana Nováka", "Sobáš Jána Nováka"):
+    tmp = projekt(osoby, ZAZ, kandidati=f"## K3 – {nadpis} (8)\n- **Stav:** prob\n")
+    try:
+        kod, out = spust(tmp, "tools/uloha.py", "8", "krst")
+        ma(f"karta „{nadpis}“: krst ostáva VYRIEŠENÁ", "STAV ÚLOHY: VYRIEŠENÁ" in out, out)
+        kod, out = spust(tmp, "tools/uloha.py", "8", "sobas")
+        ma(f"karta „{nadpis}“: patrí k sobášu", "karta k tejto otázke nie je uzavretá" in out, out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v poriadku")
 sys.exit(0 if all(VYSLEDKY) else 1)

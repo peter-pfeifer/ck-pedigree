@@ -104,7 +104,7 @@ alebo s `stlpce=kmotri` vybrané stĺpce), `index`, `nahlad`, `neuplne` (nečita
 pokrytie a **NEPREČÍTANÉ** medzery (celé čítanie pomocníka, v polovičnom rozlíšení alebo len časti snímky nepočíta ako
 „cele“); pri hľadaní kmotra alebo svedka `… --stlpec kmotri`. Číslo osoby v zátvorke v `hladane` prepojí záznam s osobou.
 Snímky zapisuj číslami z prehliadača; ak sa líšia od adresy URL, `snimky="URL 26-99 (Snímek 27-100)"` – nástroj berie
-čísla prehliadača („Snímek“, „Image“). Čo sa nedá strojovo prečítať (len čísla z URL, „146 (pravá)“, „20-36 (párne)“,
+čísla prehliadača („Snímek“, „Snímka“, „Image“). Čo sa nedá strojovo prečítať (len čísla z URL, „146 (pravá)“, „20-36 (párne)“,
 voľný text), zostava vypíše ako **NEURČENÉ** – nepočíta sa ako prečítané; časť snímky patrí do `cast`, nie do `snimky`.
 
 **`tools/uloha.py` – je to ešte otvorené?** Pred každým hľadaním a pred návrhom ďalšej práce:

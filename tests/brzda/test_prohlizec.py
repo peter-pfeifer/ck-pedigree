@@ -39,13 +39,13 @@ def json_ze_prohlizece(adresa, data=JPG):
 try:
     # eBadatelna (stávající chování)
     r = cache("uloz", json_ze_prohlizece("https://ebadatelna.soapraha.cz/d/11269/40"))
-    check("eBadatelna: uloz", r.returncode == 0 and "uloženo" in r.stdout, r.stdout + r.stderr)
+    check("eBadatelna: uloz", r.returncode == 0 and "uložené" in r.stdout, r.stdout + r.stderr)
     r = cache("najdi", "https://ebadatelna.soapraha.cz/d/11269/40")
     check("eBadatelna: najdi", r.returncode == 0 and r.stdout.strip().endswith(".jpg"), r.stdout + r.stderr)
 
     # FamilySearch: uloží se podle ARK snímku
     r = cache("uloz", json_ze_prohlizece(FS_DIST), "pracovni/fs.jpg")
-    check("FamilySearch: uloz", r.returncode == 0 and "uloženo" in r.stdout, r.stdout + r.stderr)
+    check("FamilySearch: uloz", r.returncode == 0 and "uložené" in r.stdout, r.stdout + r.stderr)
     check("FamilySearch: kopie do projektu", os.path.exists(os.path.join(tmp, "pracovni", "fs.jpg")))
     ulozene = [os.path.join(d, f) for d, _, fs in os.walk(env["RODOKMEN_SNIMKY"]) for f in fs if "familysearch" in d]
     check("FamilySearch: soubor bez dvojteček v názvu (Windows)", bool(ulozene) and not any(":" in os.path.basename(p) for p in ulozene),

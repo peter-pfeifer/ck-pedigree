@@ -105,10 +105,10 @@ def _neskodna(zatvorka):
 def _rozsah_casti(c):
     c = c.replace("–", "-").replace("—", "-")
     cislo = r"(\d[\d\s-]*?)"
-    m = re.fullmatch(r"URL\s*[\d\s-]+\(\s*(?:Sn[íi]mek|Image)\s*" + cislo + r"\s*\)", c, re.I)
+    m = re.fullmatch(r"URL\s*[\d\s-]+\(\s*(?:Sn[íi]m(?:ek|ka)|Image)\s*" + cislo + r"\s*\)", c, re.I)
     if m:   # „URL 26-99 (Snímek 27-100)“ → čísla prehliadača
         return _cisla(m.group(1))
-    m = re.fullmatch(r"(?:Sn[íi]mek|Image)\s*" + cislo + r"\s*(\(.*\))?", c, re.I)
+    m = re.fullmatch(r"(?:Sn[íi]m(?:ek|ka)|Image)\s*" + cislo + r"\s*(\(.*\))?", c, re.I)
     if m:   # „Snímek 383-386 (URL 382-385)“, „Image 19 (pag. 28)“
         z = m.group(2)
         if z and not (re.fullmatch(r"\(\s*URL[\d\s-]*\)", z, re.I) or _neskodna(z)):
@@ -126,7 +126,7 @@ def _rozsah_casti(c):
 def snimky_rozbor(t):
     """(množina čísel snímok, zoznam nečitateľných častí textu).
 
-    Čísla prehliadača („Snímek“, „Image“) majú prednosť pred číslom z adresy URL. Ako nečitateľné (v zostave
+    Čísla prehliadača („Snímek“, „Snímka“, „Image“) majú prednosť pred číslom z adresy URL. Ako nečitateľné (v zostave
     „neurčené“, nikdy „prečítané“) ostanú: čísla len z URL („URL 373-379“, „244 (URL)“ – posun voči prehliadaču
     nie je známy), časti s poznámkou, ktorá rozsah zužuje alebo mení číslovanie („146 (pravá)“, „20-36 (párne)“,
     „140-143 (celý film)“), a iný text („vyhľadávanie“, „9506:426“)."""

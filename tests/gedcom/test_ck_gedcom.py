@@ -123,7 +123,7 @@ def test_url():
     ok("--url: bez odkazu zápisu adresa svazku", re.search(r"(?m)^\d PAGE https://example.org/kniha1$", ged) is not None)
     ok("--url: název zdroje „zápis — adresa“", "1 TITL Křest Karla Nováka — https://example.org/snimek/12" in ged)
     ok("--url: zdroj je zápis (3 zdroje)", len(re.findall(r"(?m)^0 @S\d+@ SOUR", ged)) == 3)
-    ok("bez --url: PAGE jako dřív (snímek …)", "PAGE snímek 12 – Křest Karla Nováka" in ged0
+    ok("bez --url: PAGE jako dřív (snímka …)", "PAGE snímka 12 – Křest Karla Nováka" in ged0
        and "https://example.org/snimek/12" in ged0 and "TITL Křest Karla Nováka —" not in ged0)
     ok("bez --url: zdroj je svazek", len(re.findall(r"(?m)^0 @S\d+@ SOUR", ged0)) == 2)
 
@@ -174,8 +174,8 @@ def test_side_a_rodiny():
     ok("SIDE „sestra … (2)“ = sourozenec v rodině rodičů", boz in deti(f45), f45)
     ok("SIDE „pravděpodobně bratr (2)“ se připojí", rud in deti(f45))
     ok("nejistý vztah se nepřipojí", x_ref("Emil", b) is None and "Emil Novák" in b["@I2@"])
-    ok("nezařazený SIDE zůstane poznámkou u osoby", "Příbuzný: Hana Nováková" in b["@I2@"])
-    ok("zařazený SIDE už není poznámkou", "Příbuzný: Antonín" not in b["@I2@"])
+    ok("nezařazený SIDE zůstane poznámkou u osoby", "Príbuzný: Hana Nováková" in b["@I2@"])
+    ok("zařazený SIDE už není poznámkou", "Príbuzný: Antonín" not in b["@I2@"])
     ok("boční příbuzný má FAMC, narození a pohlaví",
        re.search(r"1 FAMC @F\d+@", b[ant]) and "1 BIRT\n2 DATE 1858" in b[ant] and "1 SEX M" in b[ant], b[ant])
     ok("pohlaví z textu (sestra → F)", "1 SEX F" in b[boz] and "1 SEX M" in b[rud])
@@ -197,9 +197,9 @@ def test_side_a_rodiny():
     ok("RODINY: existující pár nevytvoří druhou rodinu", len(n23) == 1, n23)
     ok("RODINY: do existující rodiny doplní děti", f23 and pav in deti(f23) and "@I1@" in deti(f23), f23)
     # žijící
-    jana = x_ref("Žijící", b)
+    jana = x_ref("Žijúca", b)
     fj = next((t for t in b.values() if "1 HUSB @I1@" in t and jana and f"1 WIFE {jana}" in t), None)
-    ok("RODINY: žijící jako „Žijící osoba“ s RESN", jana and "RESN privacy" in b[jana] and "Věra" not in ged
+    ok("RODINY: žijící jako „Žijúca osoba“ s RESN", jana and "RESN privacy" in b[jana] and "Věra" not in ged
        and "Tomáš" not in ged and "Nováček" not in ged, b.get(jana))
     ok("RODINY: rodina se žijícím je chráněná a bez rozvodu", fj and "RESN privacy" in fj)
     ged_z, _, _ = export(d, "--zijici")
@@ -257,9 +257,9 @@ def test_kontrola():
     v = r.stdout + r.stderr
     ok("kontrola: neznámé číslo osoby v RODINY = chyba", "RODINY[1] husb: osoba 99 v P neexistuje" in v, v)
     ok("kontrola: neznámé číslo dítěte", "RODINY[2] deti[1]: osoba 77 v P neexistuje" in v)
-    ok("kontrola: neznámé id z SIDE = chyba", "id „s_neni“ není u žádného bočního příbuzného" in v)
-    ok("kontrola: duplicitní id v SIDE = chyba", "id „s_marta“ je u více bočních příbuzných (2×)" in v)
-    ok("kontrola: sex mimo M/F = upozornění", "sex má být M nebo F, ne 'X'" in v)
+    ok("kontrola: neznámé id z SIDE = chyba", "id „s_neni“ nemá žiadny bočný príbuzný" in v)
+    ok("kontrola: duplicitní id v SIDE = chyba", "id „s_marta“ má viac bočných príbuzných (2×)" in v)
+    ok("kontrola: sex mimo M/F = upozornění", "sex má byť M alebo F, nie 'X'" in v)
     ok("kontrola: chyby končí nenulovým kódem", r.returncode != 0)
     ok("kontrola: platné RODINY bez chyby RODINY",
        "RODINY[" not in subprocess.run(PY + [os.path.join(projekt(), "tools", "kontrola.py")], capture_output=True,

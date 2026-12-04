@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Hlídač síťových příkazů (volitelný hook PreToolUse v .claude/settings.json projektu).
+"""Strážca sieťových príkazov (voliteľný hook PreToolUse v .claude/settings.json projektu).
 
-Zapíná se příkazem `novy_projekt.py <projekt> --hlidac`, vypíná `--bez-hlidace`.
-Než Claude spustí příkaz v Bash nebo PowerShellu, hlídač zkontroluje, jestli nejde na web archivu mimo brzdu
-(tools/slusne.py): curl/wget s adresou, Python skript se síťovým importem, shellový skript s curl, v PowerShellu
-Invoke-WebRequest a podobně. Takový příkaz zamítne a Claudovi napíše, jak ho spustit přes brzdu.
-Sám nic nestahuje a nikam nic neposílá. Je to textová heuristika, ne neprůstřelná ochrana.
-Při jakékoli vlastní chybě příkaz pustí – rozbitý hlídač nesmí zablokovat práci.
+Zapína sa príkazom `novy_projekt.py <projekt> --hlidac`, vypína `--bez-hlidace`.
+Skôr než Claude spustí príkaz v Bash alebo PowerShelli, strážca skontroluje, či nejde na web archívu mimo brzdu
+(tools/slusne.py): curl/wget s adresou, Python skript so sieťovým importom, shellový skript s curl, v PowerShelli
+Invoke-WebRequest a podobne. Taký príkaz zamietne a Claudovi napíše, ako ho spustiť cez brzdu.
+Sám nič nesťahuje a nikam nič neposiela. Je to textová heuristika, nie nepriestrelná ochrana.
+Pri akejkoľvek vlastnej chybe príkaz pustí – pokazený strážca nesmie zablokovať prácu.
 """
 import json, os, re, sys
 
@@ -32,11 +32,11 @@ PS = re.compile(r"\b(Invoke-WebRequest|Invoke-RestMethod|iwr|irm|curl\.exe|wget|
 URL = re.compile(r"https?://([^/\s\"'`:;)]+)", re.I)
 VOLNE = ("localhost", "127.0.0.1", "0.0.0.0", "netlify.app", "netlify.com", "workers.dev", "cloudflare.com", "github.com", "githubusercontent.com",
          "npmjs.org", "pypi.org", "pythonhosted.org")
-RADA = ("Síť na weby archivů jen přes brzdu proti zablokování (tools/slusne.py), i u pomocníků:\n"
-        "  python3 -I tools/slusne.py curl …            místo curl/wget\n"
-        "  python3 -I tools/slusne.py pracovni/x.py …   místo python3 pracovni/x.py (skript se síťí)\n"
+RADA = ("Sieť na weby archívov len cez brzdu proti zablokovaniu (tools/slusne.py), aj pri pomocníkoch:\n"
+        "  python3 -I tools/slusne.py curl …            namiesto curl/wget\n"
+        "  python3 -I tools/slusne.py pracovni/x.py …   namiesto python3 pracovni/x.py (skript so sieťou)\n"
         "  python3 -I tools/slusne.py bash pracovni/x.sh …\n"
-        "Nástroje v tools/ brzdu mají samy, spouštěj je normálně. Brzdu neobcházej (jiný příkaz, prohlížeč).")
+        "Nástroje v tools/ majú brzdu samy, spúšťaj ich normálne. Brzdu neobchádzaj (iný príkaz, prehliadač).")
 
 
 def volny(host):
@@ -64,8 +64,8 @@ PY_C = re.compile(r"""^((?:\s+-[IuBEsSOqvbdx]+|\s+-X\s+\S+|\s+-W\s+\S+)*)\s+-c\s
 
 
 def bez_textu(cmd):
-    """Příkaz s vymazaným obsahem textů v uvozovkách („git commit -m "…; curl …"“ nic nespouští) – kromě textů,
-    které se opravdu spustí: za `-c` (bash/sh -c) či `eval` a s `$(…)` nebo `…` uvnitř uvozovek."""
+    """Príkaz s vymazaným obsahom textov v úvodzovkách („git commit -m "…; curl …"“ nič nespúšťa) – okrem textov,
+    ktoré sa naozaj spustia: za `-c` (bash/sh -c) či `eval` a s `$(…)` alebo `…` vnútri úvodzoviek."""
     def nahrad(m):
         t = m.group(0)
         if SPUSTI_RETEZEC.search(cmd[:m.start()]) or (t[0] == '"' and ("$(" in t or "`" in t)):
@@ -75,19 +75,19 @@ def bez_textu(cmd):
 
 
 def python_kod(cmd, od):
-    """Kód, který Python spuštěný na pozici `od` opravdu vykoná: text za -c (jen přepínače Pythonu před ním)
-    a těla heredoců v příkazu (i heredoc, který skript teprve zapisuje – soubor ještě neexistuje)."""
+    """Kód, ktorý Python spustený na pozícii `od` naozaj vykoná: text za -c (len prepínače Pythonu pred ním)
+    a telá heredocov v príkaze (aj heredoc, ktorý skript ešte len zapisuje – súbor ešte neexistuje)."""
     m = PY_C.match(cmd[od:])
     return ([m.group(2).strip("\"'")] if m else []), [t for _, t in HEREDOC_TELO.findall(cmd)]
 
 
 def posoudit(tool, cmd, cwd):
-    """Vrátí důvod zamítnutí, nebo None (pustit)."""
+    """Vráti dôvod zamietnutia, alebo None (pustiť)."""
     if tool == "Monitor":   # spouští příkaz v bashi stejně jako Bash
         tool = "Bash"
     if tool == "PowerShell":
         if PS.search(cmd) and "slusne.py" not in cmd and not jen_volne(cmd):
-            return "PowerShell stahuje z webu mimo brzdu"
+            return "PowerShell sťahuje z webu mimo brzdu"
         tool = "Bash"   # python a curl.exe v PowerShellu posoudit stejně
     if tool != "Bash":
         return None
@@ -95,7 +95,7 @@ def posoudit(tool, cmd, cwd):
     for m in CURL.finditer(holy):
         zbytek = re.split(r"[;&|\n]", cmd[m.end():], maxsplit=1)[0]
         if (URL.search(zbytek) or "$" in zbytek) and not jen_volne(zbytek):
-            return f"{m.group(1)} přímo na web"
+            return f"{m.group(1)} priamo na web"
     for m in PYTHON.finditer(cmd):
         zbytek = re.split(r"[;&|]", cmd[m.end():], maxsplit=1)[0].split()
         args = [a for a in zbytek if a not in ("-I", "-u", "-X", "utf8", "-B", "-E", "-s")]
@@ -108,13 +108,13 @@ def posoudit(tool, cmd, cwd):
             if "import slusne" in obsah:          # nástroje v tools/ se brzdí samy
                 continue
             if SIT_PY.search(obsah) and not jen_volne(obsah):   # síť jen na povolené weby (verze.py → GitHub) projde
-                return f"Python skript {args[0]} používá síť"
+                return f"Python skript {args[0]} používa sieť"
         c_kod, heredocy = python_kod(cmd, m.end())   # jen kód, který Python opravdu spustí, ne zbytek příkazu
         if args and args[0] == "-" and not heredocy:   # kód na standardním vstupu z roury (python -): posoudit celý příkaz
             c_kod.append(cmd)
         if any(SIT_PY.search(k) and not jen_volne(k) for k in c_kod) or \
                 any(SIT_PY_RADEK.search(t) and not jen_volne(t) for t in heredocy):
-            return "Python se síťovým importem přímo v příkazu"
+            return "Python so sieťovým importom priamo v príkaze"
     for m in SHELL.finditer(holy):
         obsah = cist(m.group(1), cwd)
         if "slusne.py" not in obsah and CURL.search(obsah) and not jen_volne(obsah):
@@ -135,7 +135,7 @@ def main():
     if duvod:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse", "permissionDecision": "deny",
-            "permissionDecisionReason": f"Hlídač sítě: {duvod}.\n{RADA}"}}))   # \uXXXX: čeština projde i v cp1250
+            "permissionDecisionReason": f"Strážca siete: {duvod}.\n{RADA}"}}))   # \uXXXX: čeština projde i v cp1250
     return 0
 
 

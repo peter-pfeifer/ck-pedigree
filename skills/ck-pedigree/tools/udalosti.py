@@ -317,6 +317,11 @@ def _tvar_rokov(n):
     return "rok" if n == 1 else "roky" if 2 <= n <= 4 else "rokov"
 
 
+def pocet(n, jeden, dva, vela):
+    """Slovenský tvar podľa počtu: 1 / 2–4 / 0 a 5+ (1 udalosť, 2 udalosti, 5 udalostí)."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
+
+
 def zivot(p, people, teraz):
     """Interval života osoby s označením, čo je odhad. None = nedá sa určiť (sekcia sa nezobrazí)."""
     r = rozober(p)
@@ -627,8 +632,10 @@ def prikaz_web(root):
         print(f"historické udalosti: súbor {SUBOR} nie je – sekcia na stránkach osôb sa nezobrazí")
         return 0
     zle = len(subor.chyby) + len(subor.udalosti) - len(platne_udalosti(subor))   # chyby, bez ID, opakované ID
-    print(f"historické udalosti: {len(out['udalosti'])} udalostí, sekcia u {len(out['osoby'])} osôb, "
-          f"bez sekcie {len(bez)}" + (f"; POZOR: {zle} chybných riadkov nie je na webe – udalosti.py kontrola" if zle else ""))
+    print(f"historické udalosti: {pocet(len(out['udalosti']), 'udalosť', 'udalosti', 'udalostí')}; so sekciou "
+          f"{pocet(len(out['osoby']), 'osoba', 'osoby', 'osôb')}, bez sekcie {len(bez)}"
+          + (f"; POZOR: {pocet(zle, 'chybný riadok nie je', 'chybné riadky nie sú', 'chybných riadkov nie je')} "
+             "na webe – udalosti.py kontrola" if zle else ""))
     return 0
 
 
@@ -663,8 +670,8 @@ def prikaz_osoba(root, kto):
     udalosti = {e["id"]: e for e in platne_udalosti(nacitaj_subor(root))}
     polozky = vyber(p, z, list(udalosti.values()), kody, people)
     pocty = _pocty(polozky, {k: e["dolezitost"] for k, e in udalosti.items()})
-    print(f"\nUdalosti: {pocty['1']} hlavných (vidno hneď) + {pocty['2']} podrobnejších (po zaškrtnutí); "
-          "* = podrobnejšia")
+    print(f"\nUdalosti: {pocet(pocty['1'], 'hlavná', 'hlavné', 'hlavných')} (vidno hneď) + "
+          f"{pocet(pocty['2'], 'podrobnejšia', 'podrobnejšie', 'podrobnejších')} (po zaškrtnutí); * = podrobnejšia")
     for x in polozky:
         if "m" in x:
             print(f"  {x['rok']}        ● {x['m']} – " + (f"{x['meno']}, " if x.get("meno") else "") + x["text"]
@@ -706,7 +713,7 @@ def prikaz_id(root, zapis):
     if not hodnoty:
         print("Všetky udalosti majú ID.")
         return 0
-    print(f"{len(hodnoty)} udalostí bez ID: " + ", ".join(hodnoty.values()))
+    print(f"{pocet(len(hodnoty), 'udalosť', 'udalosti', 'udalostí')} bez ID: " + ", ".join(hodnoty.values()))
     if zapis:
         subor.dopln_id(hodnoty)
         print(f"zapísané do {SUBOR}")
@@ -747,7 +754,9 @@ def prikaz_kontrola(root):
         print("CHYBA: " + c)
     for u in upoz:
         print("UPOZORNENIE: " + u)
-    print(f"udalosti.py: {len(chyby)} chýb, {len(upoz)} upozornení ({len(subor.udalosti)} udalostí)")
+    print(f"udalosti.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, "
+          f"{pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')} "
+          f"({pocet(len(subor.udalosti), 'udalosť', 'udalosti', 'udalostí')})")
     return 1 if chyby else 0
 
 

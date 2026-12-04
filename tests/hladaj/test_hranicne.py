@@ -160,7 +160,7 @@ try:
     ma("prázdny súbor a JSON „null“ bez chyby", "Traceback" not in err and kod == 0, out + err)
     kod, out, err = spust(tmp, "rotbart", "--okno", "5")
     ma("vzdialené výskyty v jednej položke (malé okno) = jedna položka s počtom ďalších",
-       out.count("data/daleko.md\n") == 1 and "(+2 ďalších výskytov v tejto položke)" in out, out)
+       out.count("data/daleko.md\n") == 1 and "(+2 ďalšie výskyty v tejto položke)" in out, out)
     kod, out, err = spust(tmp, "karta")
     ma("nadpis sa nájde s menovkou „(nadpis)“", "(nadpis)" in out, out)
 finally:

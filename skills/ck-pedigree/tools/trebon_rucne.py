@@ -78,6 +78,18 @@ Do stĺpca Snímek patrí číslo „Snímek“ z prehliadača (rozbaľovacie po
 """
 
 
+def pocet(n, jeden, dva, vela):
+    """Slovenský tvar podľa počtu: 1 / 2–4 / 0 a 5+ (1 snímka, 2 snímky, 5 snímok)."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
+
+
+def caka_text(n, tucne=False):
+    """„Čaká 1 snímka“ / „Čakajú 2 snímky“ / „Čaká 5 snímok“ (tucne: číslo v <b>, pre stránku)."""
+    sloveso = 'Čakajú' if 2 <= n <= 4 else 'Čaká'
+    cislo, tvar = pocet(n, 'snímka', 'snímky', 'snímok').split(' ', 1)
+    return f"{sloveso} {'<b>' + cislo + '</b>' if tucne else cislo} {tvar}"
+
+
 def kratko(cesta):
     try:
         return str(cesta.relative_to(ROOT))
@@ -236,7 +248,9 @@ def pridaj(kniha, snimky, zapis, preco, popis, klic=''):
     for r in riadky:
         spolocne = set(r['snimky']) & set(snimky)
         if r['kniha'] == kniha and spolocne:
-            print(f'Pozor: snímka {", ".join(map(str, sorted(spolocne)))} knihy {kniha} už je v zozname (č. {r["cislo"]}).')
+            jedna = len(spolocne) == 1
+            print(f'Pozor: {"snímka" if jedna else "snímky"} {", ".join(map(str, sorted(spolocne)))} knihy {kniha} '
+                  f'{"už je" if jedna else "už sú"} v zozname (č. {r["cislo"]}).')
     cislo = max([int(r['cislo']) for r in riadky if r['cislo'].isdigit()], default=0) + 1
     bunka = lambda s: s.replace('|', '/').replace('\n', ' ').strip()
     if klic:
@@ -244,7 +258,8 @@ def pridaj(kniha, snimky, zapis, preco, popis, klic=''):
     with open(ZOZNAM, 'a', encoding='utf-8') as f:
         f.write(f"| {cislo} | {bunka(popis) + ' ' if popis else ''}({kniha}) | {', '.join(map(str, snimky))} | "
                 f"{bunka(zapis)} | {bunka(preco) or '–'} | čaká |\n")
-    print(f'Zapísané do {kratko(ZOZNAM)} ako č. {cislo}: kniha {kniha}, snímka {", ".join(map(str, snimky))}.')
+    print(f'Zapísané do {kratko(ZOZNAM)} ako č. {cislo}: kniha {kniha}, '
+          f'{"snímka" if len(snimky) == 1 else "snímky"} {", ".join(map(str, snimky))}.')
 
 
 def subory_v_cieli():
@@ -392,7 +407,9 @@ def prevezmi_raz(dodatocne, tichy=False):
         for h in hlasky:
             print(h)
     if nove:
-        print(f'Do denníka {kratko(DENNIK)} pribudlo {len(nove)} riadkov. Dnes stiahnuté: {dnes_stiahnute()}.')
+        n = len(nove)
+        print(f'Do denníka {kratko(DENNIK)} {"pribudol" if n == 1 else "pribudli" if n <= 4 else "pribudlo"} '
+              f'{pocet(n, "riadok", "riadky", "riadkov")}. Dnes stiahnuté: {dnes_stiahnute()}.')
         vytvor_stranku()
     elif not tichy:
         print('Nič nové na prevzatie.')
@@ -477,7 +494,7 @@ details summary {{ cursor:pointer; font-weight:600; margin:24px 0 8px; }}
 .chyby {{ color:var(--caka); }}
 </style></head><body><main>
 <h1>Snímky z DigiArchivu na stiahnutie</h1>
-<p class="suhrn">Čaká <b>{pocet_caka}</b> snímok, stiahnutých <b>{pocet_mame}</b> · dnes stiahnuté podľa denníka: <b>{dnes_stiahnute()}</b>
+<p class="suhrn">{caka_text(pocet_caka, tucne=True)}, stiahnuté: <b>{pocet_mame}</b> · dnes stiahnuté podľa denníka: <b>{dnes_stiahnute()}</b>
 (denný limit ukazuje dialóg Export) · zoznam {html.escape(kratko(zdroj_zoznamu()))}, vytvorené {datetime.datetime.now().strftime('%d. %m. %Y %H:%M')}</p>
 <ol class="postup">
 <li>V DigiArchive sa prihlás pod svojím menom (stačí raz – všetky odkazy sa otvárajú v tej istej záložke).
@@ -542,7 +559,7 @@ def main():
         cesta, caka, mame, chyby = vytvor_stranku()
         for c in chyby:
             print('  !', c)
-        print(f'{kratko(cesta)}: čaká {caka} snímok, stiahnutých {mame}.')
+        print(f'{kratko(cesta)}: {caka_text(caka).lower()}, stiahnuté: {mame}.')
         if a.otvor:
             webbrowser.open(cesta.as_uri())
     elif a.prikaz == 'prevezmi':
@@ -557,7 +574,7 @@ def main():
                 print(f'\nKoniec sledovania. Dnes stiahnuté: {dnes_stiahnute()}.')
     elif a.prikaz == 'stav':
         _, caka, mame, chyby = vytvor_stranku()
-        print(f'Čaká {caka} snímok, stiahnutých {mame}, dnes stiahnuté: {dnes_stiahnute()}.')
+        print(f'{caka_text(caka)}, stiahnuté: {mame}, dnes stiahnuté: {dnes_stiahnute()}.')
         for c in chyby:
             print('  !', c)
         pristup = [str(x) for x in zdrojove_priecinky(None)]

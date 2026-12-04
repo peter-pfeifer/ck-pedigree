@@ -61,7 +61,8 @@ try:
     kod, out = spust(tmp, "zaznamy", "--davka", vstup(tmp, [dict(klic="z5", druh="O", datum="1830", nazev="Sňatek"),
                                                             dict(klic="z6", druh="Z", datum="1840", nazev="Úmrtí")]))
     data = json.loads(citaj(tmp, "zaznamy.json"))
-    ma("--davka zaznamy: dve položky naraz", kod == 0 and [z["klic"] for z in data][-2:] == ["z5", "z6"], out)
+    ma("--davka zaznamy: dve položky naraz", kod == 0 and [z["klic"] for z in data][-2:] == ["z5", "z6"]
+   and "data/zaznamy.json: pridané „z6“" in out, out)
     kod, out = spust(tmp, "prepisy", "--davka", vstup(tmp, {"z5": {"orig": "a", "cs": "b"}, "z1": {"cs": "nové"}}), "--sloucit")
     pr = json.loads(citaj(tmp, "prepisy.json"))
     ma("--davka prepisy (slovník) s --sloucit", kod == 0 and pr["z5"]["cs"] == "b" and pr["z1"] == {"orig": "x", "cs": "nové"}, out)
@@ -69,7 +70,7 @@ try:
     kod, out = spust(tmp, "zaznamy", "--davka", vstup(tmp, [dict(klic="z7", druh="N", datum="1", nazev="x"),
                                                             dict(klic="z1", druh="N")]))   # z1 by stratil polia
     ma("--davka s chybnou položkou → nezapíše nič", kod != 0 and citaj(tmp, "zaznamy.json") == pred
-       and "Položka 2" in out and "Nic jsem nezapsal" in out, out)
+       and "Položka 2" in out and "Nič som nezapísal" in out, out)
 
     # farnosti: obec + obdobie
     for ob in ("do 1784", "1785–1900"):
@@ -88,7 +89,8 @@ try:
     kod, out = spust(tmp, "smaz", "svazky", "sv1")
     ma("smaz: zväzok použitý v zápisoch odmietne", kod != 0 and "zápis z2" in out, out)
     kod, out = spust(tmp, "smaz", "svazky", "sv2")
-    ma("smaz: nepoužitý zväzok zmaže", kod == 0 and list(json.loads(citaj(tmp, "svazky.json"))) == ["sv1"], out)
+    ma("smaz: nepoužitý zväzok zmaže", kod == 0 and list(json.loads(citaj(tmp, "svazky.json"))) == ["sv1"]
+   and "zmazané „sv2“ z: data/svazky.json" in out, out)
 
     # smaz – formát: zmení sa len tá položka
     for kl, nazov in (("z4", "stred"), ("z6", "posledná"), ("z2", "prvá po z1? (stred)")):
@@ -99,7 +101,7 @@ try:
         ma(f"smaz {kl} ({nazov}): platný JSON, ostatné položky doslova", kod == 0 and json.loads(po) == zvysok
            and all(json.dumps(z, ensure_ascii=False, indent=1).replace("\n", "\n ") in po for z in zvysok), (out, po))
     kod, out = spust(tmp, "smaz", "zaznamy", "neni")
-    ma("smaz: neexistujúci kľúč → chyba", kod != 0 and "nenašel" in out, out)
+    ma("smaz: neexistujúci kľúč → chyba", kod != 0 and "nenašiel" in out, out)
 
     # smaz zapis – zo všetkých troch súborov naraz
     os.makedirs(os.path.join(tmp, "vyrezy"))
@@ -120,13 +122,14 @@ try:
     pred = citaj(tmp, "research_log.md")
     kod, out = spust(tmp, "dennik-oprava", "2", "nájdené sn. 12", "nájdené sn. 13")
     po = citaj(tmp, "research_log.md")
-    ma("dennik-oprava: zmení len text v riadku 2", kod == 0 and po == pred.replace("nájdené sn. 12", "nájdené sn. 13"), out)
+    ma("dennik-oprava: zmení len text v riadku 2", kod == 0 and po == pred.replace("nájdené sn. 12", "nájdené sn. 13")
+   and "riadok 2 opravený" in out, out)
     pred = citaj(tmp, "research_log.md")
     kod, out = spust(tmp, "dennik-oprava", "1", "–", "-")      # „–“ je v riadku 1 dvakrát
     ma("dennik-oprava: text v riadku viackrát → nič nezmení", kod != 0 and "2×" in out
        and citaj(tmp, "research_log.md") == pred, out)
     kod, out = spust(tmp, "dennik-oprava", "1", "nenájdené", "a | b")
-    ma("dennik-oprava: „|“ v novom texte odmietne", kod != 0 and "rozbil by tabulku" in out, out)
+    ma("dennik-oprava: „|“ v novom texte odmietne", kod != 0 and "rozbil by tabuľku" in out, out)
     kod, out = spust(tmp, "dennik-oprava", "9", "x", "y")
     ma("dennik-oprava: neexistujúci riadok", kod != 0 and "0×" in out, out)
     kod, out = spust(tmp, "dennik-oprava", "1", "sn. 1–9", "sn. 1–10")

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Rámeček zvýraznění – které místo výřezu čteme (data/zvyrazneni.json).
+"""Rámček zvýraznenia – ktoré miesto výrezu čítame (data/zvyrazneni.json).
 
-Použití:
+Použitie:
   ramecek.py <klic> x0,y0,x1,y1 [x0,y0,x1,y1 ...] [--pozn "poznámka"]
-      souřadnice jsou zlomky šířky a výšky obrázku vyrezy/<klic>.jpg (0..1)
-      Zapíše rámeček a vytvoří kontrolní obrázek pracovni/ramecek_<klic>.jpg – VŽDY si ho prohlédněte,
-      jestli rámeček opravdu obepíná celý čtený zápis (jméno, data, rodiče, poznámky na okraji).
-  ramecek.py <klic> --nahled      jen znovu vytvoří kontrolní obrázek
+      súradnice sú zlomky šírky a výšky obrázka vyrezy/<klic>.jpg (0..1)
+      Zapíše rámček a vytvorí kontrolný obrázok pracovni/ramecek_<klic>.jpg – VŽDY si ho prezri,
+      či rámček naozaj obopína celý čítaný zápis (meno, dátumy, rodičov, poznámky na okraji).
+  ramecek.py <klic> --nahled      len znova vytvorí kontrolný obrázok
 """
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepridá priečinok nástroja
@@ -42,7 +42,7 @@ def main():
     key = sys.argv[1]
     obrazky.nastroj()   # bez ImageMagicku i Pillow skončit (alebo Pillow doinštalovať) dřív, než se rámeček zapíše
     if not os.path.exists(os.path.join(ROOT, "vyrezy", key + ".jpg")):   # rámeček se kreslí do výřezu – nejdřív výřez
-        sys.exit(f"Chybí výřez vyrezy/{key}.jpg – nejdřív ho udělej (tools/vyrez.py), pak rámeček. Nic jsem nezapsal.")
+        sys.exit(f"Chýba výrez vyrezy/{key}.jpg – najprv ho urob (tools/vyrez.py), potom rámček. Nič som nezapísal.")
     data = json.load(open(PATH, encoding="utf-8-sig")) if os.path.exists(PATH) else {}
     if sys.argv[2] == "--nahled":
         print(preview(key, data.get(key, {}).get("boxes", [])))
@@ -51,21 +51,21 @@ def main():
     if "--pozn" in args:
         i = args.index("--pozn")
         if i + 1 >= len(args):
-            sys.exit('--pozn potřebuje text, např. --pozn "okraj vpravo nečitelný"')
+            sys.exit('--pozn potrebuje text, napr. --pozn "okraj vpravo nečitateľný"')
         note = args[i + 1]
         args = args[:i] + args[i + 2:]
     try:
         boxes = [[round(float(v), 3) for v in a.split(",")] for a in args]
     except ValueError:
-        sys.exit(f"Rámečky musí být čísla x0,y0,x1,y1 (zlomky 0..1, desetinná tečka), ne {' '.join(args)}")
+        sys.exit(f"Rámčeky musia byť čísla x0,y0,x1,y1 (zlomky 0..1, desatinná bodka), nie {' '.join(args)}")
     if not boxes:
         sys.exit(__doc__)
     for b in boxes:
         if len(b) != 4 or not (0 <= b[0] < b[2] <= 1 and 0 <= b[1] < b[3] <= 1):
-            sys.exit(f"Špatný rámeček {b}: musí být x0,y0,x1,y1 v rozsahu 0..1 a x0<x1, y0<y1")
+            sys.exit(f"Zlý rámček {b}: musí byť x0,y0,x1,y1 v rozsahu 0..1 a x0<x1, y0<y1")
     data[key] = dict(boxes=boxes, status="ok", note=note)
     json.dump(data, open(PATH, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
-    print("zapsáno; zkontrolujte:", preview(key, boxes))
+    print("zapísané; skontroluj:", preview(key, boxes))
 
 
 if __name__ == "__main__":

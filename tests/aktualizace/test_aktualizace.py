@@ -99,7 +99,7 @@ def pripady(koren):
     zapis(sab("src", "styl.css"), text(nove))
     out = spust(s, p)
     assert cti(proj("web", "src", "styl.css")) == text(nove), out
-    assert "web/src/styl.css" in sekce(out, "Přepsáno"), out
+    assert "web/src/styl.css" in sekce(out, "Prepísané"), out
     assert not zalohy(p, "*", "web", "src", "styl.css"), out
     assert cti(proj(".skill_sablona", "web", "src", "styl.css")) == text(nove)
     yield "neupravený soubor se přepíše novou šablonou"
@@ -109,7 +109,7 @@ def pripady(koren):
     zapis(proj("web", "src", "styl.css"), text(vlastni))
     out = spust(s, p)
     assert cti(proj("web", "src", "styl.css")) == text(vlastni), out
-    assert "web/src/styl.css" in sekce(out, "Ponecháno"), out
+    assert "web/src/styl.css" in sekce(out, "Ponechané"), out
     yield "vlastní úprava zůstane, když se šablona nezměnila"
 
     # 4. upravený soubor, šablona změněná jinde → sloučit obě změny
@@ -117,7 +117,7 @@ def pripady(koren):
     zapis(sab("src", "styl.css"), text(nove2))
     out = spust(s, p)
     assert cti(proj("web", "src", "styl.css")) == text(zmen(vlastni, 19, "radek 20 z dalsi sablony")), out
-    assert "web/src/styl.css" in sekce(out, "Sloučeno"), out
+    assert "web/src/styl.css" in sekce(out, "Zlúčené"), out
     yield "nepřekrývající se změny se sloučí"
 
     # 5. upravený soubor, šablona změněná na stejném řádku → nechat projekt, novou verzi do zálohy, vypsat ke kontrole
@@ -125,7 +125,7 @@ def pripady(koren):
     zapis(sab("src", "styl.css"), text(zmen(nove2, 10, "radek 11 jinak v sablone")))
     out = spust(s, p)
     assert cti(proj("web", "src", "styl.css")) == pred, out
-    assert "web/src/styl.css" in sekce(out, "Ke kontrole"), out
+    assert "web/src/styl.css" in sekce(out, "Na kontrolu"), out
     nova = zalohy(p, "nova_sablona", "web", "src", "styl.css")
     assert nova and cti(nova[-1]) == text(zmen(nove2, 10, "radek 11 jinak v sablone")), out
     yield "konflikt nechá projekt, novou verzi uloží do zálohy a vypíše"
@@ -133,7 +133,7 @@ def pripady(koren):
     # 6. nevyřešený konflikt se při dalším spuštění hlásí znovu (uložená šablona se neposune)
     out = spust(s, p)
     assert cti(proj("web", "src", "styl.css")) == pred, out
-    assert "web/src/styl.css" in sekce(out, "Ke kontrole"), out
+    assert "web/src/styl.css" in sekce(out, "Na kontrolu"), out
     assert cti(proj(".skill_sablona", "web", "src", "styl.css")) == text(nove2), out
     yield "nevyřešený konflikt se hlásí znovu"
 
@@ -149,8 +149,8 @@ def pripady(koren):
     cekajici = proj(".skill_sablona", "cekajici.json")   # prázdný záznam se smaže
     assert not os.path.exists(cekajici) or "web/src/styl.css" not in cti(cekajici), out
     out = spust(s, p)
-    assert "web/src/styl.css" not in sekce(out, "Ke kontrole"), out
-    assert "web/src/styl.css" in sekce(out, "Sloučeno"), out
+    assert "web/src/styl.css" not in sekce(out, "Na kontrolu"), out
+    assert "web/src/styl.css" in sekce(out, "Zlúčené"), out
     assert cti(proj("web", "src", "styl.css")) == text(zmen(rucne, 14, "radek 15 sablona B")), out
     yield "--vyreseno uloží zaznamenaný návrh, novější šablona se pak sloučí"
 
@@ -160,10 +160,10 @@ def pripady(koren):
     zapis(sab("src", "uvod.astro"), text(zmen(RADKY, 17, "radek 18 novy")))
     out = spust(s, p, env={**os.environ, "PATH": os.path.dirname(sys.executable)})
     assert cti(proj("web", "src", "uvod.astro")) == text(vlastni_uvod), out
-    assert "web/src/uvod.astro" in sekce(out, "Ke kontrole"), out
+    assert "web/src/uvod.astro" in sekce(out, "Na kontrolu"), out
     out = spust(s, p)
     assert cti(proj("web", "src", "uvod.astro")) == text(zmen(vlastni_uvod, 17, "radek 18 novy")), out
-    assert "web/src/uvod.astro" in sekce(out, "Sloučeno"), out
+    assert "web/src/uvod.astro" in sekce(out, "Zlúčené"), out
     yield "bez gitu: soubor ke kontrole, s gitem se pak sloučí"
 
     # 8. soubor, který přidal uživatel i nová šablona → nechat uživatelův, verzi šablony do zálohy, hlásit i příště
@@ -172,7 +172,7 @@ def pripady(koren):
     for _ in range(2):
         out = spust(s, p)
         assert cti(proj("web", "src", "fotky.astro")) == "moje fotky\n", out
-        assert any(f.startswith("web/src/fotky.astro") for f in sekce(out, "Ke kontrole")), out
+        assert any(f.startswith("web/src/fotky.astro") for f in sekce(out, "Na kontrolu")), out
     nova = zalohy(p, "nova_sablona", "web", "src", "fotky.astro")
     assert nova and cti(nova[-1]) == "fotky ze sablony\n", out
     yield "nový soubor v šabloně i v projektu: zůstane uživatelův"
@@ -180,7 +180,7 @@ def pripady(koren):
     # 8b. --vyreseno u souboru přidaného projektem i šablonou
     spust(s, p, "--vyreseno", "web/src/fotky.astro")
     out = spust(s, p)
-    assert not any(f.startswith("web/src/fotky.astro") for f in sekce(out, "Ke kontrole")), out
+    assert not any(f.startswith("web/src/fotky.astro") for f in sekce(out, "Na kontrolu")), out
     assert cti(proj("web", "src", "fotky.astro")) == "moje fotky\n", out
     yield "--vyreseno u souboru přidaného projektem i šablonou"
 
@@ -188,11 +188,11 @@ def pripady(koren):
     os.remove(proj("web", "src", "uvod.astro"))
     out = spust(s, p)
     assert not os.path.exists(proj("web", "src", "uvod.astro")), out
-    assert "web/src/uvod.astro" in sekce(out, "Smazáno v projektu"), out
+    assert "web/src/uvod.astro" in sekce(out, "Zmazané v projekte"), out
     zapis(sab("src", "uvod.astro"), text(zmen(RADKY, 0, "radek 1 po smazani")))
     out = spust(s, p)
     assert not os.path.exists(proj("web", "src", "uvod.astro")), out
-    assert any(f.startswith("web/src/uvod.astro") for f in sekce(out, "Ke kontrole")), out
+    assert any(f.startswith("web/src/uvod.astro") for f in sekce(out, "Na kontrolu")), out
     nova = zalohy(p, "nova_sablona", "web", "src", "uvod.astro")
     assert nova and cti(nova[-1]) == text(zmen(RADKY, 0, "radek 1 po smazani")), out
     yield "smazaný soubor se nevrátí"
@@ -206,7 +206,7 @@ def pripady(koren):
         assert cti(proj("tools", "stary.py")) == "print('zrusim')\n", out
         assert os.path.isfile(proj(".skill_sablona", "tools", "stary.py")), out
         assert cti(proj("web", "src", "zrus.astro")) == text(zmen(RADKY, 4, "radek 5 vlastni")), out
-        assert {"tools/stary.py", "web/src/zrus.astro"} <= set(sekce(out, "Šablona už nemá")), out
+        assert {"tools/stary.py", "web/src/zrus.astro"} <= set(sekce(out, "Šablóna už nemá")), out
     assert not zalohy(p, "odstraneno"), out
     yield "soubor odstraněný ze šablony zůstane a hlásí se"
 
@@ -215,11 +215,11 @@ def pripady(koren):
     assert not os.path.exists(proj(".skill_sablona", "web", "src", "zrus.astro")), out
     assert not os.path.exists(proj(".skill_sablona", "tools", "stary.py")), out
     out = spust(s, p)
-    assert not set(sekce(out, "Šablona už nemá")) & {"tools/stary.py", "web/src/zrus.astro"}, out
+    assert not set(sekce(out, "Šablóna už nemá")) & {"tools/stary.py", "web/src/zrus.astro"}, out
     assert cti(proj("web", "src", "zrus.astro")) == text(zmen(RADKY, 4, "radek 5 vlastni")), out
     assert os.path.isfile(proj("tools", "stary.py")), out
     out = spust(s, p, "--vyreseno", "web/src/index.astro")
-    assert "není zaznamenaný" in out, out
+    assert "nie je zaznamenaný" in out, out
     yield "odstranění ze šablony se hlásí, dokud není vyřešené"
 
     # 10c. složka v projektu, kde má nová šablona soubor: nespadnout, nic nepřepsat, hlásit
@@ -229,7 +229,7 @@ def pripady(koren):
     out = spust(s, p)
     assert "POZOR" in out, out
     assert os.path.isfile(proj("web", "src", "slozka", "x.astro")), out
-    assert any(f.startswith("web/src/slozka") for f in sekce(out, "Ke kontrole")), out
+    assert any(f.startswith("web/src/slozka") for f in sekce(out, "Na kontrolu")), out
     yield "složka místo souboru se ohlásí"
 
     # 10d. přejmenování jen ve velikosti písmen (Windows, macOS): jeden soubor, nezapisovat dvakrát, hlásit
@@ -240,7 +240,7 @@ def pripady(koren):
         assert os.path.isfile(proj("web", "src", "mapa.astro")), out
         assert cti(proj("web", "src", "mapa.astro")) == text(RADKY), out
         assert os.path.isfile(proj(".skill_sablona", "web", "src", "mapa.astro")), out
-        assert any(f.lower().startswith("web/src/mapa.astro") for f in sekce(out, "Ke kontrole")), out
+        assert any(f.lower().startswith("web/src/mapa.astro") for f in sekce(out, "Na kontrolu")), out
         yield "přejmenování jen ve velikosti písmen se ohlásí"
     else:
         yield PRESKOCENO + "velikost písmen (souborový systém ji rozlišuje)"
@@ -250,7 +250,7 @@ def pripady(koren):
     zapis(sab("src", "index.astro"), text(zmen(RADKY, 5, "radek 6 novy")))
     out = spust(s, p)
     assert cti(proj("web", "src", "index.astro")) == text(zmen(RADKY, 5, "radek 6 novy")), out
-    assert "web/src/index.astro" in sekce(out, "Přepsáno"), out
+    assert "web/src/index.astro" in sekce(out, "Prepísané"), out
     yield "konce řádků CRLF se nepočítají jako vlastní úprava"
 
     # 12. starý projekt bez .skill_sablona/: přepsat jako dřív, ale zálohovat i tools/
@@ -261,7 +261,7 @@ def pripady(koren):
     assert cti(proj("tools", "nastroj.py")) == text(zmen(RADKY, 15, "radek 16 novy")), out
     zal = zalohy(p, "puvodni", "tools", "nastroj.py")
     assert zal and cti(zal[-1]) == text(zmen(RADKY, 3, "radek 4 vlastni")), out
-    assert "tools/nastroj.py" in sekce(out, "Přepsáno, původní verze"), out
+    assert "tools/nastroj.py" in sekce(out, "Prepísané, pôvodná verzia"), out
     assert os.path.isfile(proj(".skill_sablona", "tools", "nastroj.py"))
     yield "starý projekt bez uložené šablony: tools/ se zálohují"
 
@@ -274,7 +274,7 @@ def pripady(koren):
     zapis(sab("package-lock.json"), text(zmen(RADKY, 18, "radek 19 nova sablona")))
     out = spust(s, p)
     assert cti(proj("web", "package-lock.json")) == text(zmen(RADKY, 18, "radek 19 nova sablona")), out
-    assert not any("package-lock" in f for f in sekce(out, "Ke kontrole")), out
+    assert not any("package-lock" in f for f in sekce(out, "Na kontrolu")), out
     zal = zalohy(p, "puvodni", "web", "package-lock.json")
     assert zal and cti(zal[-1]) == text(zmen(RADKY, 5, "radek 6 od npm")), out
     yield "package-lock.json se neslučuje: nový ze šablony, starý v záloze"

@@ -51,11 +51,11 @@ try:
         ma("první pruh = 30 % z 2000 px (+ překryv)", 600 <= w <= 650 and h <= 1280 + 60, f"{w}x{h}")
 
     r = spust(tmp, "soubory", snimek, "--sloupce", "0.5,0.3")
-    ma("klesající hranice odmítne", r.returncode != 0 and "rostoucí" in (r.stderr + r.stdout), r.stderr)
+    ma("klesající hranice odmítne", r.returncode != 0 and "rastúce" in (r.stderr + r.stdout), r.stderr)
     r = spust(tmp, "soubory", snimek, "--sloupce", "1")
     ma("1 pruh odmítne", r.returncode != 0, r.stderr)
     r = spust(tmp, "aron", "x", "1", "9", "--sloupce", "3")
-    ma("víc než 4 snímky z archivu odmítne (nic nestahuje)", r.returncode != 0 and "nejvýš 4" in (r.stderr + r.stdout),
+    ma("víc než 4 snímky z archivu odmítne (nic nestahuje)", r.returncode != 0 and "najviac 4" in (r.stderr + r.stdout),
        r.stderr)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)

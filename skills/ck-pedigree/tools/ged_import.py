@@ -1,38 +1,42 @@
 #!/usr/bin/env python3
-"""Vytěží rodinný strom (GEDCOM .ged z MyHeritage, Geni, FamilySearch…) pro rodokmen.
+"""Vyťaží rodinný strom (GEDCOM .ged z MyHeritage, Geni, FamilySearch…) pre rodokmeň.
 
-Použití (z kořene projektu):
-  python3 -I tools/ged_import.py dokumenty/strom.ged                 -> seznam osob (id | jméno | narození)
-  python3 -I tools/ged_import.py dokumenty/strom.ged "Jméno Příjmení" -> předci této osoby s Kekulého čísly
-                                                                        (1 = ona, 2 = otec, 3 = matka…), všechny
-                                                                        události, poznámky a FRONTA ZÁPISŮ k vyhledání
-  … "Jméno Příjmení" --osoby   -> totéž jako kostra pro data/osoby.py (stav "fam", ke kontrole a doplnění);
-                                 u každé osoby i ged="@I…@" a uid (_UID) – vazba na tento strom pro pozdější
-                                 sloučení s MyHeritage (ged_export.py)
-  … "Jméno Příjmení" --ged-id [--zapsat]
-                              -> doplní vazbu do existujícího data/osoby.py (projekt, který strom importoval dřív):
-                                 projde strom od výchozí osoby, stejné Kekulé číslo = stejná osoba, ověří jméno
-                                 a rok narození; vypíše shody a neshody. S --zapsat shody zapíše (zapis.py ged).
+Použitie (z koreňa projektu):
+  python3 -I tools/ged_import.py dokumenty/strom.ged                   -> zoznam osôb (id | meno | narodenie)
+  python3 -I tools/ged_import.py dokumenty/strom.ged "Meno Priezvisko" -> predkovia tejto osoby s Kekulého číslami
+                                                                          (1 = ona, 2 = otec, 3 = matka…), všetky
+                                                                          udalosti, poznámky a PORADOVNÍK ZÁPISOV na hľadanie
+  … "Meno Priezvisko" --osoby  -> to isté ako kostra pre data/osoby.py (stav "fam", na kontrolu a doplnenie);
+                                 pri každej osobe aj ged="@I…@" a uid (_UID) – väzba na tento strom pre neskoršie
+                                 zlúčenie s MyHeritage (ged_export.py)
+  … "Meno Priezvisko" --ged-id [--zapsat]
+                              -> doplní väzbu do existujúceho data/osoby.py (projekt, ktorý strom importoval skôr):
+                                 prejde strom od východiskovej osoby, rovnaké Kekulého číslo = rovnaká osoba, overí meno
+                                 a rok narodenia; vypíše zhody a nezhody. S --zapsat zhody zapíše (zapis.py ged).
 
-Fronta zápisů: u každého předka nejmladší známá událost s místem (úmrtí, pak sňatek, pak narození) –
-úmrtní a oddací zápisy uvádějí datum a místo narození i rodiče, proto se hledá od nejmladšího zápisu.
-E-maily a adresy ze stromu se nevypisují.
-Kódování: UTF-8; starší soubory s hlavičkou „1 CHAR ANSI“ (Brother's Keeper) se čtou jako Windows-1250 a česká data
-(„SRPEN 1945“, „PODZIM 1951“, „1926 NEBO 1927“, „11.11.1934“) se převedou na tvar „8. 1945“, „podzim 1951“…
+Poradovník zápisov: pri každom predkovi najmladšia známa udalosť s miestom (úmrtie, potom sobáš, potom narodenie) –
+úmrtné a sobášne zápisy uvádzajú dátum a miesto narodenia aj rodičov, preto sa hľadá od najmladšieho zápisu.
+E-maily a adresy zo stromu sa nevypisujú.
+Kódovanie: UTF-8; staršie súbory s hlavičkou „1 CHAR ANSI“ (Brother's Keeper) sa čítajú ako Windows-1250 a české
+aj slovenské dátumy („SRPEN 1945“, „PODZIM 1951“, „1926 NEBO 1927“, „AUGUST 1945“, „JESEŇ 1951“, „11.11.1934“)
+sa prevedú na tvar „8. 1945“, „jeseň 1951“, „1926 alebo 1927“…
 """
 import datetime, os, re, sys, unicodedata
 # Modul jde i importovat (read() používají ged_export.py a testy) – nápověda a nastavení výstupu jsou proto v main().
 
-EVENTS = {"BIRT": "*", "CHR": "* (křest)", "DEAT": "†", "BURI": "† (pohřeb)", "MARR": "×"}
+EVENTS = {"BIRT": "*", "CHR": "* (krst)", "DEAT": "†", "BURI": "† (pohreb)", "MARR": "×"}
 MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
 # česká data z Brother's Keeperu („SRPEN 1945“, „PODZIM 1951“, „1926 NEBO 1927“, „ASI 1930“, „11.11.1934“)
 CZ_MONTHS = {m: i for i, m in enumerate("LEDEN ÚNOR BŘEZEN DUBEN KVĚTEN ČERVEN ČERVENEC SRPEN ZÁŘÍ ŘÍJEN LISTOPAD PROSINEC".split(), 1)}
-CZ_WORDS = {"JARO": "jaro", "LÉTO": "léto", "PODZIM": "podzim", "ZIMA": "zima", "NEBO": "nebo", "ASI": "asi",
-            "OKOLO": "asi", "PŘED": "před", "PO": "po", "MEZI": "mezi", "A": "a"}
+CZ_MONTHS.update({m: i for i, m in enumerate("JANUÁR FEBRUÁR MAREC APRÍL MÁJ JÚN JÚL AUGUST SEPTEMBER OKTÓBER NOVEMBER "
+                                             "DECEMBER".split(), 1)})
+CZ_WORDS = {"JARO": "jar", "LÉTO": "leto", "PODZIM": "jeseň", "ZIMA": "zima", "NEBO": "alebo", "ASI": "asi",
+            "OKOLO": "asi", "PŘED": "pred", "PO": "po", "MEZI": "medzi", "A": "a",
+            "JAR": "jar", "LETO": "leto", "JESEŇ": "jeseň", "ALEBO": "alebo", "PRED": "pred", "MEDZI": "medzi"}
 
 
 def decode(data):
-    """UTF-8, a když soubor UTF-8 není a hlavička říká „1 CHAR ANSI“ (Brother's Keeper aj.), pak Windows-1250."""
+    """UTF-8, a keď súbor UTF-8 nie je a hlavička hovorí „1 CHAR ANSI“ (Brother's Keeper a i.), potom Windows-1250."""
     # CONC spojit už v bajtech: MyHeritage dělí dlouhé řádky i uprostřed vícebajtového znaku UTF-8 („č“ → „��“)
     if data[:2] in (b"\xff\xfe", b"\xfe\xff"):   # UTF-16 („1 CHAR UNICODE“, starší Family Tree Maker, Legacy…)
         data = data.decode("utf-16").encode("utf-8")
@@ -46,7 +50,7 @@ def decode(data):
     if char in ("ANSI", "WINDOWS-1250", "CP1250"):
         return data.decode("cp1250", "replace")
     if char == "ANSEL":
-        print("POZOR: strom je v kódování ANSEL – čeština může být rozbitá; vyexportuj ho znovu v UTF-8.", file=sys.stderr)
+        print("POZOR: strom je v kódovaní ANSEL – diakritika môže byť rozbitá; vyexportuj ho znova v UTF-8.", file=sys.stderr)
     return data.decode("utf-8", "replace")
 
 
@@ -88,10 +92,10 @@ def first(node, tag, default=""):
 
 
 def cz_date(d):
-    """'14 FEB 1890' -> '14. 2. 1890', 'ABT 1850' -> 'asi 1850'."""
+    """'14 FEB 1890' -> '14. 2. 1890', 'ABT 1850' -> 'asi 1850', 'BEF 1850' -> 'pred 1850'."""
     d = d.strip()
     pre = ""
-    for k, v in (("ABT", "asi "), ("EST", "asi "), ("CAL", "asi "), ("BEF", "před "), ("AFT", "po "), ("BET", "mezi ")):
+    for k, v in (("ABT", "asi "), ("EST", "asi "), ("CAL", "asi "), ("BEF", "pred "), ("AFT", "po "), ("BET", "medzi ")):
         if d.startswith(k):
             pre, d = v, d[len(k):].strip()
     d = d.replace(" AND ", " a ")
@@ -112,7 +116,7 @@ def year(d):
 
 def name(ind):
     n = first(ind, "NAME").replace("/", "").strip()
-    return re.sub(r"\s+", " ", n) or "(beze jména)"
+    return re.sub(r"\s+", " ", n) or "(bez mena)"
 
 
 def events(ind, recs):
@@ -143,7 +147,7 @@ def parents(ind, recs):
 
 
 def ancestors(recs, start):
-    """Předci výchozí osoby s Kekulého čísly {1: osoba, 2: otec, 3: matka, …}."""
+    """Predkovia východiskovej osoby s Kekulého číslami {1: osoba, 2: otec, 3: matka, …}."""
     tree, todo = {1: start}, [1]
     while todo:
         k = todo.pop(0)
@@ -155,8 +159,8 @@ def ancestors(recs, start):
                     linie.append(tree[j]["_id"])
                     j //= 2
                 if p["_id"] in linie:   # chyba ve stromu: osoba je sama sobě předkem → nekonečná smyčka
-                    print(f"POZOR: smyčka ve stromu – {name(p)} je zapsaný jako vlastní předek (chyba ve stromu, "
-                          "zkontroluj s rodinou); tuhle větev dál nesleduji.", file=sys.stderr)
+                    print(f"POZOR: slučka v strome – {name(p)} je zapísaný ako vlastný predok (chyba v strome, "
+                          "skontroluj s rodinou); túto vetvu ďalej nesledujem.", file=sys.stderr)
                     continue
                 tree[kk] = p
                 todo.append(kk)
@@ -167,9 +171,9 @@ def find(recs, query):
     q = query.lower().split()
     hits = [r for r in recs.values() if r["_type"] == "INDI" and all(w in name(r).lower() for w in q)]
     if not hits:
-        sys.exit(f"Osoba „{query}“ ve stromu není. Spusť bez jména pro seznam osob.")
+        sys.exit(f"Osoba „{query}“ v strome nie je. Spusti bez mena pre zoznam osôb.")
     if len(hits) > 1:
-        print("Víc osob odpovídá, použij id místo jména:", file=sys.stderr)
+        print("Viac osôb zodpovedá, použi id namiesto mena:", file=sys.stderr)
         for h in hits:
             print(f"  {h['_id']} | {name(h)}", file=sys.stderr)
         sys.exit(1)
@@ -177,7 +181,7 @@ def find(recs, query):
 
 
 def tokens(text, keep_brackets=False):
-    """Slova jména bez diakritiky, malými písmeny, bez „?“; text v závorkách jen s keep_brackets."""
+    """Slová mena bez diakritiky, malými písmenami, bez „?“; text v zátvorkách len s keep_brackets."""
     text = text or ""
     text = unicodedata.normalize("NFD", text if keep_brackets else re.sub(r"\([^)]*\)", " ", text))
     text = "".join(c for c in text if not unicodedata.combining(c)).casefold()
@@ -185,9 +189,9 @@ def tokens(text, keep_brackets=False):
 
 
 def same_name(project_name, tree_name, married=()):
-    """Shoda: první křestní jméno a příjmení z projektu jsou ve jménu ve stromu (strom má navíc druhá jména…).
-    Příjmení se porovná podle začátku (Novák × Nováková, Dvořák × Dvořáková); married = příjmení po sňatku
-    z faktu „provd. Nováková“ (strom ženu často vede pod ním)."""
+    """Zhoda: prvé krstné meno a priezvisko z projektu sú v mene v strome (strom má navyše druhé mená…).
+    Priezvisko sa porovná podľa začiatku (Novák × Nováková, Dvořák × Dvořáková); married = priezviská po sobáši
+    z faktu „provd. Nováková“ alebo „vyd. Nováková“ (strom ženu často vedie pod ním)."""
     a = tokens(project_name)
     alt = [w for w in tokens(project_name, True) if w not in a]   # „Martin Novák (Vopat)“ – druhé příjmení v závorce
     if len(a) >= 2 and any(same_name(f"{a[0]} {m}", tree_name) for m in [*married, *alt]):
@@ -204,13 +208,13 @@ def same_name(project_name, tree_name, married=()):
 
 
 def ged_id(recs, tree, write):
-    """Vazba existujícího data/osoby.py na strom: stejné Kekulé číslo = stejná osoba, ověří jméno a rok narození."""
+    """Väzba existujúceho data/osoby.py na strom: rovnaké Kekulého číslo = rovnaká osoba, overí meno a rok narodenia."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ns = {}
     try:
         exec(open(os.path.join(root, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)
     except Exception as e:  # noqa: BLE001
-        sys.exit(f"data/osoby.py nejde načíst ({e}) – oprav ho nejdřív.")
+        sys.exit(f"data/osoby.py nejde načítať ({e}) – najprv ho oprav.")
     P, SAME = ns.get("P", {}), ns.get("SAME", {})
     ok, bad, have, conflict = [], [], [], []
     for k in sorted(P):
@@ -222,7 +226,7 @@ def ged_id(recs, tree, write):
         py = next((int(m) for m in re.findall(r"\b(\d{4})\b", str(p.get("y", "")) + " " + " ".join(
             f for f in p.get("f", []) if str(f).lstrip().startswith("*")))), None)
         row = (k, p.get("n", ""), name(ind), gid, uid, py, by)
-        married = [m for f in p.get("f", []) for m in re.findall(r"provd\.\s+(\S+)", str(f))]
+        married = [m for f in p.get("f", []) for m in re.findall(r"(?:provd|vyd)\.\s+(\S+)", str(f))]
         if p.get("ged"):
             (have if p["ged"] == gid else conflict).append(row)
         elif not same_name(p.get("n", ""), name(ind), married) or (py and by and abs(py - by) > 1):
@@ -230,27 +234,27 @@ def ged_id(recs, tree, write):
         else:
             ok.append(row)
     fmt = lambda r: f"  {r[0]:>4} {r[1]} ({r[5] or '?'}) ↔ {r[3]} {r[2]} ({r[6] or '?'})"
-    print(f"Shoda ({len(ok)}):")
+    print(f"Zhoda ({len(ok)}):")
     for r in ok:
         print(fmt(r))
     if bad:
-        print(f"\nNESEDÍ – jméno nebo rok narození se liší o víc než rok, nezapisuji ({len(bad)}); ověř a případně"
-              " zapiš ručně: zapis.py ged <číslo> <@I…@> [<uid>]")
+        print(f"\nNESEDÍ – meno alebo rok narodenia sa líši o viac ako rok, nezapisujem ({len(bad)}); over a prípadne"
+              " zapíš ručne: zapis.py ged <číslo> <@I…@> [<uid>]")
         for r in bad:
             print(fmt(r))
     if conflict:
-        print(f"\nJINÉ ID – osoba už má ged, ale strom má na tomto místě jinou osobu ({len(conflict)}); nic neměním:")
+        print(f"\nINÉ ID – osoba už má ged, ale strom má na tomto mieste inú osobu ({len(conflict)}); nič nemením:")
         for r in conflict:
-            print(fmt(r) + f"  (v datech {P[r[0]]['ged']})")
+            print(fmt(r) + f"  (v dátach {P[r[0]]['ged']})")
     if have:
-        print(f"\nUž mají správné ged: {len(have)}")
+        print(f"\nUž majú správne ged: {len(have)}")
     rest = [k for k in P if k not in SAME and k not in tree and not P[k].get("ged")]
     if rest:
-        print(f"\nNejsou ve stromu (nově zjištění předci, při sloučení budou nové osoby): {len(rest)} – "
+        print(f"\nNie sú v strome (novo zistení predkovia, pri zlúčení budú nové osoby): {len(rest)} – "
               + ", ".join(str(k) for k in sorted(rest)[:30]) + (" …" if len(rest) > 30 else ""))
     if not write:
         if ok:
-            print("\nZapsat shody: totéž s --zapsat.")
+            print("\nZapísať zhody: to isté s --zapsat.")
         return
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import zapis
@@ -313,17 +317,17 @@ def main():
             hit = [e for e in dated if e[0] == pref and e[2]]
             if hit:
                 t, d, p = max(hit, key=lambda e: year(e[1]) or 0)
-                queue.append((k, name(ind), {"DEAT": "úmrtí", "BURI": "úmrtí", "MARR": "sňatek"}.get(t, "narození"), d, p))
+                queue.append((k, name(ind), {"DEAT": "úmrtie", "BURI": "úmrtie", "MARR": "sobáš"}.get(t, "narodenie"), d, p))
                 break
     if as_py:
         print("}")
         return
-    print("\nFRONTA ZÁPISŮ (nejmladší známá událost s místem; lhůty pro archiv: narození 100, sňatky 75, úmrtí 30 let):")
+    print("\nPORADOVNÍK ZÁPISOV (najmladšia známa udalosť s miestom; lehoty pre archív: narodenie 100, sobáše 75, úmrtia 30 rokov):")
     now = datetime.date.today().year
     for k, n, what, d, p in queue:
         y = year(d)
-        limit = {"úmrtí": 30, "sňatek": 75}.get(what, 100)
-        where = "" if not y else ("  → matriky online" if now - y > limit else "  → zatím jen matriční úřad (lhůta)")
+        limit = {"úmrtie": 30, "sobáš": 75}.get(what, 100)
+        where = "" if not y else ("  → matriky online" if now - y > limit else "  → zatiaľ len matričný úrad (lehota)")
         print(f"  {k:>4} {n}: {what} {d} {p}".rstrip() + where)
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""ANNO (Rakouská národní knihovna) – fulltext v novinách 1700–1950. Jen REST API, bez prohlížeče.
-Volitelně ANNO_TITLE=<zkratka listu>[,<další>] omezí hledání na tyto listy (zkratka = písmena v docId: ANNO_ptb… = ptb).
---ztraty = jen seznamy ztrát 1914–1919: vll (Verlustliste), vlv (abecední rejstřík), nvv (Nachrichten über Verwundete).
+"""ANNO (Rakúska národná knižnica) – fulltext v novinách 1700–1950. Len REST API, bez prehliadača.
+Voliteľne ANNO_TITLE=<skratka listu>[,<ďalšia>] obmedzí hľadanie na tieto listy (skratka = písmená v docId: ANNO_ptb… = ptb).
+--ztraty = len zoznamy strát 1914–1919: vll (Verlustliste), vlv (abecedný register), nvv (Nachrichten über Verwundete).
 Usage: anno.py "TEXT QUERY" [yearFrom] [yearTo] [maxpages] [--snip] [--ztraty]
 API: GET https://anno.onb.ac.at/anno-suche/rest/search/complex?text=..&dateFrom=YYYY&dateTo=YYYY&from=1&facets=true
      GET https://anno.onb.ac.at/anno-suche/rest/search/snippet?documentId=<docId>&query=<textQuery>
@@ -28,7 +28,7 @@ def hledej(q, yf, yt, maxp, snip, titul=None):
         if yt: prm['dateTo']=yt
         if titul: prm['selectedFilters']='title:'+titul   # parametr title= ANNO nezná (vrací 0)
         d=get('complex',prm)
-        if p==0: print('TOTAL',d.get('totalHits'),'|',d.get('textQuery'),'|',titul or 'všechny listy')
+        if p==0: print('TOTAL',d.get('totalHits'),'|',d.get('textQuery'),'|',titul or 'všetky listy')
         for doc in d.get('documents',[]):
             print('-',doc['docId'],'|',doc['displayTitle'],'| hits',doc.get('totalHitsInDoc'),'|',doc['openUrl'])
             if snip:

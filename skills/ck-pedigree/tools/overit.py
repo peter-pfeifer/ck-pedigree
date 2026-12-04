@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Ověření čtení (např. po pomocníkovi): výřez zápisu rozdělený na dvě poloviny 1900 px.
-Použití: overit.py <snímek.jpg> x0,y0,x1,y1 <prefix> [v] [--kontrast]  (v = dělit vodorovně; --kontrast = vybledlý zápis)
+"""Overenie čítania (napr. po pomocníkovi): výrez zápisu rozdelený na dve polovice 1900 px.
+Použitie: overit.py <snímka.jpg> x0,y0,x1,y1 <prefix> [v] [--kontrast]  (v = deliť vodorovne; --kontrast = vyblednutý zápis)
 """
 import os,sys,subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepridá priečinok nástroja
@@ -16,7 +16,7 @@ f,box,pre=A[0:3]; mode=A[3] if len(A)>3 else 'h'
 if MAGICK is None: IM=obrazky.otvor(f,otoc=False); W,H=IM.size
 else: W,H=map(int,subprocess.run([MAGICK,f+'[0]','-format','%w %h','info:'],capture_output=True,text=True).stdout.split())
 x0,y0,x1,y1=map(float,box.split(','))
-if not (0<=x0<x1<=1 and 0<=y0<y1<=1): sys.exit(f'Oblast {box} musí být zlomky 0..1 (x0 < x1, y0 < y1), ne pixely.')
+if not (0<=x0<x1<=1 and 0<=y0<y1<=1): sys.exit(f'Oblasť {box} musia byť zlomky 0..1 (x0 < x1, y0 < y1), nie pixely.')
 if mode=='v': ym=(y0+y1)/2; parts=[(x0,y0,x1,ym+0.02),(x0,ym-0.02,x1,y1)]
 else: xm=(x0+x1)/2; parts=[(x0,y0,xm+0.02,y1),(xm-0.02,y0,x1,y1)]
 os.makedirs(os.path.dirname(os.path.abspath(pre)),exist_ok=True)  # výstupní složka (pracovni/overeni/…) nemusí existovat

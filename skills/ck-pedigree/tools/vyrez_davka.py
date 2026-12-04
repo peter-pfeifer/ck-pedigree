@@ -36,6 +36,11 @@ PY = [sys.executable, "-I", "-X", "utf8"]
 MONTAZ = os.path.join(ROOT, "pracovni", "vyrezy_montaz.jpg")
 
 
+def tvar(n, jeden, dva_styri, pat):
+    """Slovenský tvar podľa počtu: 1 položka, 2–4 položky, 5 (a 0) položiek."""
+    return jeden if n == 1 else dva_styri if 2 <= n <= 4 else pat
+
+
 def zlomky(o, kde):
     if not (isinstance(o, (list, tuple)) and len(o) == 4 and all(isinstance(x, (int, float)) for x in o)
             and 0 <= o[0] < o[2] <= 1 and 0 <= o[1] < o[3] <= 1):
@@ -147,7 +152,7 @@ def main():
             casti = p.get("casti") or [p]
             print(f"  {p['klic']}: " + " + ".join(f"{c['snimek']} {c.get('oblast') or 'celá strana'}" for c in casti)
                   + f", rámčeky {len(p.get('ramceky') or []) or ('po častiach' if p.get('casti') else 'celý výrez')}")
-        print(f"Skúšobný beh – {len(polozky)} položiek v poriadku, nič som neurobil.")
+        print(f"Skúšobný beh – {len(polozky)} {tvar(len(polozky), 'položka', 'položky', 'položiek')} v poriadku, nič som neurobil.")
         return 0
     magick = obrazky.nastroj()   # bez ImageMagicku zabezpečí Pillow (prípadne sa spustí znova v .venv-obrazky)
     if magick is not None and any(p.get("casti") for p in polozky):
@@ -156,7 +161,7 @@ def main():
     for p in polozky:
         if p.get("casti"):
             boxy = poskladaj(p)
-            print(f"uloženo: zdroje/{p['klic']}.jpg a vyrezy/{p['klic']}.jpg ({len(p['casti'])} časti)")
+            print(f"uložené: zdroje/{p['klic']}.jpg a vyrezy/{p['klic']}.jpg ({len(p['casti'])} {tvar(len(p['casti']), 'časť', 'časti', 'častí')})")
         else:
             prikaz = PY + [os.path.join(TOOLS, "vyrez.py"), os.path.join(ROOT, p["snimek"]), p["klic"]]
             if p.get("oblast"):
@@ -178,7 +183,7 @@ def main():
             sys.exit(f"{p['klic']}: ramecek.py zlyhal – {(r.stdout + r.stderr).strip()[-400:]}\nHotové: {', '.join(hotove) or 'nič'}.")
         hotove.append(p["klic"])
     m = montaz(hotove)
-    print(f"Hotovo: {len(hotove)} výrezov s rámčekmi."
+    print(f"Hotovo: {len(hotove)} {tvar(len(hotove), 'výrez', 'výrezy', 'výrezov')} s rámčekmi."
           + (f" Skontroluj montáž {os.path.relpath(m, ROOT)} (každý náhľad s rámčekom)." if m else ""))
     return 0
 

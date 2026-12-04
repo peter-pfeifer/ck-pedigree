@@ -548,7 +548,7 @@ def main(argv=None):
             print(f"  {men if j == 0 else ''}\n      {uryvok(t, oa, ob, zvyr)}" if j == 0
                   else f"      {uryvok(t, oa, ob, zvyr)}")
         if len(nal) > 3:
-            print(f"      (+{len(nal) - 3} ďalších výskytov v tejto položke)")
+            print(f"      (+{pocet(len(nal) - 3, 'ďalší výskyt', 'ďalšie výskyty', 'ďalších výskytov')} v tejto položke)")
 
     print()
     if vysledky:
@@ -562,7 +562,8 @@ def main(argv=None):
             for i, (f, m) in enumerate(skryte.items()):
                 if i == 30:
                     zvysok = list(skryte.values())[30:]
-                    print(f"  … a ďalšie súbory: {len(zvysok)} ({sum(len(x) for x in zvysok)} položiek) – --vsetko")
+                    print(f"  … a ďalšie súbory: {len(zvysok)} "
+                          f"({pocet(sum(len(x) for x in zvysok), 'položka', 'položky', 'položiek')}) – --vsetko")
                     break
                 m = list(dict.fromkeys(m))
                 print(f"  {f}: " + ", ".join(m[:10]) + (f" … (+{len(m) - 10})" if len(m) > 10 else ""))

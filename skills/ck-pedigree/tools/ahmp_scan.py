@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Matriky AHMP (Praha) – stáhne snímek slepením dlaždic Zoomify. Funguje jen se starým katalogem katalog.ahmp.cz,
-který archiv ukončuje 30. 11. 2026 (pak jen prohlížeč – reference/portaly.md, AHMP).
-Použití: ahmp_scan.py XID SCAN OUT.jpg [down] [x0,y0,x1,y1]   (down=0 plné rozlišení, 1 = poloviční…; oblast ve zlomcích)
-XID svazku vypíše ahmp_search.sh. Trvalý odkaz: https://katalog.ahmp.cz/pragapublica/permalink?xid=<XID>&scan=<N>
+"""Matriky AHMP (Praha) – stiahne snímku zlepením dlaždíc Zoomify. Funguje len so starým katalógom katalog.ahmp.cz,
+ktorý archív ukončuje 30. 11. 2026 (potom len prehliadač – reference/portaly.md, AHMP).
+Použitie: ahmp_scan.py XID SCAN OUT.jpg [down] [x0,y0,x1,y1]   (down=0 plné rozlíšenie, 1 = polovičné…; oblasť v zlomkoch)
+XID zväzku vypíše ahmp_search.sh. Trvalý odkaz: https://katalog.ahmp.cz/pragapublica/permalink?xid=<XID>&scan=<N>
 """
 import glob,shutil,sys,re,math,subprocess,urllib.request,os,tempfile
 if len(sys.argv) < 4 or sys.argv[1] in ("-h", "--help"):   # nápověda místo pádu
@@ -13,7 +13,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
         _s.reconfigure(encoding="utf-8", errors="replace")
 def magick():  # když ImageMagick chybí, skončí hned (před stahováním) srozumitelnou hláškou
     m=shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))),None) or (os.name!="nt" and shutil.which("convert"))  # IM6 bez magick; na Windows je convert.exe jiný program
-    if not m: sys.exit("Chybí ImageMagick (příkaz magick). Nainstaluj ho (macOS: brew install imagemagick, Windows: winget install ImageMagick.ImageMagick a restart Claude Code) a spusť nástroj znovu.")
+    if not m: sys.exit("Chýba ImageMagick (príkaz magick). Nainštaluj ho (macOS: brew install imagemagick, Windows: winget install ImageMagick.ImageMagick a reštart Claude Code) a spusti nástroj znova.")
     return m
 MAGICK=magick()
 xid,scan,out=sys.argv[1],int(sys.argv[2]),sys.argv[3]
@@ -24,7 +24,7 @@ def get(u):
     return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read()
 pl=get(f'https://katalog.ahmp.cz/pragapublica/permalink?xid={xid}&scan={scan}').decode('utf-8','replace')
 m=re.search(r'zoomifyImgPath = "([^"]+)"',pl)
-if not m: sys.exit("Starý katalog AHMP (katalog.ahmp.cz) skončil 30. 11. 2026. Matriky Prahy čti v Claude in Chrome v novém katalogu digi.ahmp.cz/pragapublica – snímek obrazovky přiblíženého zápisu nebo cache.py z-chromu (reference/portaly.md, AHMP).")
+if not m: sys.exit("Starý katalóg AHMP (katalog.ahmp.cz) skončil 30. 11. 2026. Matriky Prahy čítaj v Claude in Chrome v novom katalógu digi.ahmp.cz/pragapublica – snímka obrazovky priblíženého zápisu alebo cache.py z-chromu (reference/portaly.md, AHMP).")
 path=m.group(1)
 props=get(path+'/ImageProperties.xml').decode()
 W=int(re.search(r'WIDTH="(\d+)"',props).group(1)); H=int(re.search(r'HEIGHT="(\d+)"',props).group(1)); T=int(re.search(r'TILESIZE="(\d+)"',props).group(1))

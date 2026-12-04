@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Stažení snímku matriky z portálu ARON (SOA Zámrsk, aron.vychodoceskearchivy.cz).
+"""Stiahnutie snímky matriky z portálu ARON (SOA Zámrsk, aron.vychodoceskearchivy.cz).
 
-Použití:
+Použitie:
   aron_img.py <apu_id> <snimek> [uroven] [vystup.jpg] [x0,y0,x1,y1]
-      uroven: 0 = plné rozlišení, 1 = polovina (výchozí), 2 = čtvrtina
-      x0,y0,x1,y1: jen výřez (zlomky 0..1 celé stránky)
-      Stahuje celý sken jedním požadavkem (jako tlačítko „stáhnout“ v ARONu) a výřez i zmenšení dělá z disku;
-      sken se uloží do sdílené mezipaměti (tools/cache.py), další výřezy téže stránky už na archiv nejdou.
-      Když sken nejde stáhnout, vezme dlaždice (pomalejší, desítky požadavků).
-      Bez ImageMagicku (ck-pedigree): úroveň 0 bez výřezu uloží sken beze změny a nepotřebuje nic; zmenšení,
-      výřez a skládání dlaždic udělá knihovna Pillow (tools/obrazky.py – jako vyrez.py, případně ji jednorázově
-      nainstaluje do .venv-obrazky). Když nejde ani jedno, skončí hláškou dřív, než se na archiv cokoli pošle.
-  aron_img.py <apu_id> info          -> název svazku a počet snímků
-  aron_img.py <apu_id> link <n>      -> trvalý odkaz na snímek n v prohlížeči ARON (pole "odkaz" v zaznamy.json)
-  aron_img.py <apu_id> svazek        -> zapíše svazek do data/svazky.json (klíč = prvních 8 znaků apu_id)
+      uroven: 0 = plné rozlíšenie, 1 = polovica (predvolené), 2 = štvrtina
+      x0,y0,x1,y1: len výrez (zlomky 0..1 celej stránky)
+      Sťahuje celý sken jednou požiadavkou (ako tlačidlo „stáhnout“ v ARONe) a výrez aj zmenšenie robí z disku;
+      sken sa uloží do zdieľanej medzipamäte (tools/cache.py), ďalšie výrezy tej istej stránky už na archív nejdú.
+      Keď sa sken nedá stiahnuť, vezme dlaždice (pomalšie, desiatky požiadaviek).
+      Bez ImageMagicku (ck-pedigree): úroveň 0 bez výrezu uloží sken bez zmeny a nepotrebuje nič; zmenšenie,
+      výrez a skladanie dlaždíc urobí knižnica Pillow (tools/obrazky.py – ako vyrez.py, prípadne ju jednorazovo
+      nainštaluje do .venv-obrazky). Keď nejde ani jedno, skončí hláškou skôr, než sa na archív čokoľvek pošle.
+  aron_img.py <apu_id> info          -> názov zväzku a počet snímok
+  aron_img.py <apu_id> link <n>      -> trvalý odkaz na snímku n v prehliadači ARON (pole "odkaz" v zaznamy.json)
+  aron_img.py <apu_id> svazek        -> zapíše zväzok do data/svazky.json (kľúč = prvých 8 znakov apu_id)
 
-Popis svazků se ukládá do pracovni/.cache_aron/<apu_id>.json (ve složce projektu).
+Popis zväzkov sa ukladá do pracovni/.cache_aron/<apu_id>.json (v priečinku projektu).
 """
 import json, math, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.request
 import concurrent.futures as cf
@@ -36,7 +36,7 @@ SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0
 
 
 def rozmer_jpeg(data):
-    """(šířka, výška) z hlavičky JPEG (značka SOF) bez knihoven; None, když ji nenajde (není to JPEG, je poškozený)."""
+    """(šírka, výška) z hlavičky JPEG (značka SOF) bez knižníc; None, keď ju nenájde (nie je to JPEG, je poškodený)."""
     if data[:2] != b"\xff\xd8":
         return None
     i = 2
@@ -97,8 +97,8 @@ def tiles_by_order(vol):
 
 
 def fetch_image(dzi_url, level_offset=1, out="page.jpg", crop=None, nastroj="auto"):
-    """Snímek z dlaždic deepzoom. nastroj: cesta k ImageMagicku, None = Pillow, „auto“ = podle obrazky.nastroj()
-    (zjistí se ještě před prvním dotazem na archiv)."""
+    """Snímka z dlaždíc deepzoom. nastroj: cesta k ImageMagicku, None = Pillow, „auto“ = podľa obrazky.nastroj()
+    (zistí sa ešte pred prvým dopytom na archív)."""
     MAGICK = obrazky.nastroj() if nastroj == "auto" else nastroj
     dzi = ET.fromstring(get(dzi_url))
     ns = {"d": "http://schemas.microsoft.com/deepzoom/2009"}
@@ -157,8 +157,8 @@ def fetch_image(dzi_url, level_offset=1, out="page.jpg", crop=None, nastroj="aut
 
 
 def sloz_pillow(tmp, out, ts, ov, w, h, c0, r0, c1, r1):
-    """Totéž skládání dlaždic jako ImageMagick výše, knihovnou Pillow: každá dlaždice oříznutá na svou buňku ts × ts
-    (dlaždice s c > 0 / r > 0 má vlevo / nahoře navíc `ov` pixelů překryvu), pak vedle sebe a pod sebe."""
+    """To isté skladanie dlaždíc ako ImageMagick vyššie, knižnicou Pillow: každá dlaždica orezaná na svoju bunku ts × ts
+    (dlaždica s c > 0 / r > 0 má vľavo / hore navyše `ov` pixelov prekryvu), potom vedľa seba a pod seba."""
     from PIL import Image
     sirky = [min(ts, w - c * ts) for c in range(c0, c1 + 1)]
     vysky = [min(ts, h - r * ts) for r in range(r0, r1 + 1)]
@@ -179,7 +179,7 @@ def sloz_pillow(tmp, out, ts, ov, w, h, c0, r0, c1, r1):
 
 
 def sken(vol, n):
-    """Celý sken snímku n (soubor PUBLISHED) jedním požadavkem; None, když ve svazku není."""
+    """Celý sken snímky n (súbor PUBLISHED) jednou požiadavkou; None, keď vo zväzku nie je."""
     for dao in vol.get("digitalObjects", []):
         for f in dao.get("files", []):
             if f.get("type") == "PUBLISHED" and f.get("order") == n:
@@ -188,8 +188,8 @@ def sken(vol, n):
 
 
 def fetch_sken(url, level_offset=1, out="page.jpg", crop=None):
-    """Stáhne celý sken a z disku udělá výřez a zmenšení. Vrátí (out, (W, H)), nebo None (pak dlaždice).
-    Rozměry čte z hlavičky JPEG; výřez a zmenšení dělá cache.odvod (ImageMagick, nebo Pillow)."""
+    """Stiahne celý sken a z disku urobí výrez a zmenšenie. Vráti (out, (W, H)), alebo None (potom dlaždice).
+    Rozmery číta z hlavičky JPEG; výrez a zmenšenie robí cache.odvod (ImageMagick, alebo Pillow)."""
     data = get(url, binary=True)
     if cache.pripona(data) != ".jpg" or not cache.cely(data):
         return None
@@ -213,26 +213,26 @@ def fetch_sken(url, level_offset=1, out="page.jpg", crop=None):
 
 
 def bez_snimku(vol, tiles, n):
-    """Snímek n ve svazku není: srozumitelná hláška místo KeyError."""
+    """Snímka n vo zväzku nie je: zrozumiteľná hláška namiesto KeyError."""
     if not tiles:
-        sys.exit(f"Svazek „{vol.get('name', '')}“ nemá v ARONu zveřejněné snímky (scans: 0) – zkus jiný svazek fary "
-                 "(bývá i samostatný rejstřík nebo druhopis), nebo ho najdi v prohlížeči ARON.")
-    sys.exit(f"Snímek {n} ve svazku není – svazek má snímky {min(tiles)}–{max(tiles)} (aron_img.py <apu_id> info).")
+        sys.exit(f"Zväzok „{vol.get('name', '')}“ nemá v ARONe zverejnené snímky (scans: 0) – skús iný zväzok farnosti "
+                 "(býva aj samostatný register alebo druhopis), alebo ho nájdi v prehliadači ARON.")
+    sys.exit(f"Snímka {n} vo zväzku nie je – zväzok má snímky {min(tiles)}–{max(tiles)} (aron_img.py <apu_id> info).")
 
 
 SIT = (urllib.error.URLError, ssl.SSLError, ConnectionError, TimeoutError)   # chyby sítě (ne místních souborů)
 
 
 def chyba_archivu(e):
-    """Výpadek na straně ARONu (certifikát, jiná stránka místo snímku, server neodpovídá): hláška místo tracebacku."""
+    """Výpadok na strane ARONu (certifikát, iná stránka namiesto snímky, server neodpovedá): hláška namiesto tracebacku."""
     duvod = getattr(e, "reason", e)
     if isinstance(duvod, ssl.SSLError) or isinstance(e, ET.ParseError):
-        sys.exit("ARON: obrázkový server má neplatný certifikát nebo místo snímku vrací jinou stránku – chyba na straně "
-                 f"archivu ({type(duvod).__name__}). Zkus to později; info a link fungují dál, svazky jde plánovat. "
-                 "Kontrolu certifikátu nevypínej.")
+        sys.exit("ARON: obrázkový server má neplatný certifikát alebo namiesto snímky vracia inú stránku – chyba na strane "
+                 f"archívu ({type(duvod).__name__}). Skús to neskôr; info a link fungujú ďalej, zväzky sa dajú plánovať. "
+                 "Kontrolu certifikátu nevypínaj.")
     if isinstance(e, urllib.error.HTTPError):
-        sys.exit(f"ARON vrátil chybu HTTP {e.code} – chyba na straně archivu, zkus to později.")
-    sys.exit(f"ARON neodpovídá ({duvod}) – zkus to později.")
+        sys.exit(f"ARON vrátil chybu HTTP {e.code} – chyba na strane archívu, skús to neskôr.")
+    sys.exit(f"ARON neodpovedá ({duvod}) – skús to neskôr.")
 
 
 BEZ_SKENU = "RODOKMEN_ARON_BEZ_SKENU"   # nástroj spuštěný znovu v .venv-obrazky už celý sken nezkouší (nešel)
@@ -246,8 +246,8 @@ def main():
         vol = volume(apu)
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            sys.exit(f"Svazek {apu} v ARONu není (HTTP 404) – zkontroluj apu_id (celé id z aron_search.py); "
-                     "některé svazky z hledání ARON samotný nezveřejňuje, zkus jiný svazek fary.")
+            sys.exit(f"Zväzok {apu} v ARONe nie je (HTTP 404) – skontroluj apu_id (celé id z aron_search.py); "
+                     "niektoré zväzky z hľadania ARON samotný nezverejňuje, skús iný zväzok farnosti.")
         chyba_archivu(e)
     except SIT + (ValueError,) as e:
         chyba_archivu(e)
@@ -294,7 +294,7 @@ def main():
         except SIT:
             vysledek = None
         if not vysledek:
-            print("Celý sken nejde stáhnout – zkouším dlaždice (pomalejší).", file=sys.stderr)
+            print("Celý sken sa nedá stiahnuť – skúšam dlaždice (pomalšie).", file=sys.stderr)
     if not vysledek and nastroj == "auto":
         os.environ[BEZ_SKENU] = "1"   # dlaždice se skládají – kdyby se nástroj spustil znovu s Pillow, sken už nezkoušet
         nastroj = obrazky.nastroj()

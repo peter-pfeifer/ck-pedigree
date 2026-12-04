@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Hledání svazků na portálu ARON (SOA Zámrsk, fond Sbírka matrik Východočeského kraje).
-Použití: aron_search.py "<text v popisu, např. obec>" [filtr názvu fondu] [max]
-  Víc slov oddělených čárkou musí být v popisu všechna: "Vinice,Hořice" = Vinice ve farnosti Hořice
-  (stejnojmenných obcí bývá víc – výsledky jsou proto seřazené podle farnosti / první obce v popisu).
-Vypíše: apu_id | signatura, druh a roky | popis (obce, které svazek pokrývá).
-Vypisuje i svazky bez snímků (hlavně 20. století) – jestli je svazek online, ukáže `aron_img.py <apu_id> info` (scans: 0 = není)."""
+"""Hľadanie zväzkov na portáli ARON (SOA Zámrsk, fond Sbírka matrik Východočeského kraje).
+Použitie: aron_search.py "<text v popise, napr. obec>" [filter názvu fondu] [max]
+  Viac slov oddelených čiarkou musí byť v popise všetky: "Vinice,Hořice" = Vinice vo farnosti Hořice
+  (rovnomenných obcí býva viac – výsledky sú preto zoradené podľa farnosti / prvej obce v popise).
+Vypíše: apu_id | signatúra, druh a roky | popis (obce, ktoré zväzok pokrýva).
+Vypisuje aj zväzky bez snímok (hlavne 20. storočie) – či je zväzok online, ukáže `aron_img.py <apu_id> info` (scans: 0 = nie je)."""
 import json, re, sys, time, urllib.request
 if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):   # nápověda místo pádu
     sys.exit(__doc__.strip())
@@ -43,7 +43,7 @@ def search(desc, name="Sbírka matrik Východočeského kraje", maxn=500):
             return out, d.get("count")
 
 def place(desc):
-    """Řadicí klíč: popis bez úvodního druhu knihy („římskokatolická matrika NAROZENÝCH, …“), tj. od farnosti / první obce."""
+    """Kľúč na zoradenie: popis bez úvodného druhu knihy („římskokatolická matrika NAROZENÝCH, …“), t. j. od farnosti / prvej obce."""
     parts = (desc or "").split(", ")
     while parts and re.search(r"matrika|index", parts[0]):
         parts.pop(0)
@@ -57,7 +57,7 @@ if __name__ == "__main__":
     print("count", cnt)
     if cnt:   # ck-pedigree: index hľadania vracia aj zväzky, ktoré ARON medzitým zrušil (/apu/<id> → HTTP 404)
         print("pozn.: index môže obsahovať zrušené zväzky – pred čítaním over `aron_img.py <apu> info` "
-              "(„v ARONu není“ = zväzok zmizol; zapíš do plánu „skúsiť neskôr“).")
+              "(„v ARONe nie je“ = zväzok zmizol; zapíš do plánu „skúsiť neskôr“).")
     for i in sorted(items, key=lambda i: (place(i.get("description")), i["name"])):
         n = i["name"].split(": ", 1)[-1]
         print(i["id"], "|", n.replace("Sbírka matrik Východočeského kraje, ", ""), "|", (i.get("description") or "")[:220])

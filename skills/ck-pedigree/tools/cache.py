@@ -1,36 +1,36 @@
 #!/usr/bin/env python3
-"""Sdílená mezipaměť obrázků z archivů – každý obrázek (snímek, dlaždice) se z archivu stáhne jen jednou.
+"""Zdieľaná medzipamäť obrázkov z archívov – každý obrázok (snímka, dlaždica) sa z archívu stiahne len raz.
 
-Ukládá ji brzda tools/slusne.py: každý obrázek stažený přes brzdu (nástroje, vlastní skripty, pomocníci) se uloží
-podle adresy a příště se vezme z disku bez dotazu na archiv. Z adresy se před uložením odstraní jen části, které
-obsah nemění (;jsessionid=, PHPSESSID, pojistky proti mezipaměti typu _=1793… nebo &1793…, utm_…); neznámé
-parametry zůstávají – raději stáhnout znovu, než vrátit cizí snímek. Ukládá se jen úspěšná odpověď, která je
-opravdu celý obrázek: sedí délka ze serveru a soubor má značku konce (přerušené stažení se neuloží, zkrácený
-uložený snímek se smaže a stáhne znovu). Porta fontium a eBadatelna dělají výřez a náhled z uloženého celého
-snímku bez sítě.
+Ukladá ju brzda tools/slusne.py: každý obrázok stiahnutý cez brzdu (nástroje, vlastné skripty, pomocníci) sa uloží
+podľa adresy a nabudúce sa vezme z disku bez dopytu na archív. Z adresy sa pred uložením odstránia len časti, ktoré
+obsah nemenia (;jsessionid=, PHPSESSID, poistky proti medzipamäti typu _=1793… alebo &1793…, utm_…); neznáme
+parametre zostávajú – radšej stiahnuť znova, než vrátiť cudziu snímku. Ukladá sa len úspešná odpoveď, ktorá je
+naozaj celý obrázok: sedí dĺžka zo servera a súbor má značku konca (prerušené sťahovanie sa neuloží, skrátená
+uložená snímka sa zmaže a stiahne znova). Porta fontium a eBadatelna robia výrez a náhľad z uloženej celej
+snímky bez siete.
 
-Mezipaměť je společná pro všechny projekty na počítači: ~/.cache/rodokmen_snimky/ (Windows
-%LOCALAPPDATA%\\rodokmen_snimky), jinou složku nastaví proměnná RODOKMEN_SNIMKY. Nejvýš 5 GB (RODOKMEN_SNIMKY_GB),
-nejdéle nepoužité soubory se mažou samy. Celou složku lze kdykoli smazat, nástroje si obrázky stáhnou znovu.
+Medzipamäť je spoločná pre všetky projekty na počítači: ~/.cache/rodokmen_snimky/ (Windows
+%LOCALAPPDATA%\\rodokmen_snimky), iný priečinok nastaví premenná RODOKMEN_SNIMKY. Najviac 5 GB (RODOKMEN_SNIMKY_GB),
+najdlhšie nepoužité súbory sa mažú samy. Celý priečinok sa dá kedykoľvek zmazať, nástroje si obrázky stiahnu znova.
 
-Použití (z kořene projektu):
-  cache.py stav                       -> kolik místa zabírá a kolik stažení z archivu ušetřila (podrobně slusne.py stav)
-  cache.py uloz <soubor.json> [vystup.jpg] [--nahled nahled.jpg]
-                                      -> uloží snímek z prohlížeče eBadatelny, FamilySearch nebo ZA Opava (výsledek
-                                         úryvku v reference/portaly.md); soubor .json pak smaže
-  cache.py najdi <adresa snímku> [--nahled nahled.jpg]
-                                      -> cesta k uloženému snímku eBadatelny (/d/… nebo /a/…), FamilySearch
-                                         (adresa $dist nebo /ark:/61903/3:1:…) nebo ZA Opava (adresa
-                                         showZoomifySeparate…myImageUuid=…), jinak kód 1; vypíše i rozměr
-                                         (nalezený snímek se počítá jako ušetřené otevření v prohlížeči)
-  cache.py z-chromu "<adresa showZoomifySeparate…>" <Z.imagePath> <šířka>x<výška> [vystup.jpg] [--plne]
-                                      -> ZA Opava, AHMP: složí snímek z dlaždic, které si prohlížeč snímků načetl do
-                                         mezipaměti Chromu (Edge, Brave), a uloží ho; archiv nedostane žádný dotaz.
-                                         Bez --plne poloviční rozlišení (na čtení stačí), s --plne plné
-  --nahled nahled.jpg                 -> k tomu rovnou náhled široký 1600 px (k přečtení stránky, bez sítě)
+Použitie (z koreňa projektu):
+  cache.py stav                       -> koľko miesta zaberá a koľko sťahovaní z archívu ušetrila (podrobne slusne.py stav)
+  cache.py uloz <subor.json> [vystup.jpg] [--nahled nahled.jpg]
+                                      -> uloží snímku z prehliadača eBadatelny, FamilySearch alebo ZA Opava (výsledok
+                                         úryvku v reference/portaly.md); súbor .json potom zmaže
+  cache.py najdi <adresa snímky> [--nahled nahled.jpg]
+                                      -> cesta k uloženej snímke eBadatelny (/d/… alebo /a/…), FamilySearch
+                                         (adresa $dist alebo /ark:/61903/3:1:…) alebo ZA Opava (adresa
+                                         showZoomifySeparate…myImageUuid=…), inak kód 1; vypíše aj rozmer
+                                         (nájdená snímka sa počíta ako ušetrené otvorenie v prehliadači)
+  cache.py z-chromu "<adresa showZoomifySeparate…>" <Z.imagePath> <šírka>x<výška> [vystup.jpg] [--plne]
+                                      -> ZA Opava, AHMP: zloží snímku z dlaždíc, ktoré si prehliadač snímok načítal do
+                                         medzipamäte Chromu (Edge, Brave), a uloží ju; archív nedostane žiadny dopyt.
+                                         Bez --plne polovičné rozlíšenie (na čítanie stačí), s --plne plné
+  --nahled nahled.jpg                 -> k tomu rovno náhľad široký 1600 px (na prečítanie stránky, bez siete)
 
-Počítá se jen to, co by jinak opravdu šlo z archivu znovu: u nástrojů přes brzdu každý obrázek vrácený z disku,
-u eBadatelny nalezení přes „najdi“ (ne výřezy a náhledy z ebadatelna.py, ty by se dělaly z disku i bez mezipaměti).
+Počíta sa len to, čo by inak naozaj šlo z archívu znova: pri nástrojoch cez brzdu každý obrázok vrátený z disku,
+pri eBadatelne nájdenie cez „najdi“ (nie výrezy a náhľady z ebadatelna.py, tie by sa robili z disku aj bez medzipamäte).
 """
 import base64, glob, hashlib, json, os, re, shutil, subprocess, sys
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -43,19 +43,19 @@ PRIPONY = ((b"\xff\xd8\xff", ".jpg"), (b"\x89PNG\r\n\x1a\n", ".png"), (b"GIF8", 
 
 
 def cesta(klic):
-    """Soubor v mezipaměti; klíč je relativní cesta s „/“."""
+    """Súbor v medzipamäti; kľúč je relatívna cesta s „/“."""
     return os.path.join(KOREN, *klic.split("/"))
 
 
 def pripona(data):
-    """Přípona podle prvních bajtů; None = není obrázek (chybová stránka, „zablokováno“ …)."""
+    """Prípona podľa prvých bajtov; None = nie je obrázok (chybová stránka, „zablokované“ …)."""
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return ".webp"
     return next((p for z, p in PRIPONY if data.startswith(z)), None)
 
 
 def _cely(hlava, konec, velikost):
-    """Má obrázek konec? Přerušené stažení má hlavičku taky, jen mu chybí spodek snímku."""
+    """Má obrázok koniec? Prerušené sťahovanie má hlavičku tiež, len mu chýba spodok snímky."""
     p = pripona(hlava)
     if p in (".jpg", ".jp2", ".j2k"):   # značka konce FF D9 (za ní bývá výplň); uvnitř dat se objevit nemůže
         return b"\xff\xd9" in konec
@@ -69,14 +69,14 @@ def _cely(hlava, konec, velikost):
 
 
 def cely(data, delka=None):
-    """Úplný obrázek: sedí délka ze serveru (Content-Length), je-li, a má značku konce."""
+    """Úplný obrázok: sedí dĺžka zo servera (Content-Length), ak je, a má značku konca."""
     if delka is not None and len(data) != delka:
         return False
     return _cely(data[:16], data[-1024:], len(data))
 
 
 def cely_soubor(path):
-    """Totéž pro uložený soubor (čte jen začátek a konec)."""
+    """To isté pre uložený súbor (číta len začiatok a koniec)."""
     try:
         n = os.path.getsize(path)
         with open(path, "rb") as f:
@@ -89,7 +89,7 @@ def cely_soubor(path):
 
 # --- obrázky podle adresy (ukládá brzda slusne.py) ----------------------------------------------------------------
 def klic_url(url):
-    """Klíč podle adresy bez částí, které obsah nemění. Neznámé parametry zůstávají."""
+    """Kľúč podľa adresy bez častí, ktoré obsah nemenia. Neznáme parametre zostávajú."""
     u = urlsplit(url)
     path = re.sub(r";jsessionid=[^/?#;]*", "", u.path, flags=re.I)
     q = []
@@ -108,7 +108,7 @@ def klic_url(url):
 
 
 def najdi_url(url):
-    """Uložený obrázek pro adresu, nebo None."""
+    """Uložený obrázok pre adresu, alebo None."""
     k = cesta(klic_url(url))
     for _, p in PRIPONY + ((None, ".webp"),):
         if os.path.exists(k + p):
@@ -127,7 +127,7 @@ _ulozeno = [0]
 
 
 def uloz_url(url, data, delka=None):
-    """Uloží obrázek stažený z adresy (jen opravdový a úplný obrázek). Vrací cestu nebo None."""
+    """Uloží obrázok stiahnutý z adresy (len skutočný a úplný obrázok). Vracia cestu alebo None."""
     p = pripona(data)
     return uloz(klic_url(url) + p, data) if p and cely(data, delka) else None
 
@@ -141,7 +141,7 @@ def _pouzito(p):
 
 
 def uklid():
-    """Nad limitem smaže nejdéle nepoužité soubory (na 90 % limitu)."""
+    """Nad limitom zmaže najdlhšie nepoužité súbory (na 90 % limitu)."""
     soubory = []
     for d, _, fs in os.walk(KOREN):
         for f in fs:
@@ -166,7 +166,7 @@ def uklid():
 
 
 def uloz(klic, data):
-    """Atomicky zapíše bajty do mezipaměti (souběžné stahování téhož obrázku si nepřekáží)."""
+    """Atomicky zapíše bajty do medzipamäte (súbežné sťahovanie toho istého obrázka si neprekáža)."""
     p = cesta(klic)
     try:
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -188,7 +188,7 @@ def _magick():
 
 
 def _odvod_pillow(src, out, crop, zmenseni):
-    """Totéž co odvod() knihovnou Pillow (počítač bez ImageMagicku); bez Pillow False."""
+    """To isté čo odvod() knižnicou Pillow (počítač bez ImageMagicku); bez Pillow False."""
     try:
         from PIL import Image
     except ImportError:
@@ -216,8 +216,8 @@ def _odvod_pillow(src, out, crop, zmenseni):
 
 
 def odvod(src, out, crop=None, zmenseni=1):
-    """Výřez (zlomky 0–1) a zmenšení (1, 2, 4 …) z uloženého snímku bez sítě. True = povedlo se.
-    ImageMagick, a když není (nebo RODOKMEN_OBRAZKY=pillow), knihovna Pillow – je-li v Pythonu, který nástroj spustil."""
+    """Výrez (zlomky 0–1) a zmenšenie (1, 2, 4 …) z uloženej snímky bez siete. True = podarilo sa.
+    ImageMagick, a keď nie je (alebo RODOKMEN_OBRAZKY=pillow), knižnica Pillow – ak je v Pythone, ktorý nástroj spustil."""
     M = None if os.environ.get("RODOKMEN_OBRAZKY", "").strip().lower() == "pillow" else _magick()
     if not M:
         return _odvod_pillow(src, out, crop, zmenseni)
@@ -244,7 +244,7 @@ EBAD_WEB = "ebadatelna.soapraha.cz"
 
 
 def _slusne():
-    """Brzda tools/slusne.py ze stejné složky (python -I nepřidává složku skriptu do cesty)."""
+    """Brzda tools/slusne.py z rovnakého priečinka (python -I nepridáva priečinok skriptu do cesty)."""
     d = os.path.dirname(os.path.abspath(__file__))
     if d not in sys.path:
         sys.path.insert(0, d)
@@ -253,7 +253,7 @@ def _slusne():
 
 
 def _zapocti(host, velikost, z_disku=True):
-    """Statistika pro slusne.py stav (stažené z archivu / vzaté z disku). Bez brzdy se nic nepočítá."""
+    """Štatistika pre slusne.py stav (stiahnuté z archívu / vzaté z disku). Bez brzdy sa nič nepočíta."""
     try:
         slusne = _slusne()
         slusne.zapocti(host, velikost, z_disku)
@@ -278,7 +278,7 @@ AHMP_WEB = "digi-images.ahmp.cz"
 
 
 def z_prohlizece(adresa):
-    """(klíč v mezipaměti, web) pro adresu snímku z prohlížeče (eBadatelna, FamilySearch), jinak None."""
+    """(kľúč v medzipamäti, web) pre adresu snímky z prehliadača (eBadatelna, FamilySearch), inak None."""
     m = EBAD.search(adresa or "")
     if m:
         return klic_ebadatelna(*m.groups()), EBAD_WEB
@@ -295,7 +295,7 @@ def z_prohlizece(adresa):
 
 
 def _sirka(p):
-    """Šířka a výška uloženého snímku (ImageMagick), jinak None."""
+    """Šírka a výška uloženej snímky (ImageMagick), inak None."""
     M = _magick()
     r = subprocess.run([M, p + "[0]", "-format", "%w %h", "info:"], capture_output=True, text=True) if M else None
     return tuple(map(int, r.stdout.split())) if r and re.fullmatch(r"\d+ \d+", r.stdout.strip()) else None
@@ -309,7 +309,7 @@ TILE = re.compile(r"(/ximage/\S+?\.jpg)/TileGroup\d+/(\d+)-(\d+)-(\d+)\.jpg$", r
 
 
 def _slozky_prohlizece():
-    """Složky Cache_Data všech profilů Chromu, Edge, Brave a Chromia."""
+    """Priečinky Cache_Data všetkých profilov Chromu, Edge, Brave a Chromia."""
     home = os.path.expanduser("~")
     lad = os.environ.get("LOCALAPPDATA") or ""
     zaklady = [os.path.join(home, "Library", "Caches", *p) for p in
@@ -338,8 +338,8 @@ def _simple(slozka, hledej):
 
 
 def _blockfile(slozka, hledej):
-    """Formát blockfile (net/disk_cache/blockfile/disk_format.h): záznamy po 256 B v data_1, klíč v záznamu,
-    tělo odpovědi (proud 1) v data_N nebo v samostatném f_XXXXXX."""
+    """Formát blockfile (net/disk_cache/blockfile/disk_format.h): záznamy po 256 B v data_1, kľúč v zázname,
+    telo odpovede (prúd 1) v data_N alebo v samostatnom f_XXXXXX."""
     soubory = {}
 
     def blok(adresa, velikost):
@@ -382,7 +382,7 @@ def _blockfile(slozka, hledej):
 
 
 def dlazdice_z_prohlizece(cesta_obrazku):
-    """{(úroveň, x, y): bajty} pro snímek podle Z.imagePath ze všech mezipamětí prohlížečů; (dlaždice, formáty)."""
+    """{(úroveň, x, y): bajty} pre snímku podľa Z.imagePath zo všetkých medzipamätí prehliadačov; (dlaždice, formáty)."""
     hledej = urlsplit(cesta_obrazku).path if "://" in cesta_obrazku else cesta_obrazku
     t, formaty = {}, set()
     for slozka in _slozky_prohlizece():
@@ -400,7 +400,7 @@ def dlazdice_z_prohlizece(cesta_obrazku):
 
 
 def urovne(W, H, T=256):
-    """Rozměry úrovní Zoomify od nejmenší (0) po plné rozlišení."""
+    """Rozmery úrovní Zoomify od najmenšej (0) po plné rozlíšenie."""
     d = []
     while True:
         d.insert(0, (W, H))
@@ -410,7 +410,7 @@ def urovne(W, H, T=256):
 
 
 def sloz_z_prohlizece(cesta_obrazku, W, H, out, plne=False):
-    """Složí snímek z dlaždic v mezipaměti prohlížeče. Vrací (w, h, chybějící [(x, y)], formáty)."""
+    """Zloží snímku z dlaždíc v medzipamäti prehliadača. Vracia (w, h, chýbajúce [(x, y)], formáty)."""
     t, formaty = dlazdice_z_prohlizece(cesta_obrazku)
     d = urovne(W, H)
     L = len(d) - 1 if plne else len(d) - 2
@@ -421,7 +421,7 @@ def sloz_z_prohlizece(cesta_obrazku, W, H, out, plne=False):
         return w, h, chybi, formaty
     M = _magick()
     if not M:
-        sys.exit("chybí ImageMagick (magick) – bez něj snímek nesložím")
+        sys.exit("chýba ImageMagick (magick) – bez neho snímku nezložím")
     import tempfile
     tmp = tempfile.mkdtemp(prefix="rodokmen_dlazdice_")
     try:
@@ -432,7 +432,7 @@ def sloz_z_prohlizece(cesta_obrazku, W, H, out, plne=False):
                 open(f, "wb").write(data)
                 args += [f, "-geometry", f"+{x * 256}+{y * 256}", "-composite"]
         if subprocess.run(args + ["-quality", "92", out], capture_output=True).returncode:
-            sys.exit("ImageMagick snímek nesložil")
+            sys.exit("ImageMagick snímku nezložil")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return w, h, [], formaty
@@ -448,8 +448,13 @@ def _ze_souboru(path):
 NAHLED_PX = 1600
 
 
+def _pocet(n, jeden, dva, vela):
+    """„1 súbor“, „3 súbory“, „5 súborov“ – slovenský tvar podľa počtu (1 / 2–4 / 5+)."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
+
+
 def _nahled(src, out, sirka=None):
-    """Náhled široký NAHLED_PX (menší snímek se jen zkopíruje)."""
+    """Náhľad široký NAHLED_PX (menšia snímka sa len skopíruje)."""
     if not out:
         return
     if not sirka:
@@ -457,9 +462,9 @@ def _nahled(src, out, sirka=None):
         r = subprocess.run([M, src + "[0]", "-format", "%w", "info:"], capture_output=True, text=True) if M else None
         sirka = int(r.stdout) if r and r.stdout.strip().isdigit() else NAHLED_PX
     if odvod(src, out, zmenseni=max(1, int(sirka) / NAHLED_PX)):
-        print("náhled:", out)
+        print("náhľad:", out)
     else:
-        print("náhled se nepovedl (chybí ImageMagick?) – snímek je uložený, náhled udělej přes ebadatelna.py snimek … nahled")
+        print("náhľad sa nepodaril (chýba ImageMagick?) – snímka je uložená, náhľad urob cez ebadatelna.py snimek … nahled")
 
 
 def main(a):
@@ -472,7 +477,7 @@ def main(a):
     if "--nahled" in a:
         i = a.index("--nahled")
         if i + 1 >= len(a):
-            sys.exit("--nahled potřebuje soubor, např. --nahled pracovni/nahled.jpg")
+            sys.exit("--nahled potrebuje súbor, napr. --nahled pracovni/nahled.jpg")
         nahled = a[i + 1]
         a = a[:i] + a[i + 2:]
     if a[0] == "stav":
@@ -481,8 +486,8 @@ def main(a):
             for f in fs:
                 n += 1
                 s += os.path.getsize(os.path.join(d, f))
-        print(f"{KOREN}: {n} souborů, {s / 1024 ** 2:.0f} MB z {LIMIT / 1024 ** 3:g} GB "
-              "(nejdéle nepoužité se nad limitem mažou samy)")
+        print(f"{KOREN}: {_pocet(n, 'súbor', 'súbory', 'súborov')}, {s / 1024 ** 2:.0f} MB z {LIMIT / 1024 ** 3:g} GB "
+              "(najdlhšie nepoužité sa nad limitom mažú samy)")
         try:
             slusne = _slusne()
             slusne._stav_mezipameti(slusne._slozka())
@@ -492,30 +497,30 @@ def main(a):
         d = _ze_souboru(a[1])
         zdroj = z_prohlizece(d.get("adresa", ""))
         if d.get("chybi"):
-            sys.exit(f"chybějící dlaždice: {d['chybi']} – prohlížeč je nenačetl; spusť úryvek pro dlaždice znovu "
-                     "(doplní jen chybějící) a pak skládání")
+            sys.exit(f"chýbajúce dlaždice: {d['chybi']} – prehliadač ich nenačítal; spusti úryvok pre dlaždice znova "
+                     "(doplní len chýbajúce) a potom skladanie")
         if not zdroj or not str(d.get("data", "")).startswith("data:image/"):
-            sys.exit("soubor není výsledek úryvku pro eBadatelnu, FamilySearch ani ZA Opava (chybí adresa snímku "
-                     "nebo obrázek)")
+            sys.exit("súbor nie je výsledok úryvku pre eBadatelnu, FamilySearch ani ZA Opava (chýba adresa snímky "
+                     "alebo obrázok)")
         klic, web = zdroj
         znovu = os.path.exists(cesta(klic))   # snímek už byl uložený – prohlížeč ho načetl z archivu zbytečně
         data = base64.b64decode(d["data"].split(",", 1)[1])
         if not cely(data):
-            sys.exit("snímek z prohlížeče není celý (chybí konec obrázku) – počkej na načtení a ulož ho znovu")
+            sys.exit("snímka z prehliadača nie je celá (chýba koniec obrázka) – počkaj na načítanie a ulož ju znova")
         stary = _sirka(cesta(klic)) if znovu and web in (ZAO_WEB, AHMP_WEB) else None
         if stary and d.get("w") and stary[0] > int(d["w"]):   # ZA Opava: menší rozlišení nepřepíše větší
-            print(f"v mezipaměti už je větší snímek ({stary[0]} × {stary[1]}) – nechávám ho:", cesta(klic))
+            print(f"v medzipamäti už je väčšia snímka ({stary[0]} × {stary[1]}) – nechávam ju:", cesta(klic))
             os.remove(a[1])
             _nahled(cesta(klic), nahled, stary[0])
             return
         p = uloz(klic, data)
         _zapocti(web, len(data), z_disku=False)
         if not p:
-            sys.exit(f"do {KOREN} nejde zapisovat")
+            sys.exit(f"do {KOREN} nejde zapisovať")
         os.remove(a[1])
-        print("uloženo:", p, f"({d.get('w')} × {d.get('h')})")
+        print("uložené:", p, f"({d.get('w')} × {d.get('h')})")
         if znovu:
-            print("pozor: tenhle snímek už v mezipaměti byl – příště se nejdřív zeptej „cache.py najdi <adresa>“")
+            print("pozor: táto snímka už v medzipamäti bola – nabudúce sa najprv opýtaj „cache.py najdi <adresa>“")
         if len(a) > 2:
             os.makedirs(os.path.dirname(os.path.abspath(a[2])), exist_ok=True)
             shutil.copyfile(p, a[2])
@@ -527,10 +532,10 @@ def main(a):
         zdroj = z_prohlizece(a[1])
         rozmer = re.fullmatch(r"(\d+)[x×](\d+)", a[3])
         if not zdroj or zdroj[1] not in (ZAO_WEB, AHMP_WEB) or not rozmer:
-            sys.exit('použití: cache.py z-chromu "<adresa showZoomifySeparate…myImageUuid=…>" <Z.imagePath> '
+            sys.exit('použitie: cache.py z-chromu "<adresa showZoomifySeparate…myImageUuid=…>" <Z.imagePath> '
                      "<Z.imageW>x<Z.imageH> [vystup.jpg] [--plne] [--nahled nahled.jpg]")
         if not _slozky_prohlizece():
-            sys.exit("nenašel jsem mezipaměť Chromu, Edge ani Brave – snímek čti ze snímků obrazovky (portaly.md)")
+            sys.exit("nenašiel som medzipamäť Chromu, Edge ani Brave – snímku čítaj zo snímok obrazovky (portaly.md)")
         W, H = map(int, rozmer.groups())
         klic = zdroj[0]
         stary = _sirka(cesta(klic)) if os.path.exists(cesta(klic)) else None
@@ -540,18 +545,20 @@ def main(a):
         if chybi:
             z = 1 if plne else 0.5
             radky = sorted({y for _, y in chybi})
-            sys.exit(f"v mezipaměti prohlížeče chybí {len(chybi)} dlaždic (řádky {radky[0]}–{radky[-1]} z "
-                     f"{-(-h // 256)}; formát {', '.join(sorted(formaty))}). Prohlížeč snímků je nenačetl: projdi "
-                     f"stránku po pohledech (Z.Viewport.zoomAndPanToView(x, y, {z}), pauza 2,5 s) a spusť znovu. "
-                     "Když nepřibudou ani potom, mezipaměť prohlížeče se nedá číst – čti ze snímků obrazovky.")
+            sys.exit(f"v medzipamäti prehliadača {'chýbajú' if 2 <= len(chybi) <= 4 else 'chýba'} "
+                     f"{_pocet(len(chybi), 'dlaždica', 'dlaždice', 'dlaždíc')} (riadky "
+                     f"{radky[0]}–{radky[-1]} z {-(-h // 256)}; formát {', '.join(sorted(formaty))}). Prehliadač snímok "
+                     f"ich nenačítal: prejdi stránku po pohľadoch (Z.Viewport.zoomAndPanToView(x, y, {z}), pauza 2,5 s) "
+                     "a spusti znova. Keď nepribudnú ani potom, medzipamäť prehliadača sa nedá čítať – čítaj zo snímok "
+                     "obrazovky.")
         if stary and stary[0] > w:
             os.remove(cil)
-            print(f"v mezipaměti už je větší snímek ({stary[0]} × {stary[1]}) – nechávám ho:", cesta(klic))
+            print(f"v medzipamäti už je väčšia snímka ({stary[0]} × {stary[1]}) – nechávam ju:", cesta(klic))
             p = cesta(klic)
         else:
             os.replace(cil, cesta(klic))
             p = cesta(klic)
-            print("uloženo:", p, f"({w} × {h})")
+            print("uložené:", p, f"({w} × {h})")
         _pouzito(p)
         if len(a) > 4:
             os.makedirs(os.path.dirname(os.path.abspath(a[4])), exist_ok=True)

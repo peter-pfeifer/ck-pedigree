@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""Založí nový projekt rodokmenu ze šablony skillu.
+"""Založí nový projekt rodokmeňa zo šablóny skillu.
 
-Použití: python3 <skill>/tools/novy_projekt.py <cílová složka> [--ukazka] [--hlidac | --bez-hlidace]
-  --ukazka        nakopíruje i vymyšlená ukázková data (rodina Novákových), aby šel web hned vyzkoušet
-  --hlidac        zapne hlídač sítě (hook v .claude/settings.json, tools/hlidac_site.py): zamítne příkazy,
-                  které jdou na web archivu mimo brzdu tools/slusne.py; --bez-hlidace ho vypne
-       python3 <skill>/tools/novy_projekt.py <složka projektu> --vyreseno <soubor> [--vyreseno <soubor> …]
-  --vyreseno      po ručním převzetí změn šablony (soubor „ke kontrole“, např. web/src/pages/index.astro) uloží
-                  novou verzi šablony jako základ; soubor v projektu nezmění a další aktualizace ho už nehlásí
+Použitie: python3 <skill>/tools/novy_projekt.py <cieľový priečinok> [--ukazka] [--hlidac | --bez-hlidace]
+  --ukazka        skopíruje aj vymyslené ukážkové dáta (rodina Novákových), aby sa dal web hneď vyskúšať
+  --hlidac        zapne strážcu siete (hook v .claude/settings.json, tools/hlidac_site.py): zamietne príkazy,
+                  ktoré idú na web archívu mimo brzdy tools/slusne.py; --bez-hlidace ho vypne
+       python3 <skill>/tools/novy_projekt.py <priečinok projektu> --vyreseno <súbor> [--vyreseno <súbor> …]
+  --vyreseno      po ručnom prevzatí zmien šablóny (súbor „na kontrolu“, napr. web/src/pages/index.astro) uloží
+                  novú verziu šablóny ako základ; súbor v projekte nezmení a ďalšia aktualizácia ho už nehlási
 
-Vytvoří: data/ (prázdné kostry nebo ukázka), web/ (Astro web), tools/ (kopie nástrojů),
-vyrezy/, zdroje/, dokumenty/, pracovni/, CLAUDE.md, .gitignore, .gitattributes (konce řádků LF i na Windows)
-a .claude/launch.json (náhled v Claude desktop). Do .claude/settings.json doplní zákaz přímého curl/wget
-(stahování z archivů jde přes brzdu tools/slusne.py); ostatní nastavení v souboru nechá beze změny.
-Existující data nepřepisuje.
-Do .skill_sablona/ uloží kopii šablony web/ a tools/, ze které projekt vznikl (patří do gitu s projektem).
-Aktualizace staršího projektu (znovu spustit na stejnou složku) rozhodne o každém souboru web/ a tools/ podle
-tří verzí (uložená šablona, projekt, nová šablona): neupravený soubor přepíše, vlastní úpravu nechá, když se šablona
-nezměnila, a jinak sloučí po řádcích (git merge-file). Při konfliktu, bez gitu, u souboru přidaného projektem
-i šablonou a u souboru smazaného v projektu, který šablona změnila, soubor nechá a novou verzi uloží do
-pracovni/zaloha_<datum>/nova_sablona/ (u konfliktu sloučení s gitem i návrh se značkami) a zapíše ji do
-.skill_sablona/cekajici.json; hlásí ho, dokud ho nevyřešíte (--vyreseno uloží jako základ právě tento návrh).
-Soubor, který šablona už nemá, nemaže: hlásí ho, dokud ho nesmažete ručně a nespustíte --vyreseno. Odkazy (symlink,
-junction) mimo projekt a na místě záloh, složku místo souboru a cesty lišící se jen velikostí písmen ohlásí a přeskočí.
-Projekt bez .skill_sablona/ (ze starší verze) přepíše a původní verze změněných souborů uloží do
-pracovni/zaloha_<datum>/puvodni/.
+Vytvorí: data/ (prázdne kostry alebo ukážka), web/ (Astro web), tools/ (kópia nástrojov),
+vyrezy/, zdroje/, dokumenty/, pracovni/, CLAUDE.md, .gitignore, .gitattributes (konce riadkov LF aj na Windows)
+a .claude/launch.json (náhľad v Claude desktop). Do .claude/settings.json doplní zákaz priameho curl/wget
+(sťahovanie z archívov ide cez brzdu tools/slusne.py); ostatné nastavenia v súbore nechá bez zmeny.
+Existujúce dáta neprepisuje.
+Do .skill_sablona/ uloží kópiu šablóny web/ a tools/, z ktorej projekt vznikol (patrí do gitu s projektom).
+Aktualizácia staršieho projektu (znova spustiť na ten istý priečinok) rozhodne o každom súbore web/ a tools/ podľa
+troch verzií (uložená šablóna, projekt, nová šablóna): neupravený súbor prepíše, vlastnú úpravu nechá, keď sa šablóna
+nezmenila, a inak zlúči po riadkoch (git merge-file). Pri konflikte, bez gitu, pri súbore pridanom projektom
+aj šablónou a pri súbore zmazanom v projekte, ktorý šablóna zmenila, súbor nechá a novú verziu uloží do
+pracovni/zaloha_<dátum>/nova_sablona/ (pri konflikte zlúčenia s gitom aj návrh so značkami) a zapíše ju do
+.skill_sablona/cekajici.json; hlási ho, kým ho nevyriešiš (--vyreseno uloží ako základ práve tento návrh).
+Súbor, ktorý šablóna už nemá, nemaže: hlási ho, kým ho nezmažeš ručne a nespustíš --vyreseno. Odkazy (symlink,
+junction) mimo projektu a na mieste záloh, priečinok namiesto súboru a cesty líšiace sa len veľkosťou písmen ohlási
+a preskočí.
+Projekt bez .skill_sablona/ (zo staršej verzie) prepíše a pôvodné verzie zmenených súborov uloží do
+pracovni/zaloha_<dátum>/puvodni/.
 """
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -48,7 +49,7 @@ NEROZLISUJE = os.name == "nt" or sys.platform == "darwin"   # disk běžně nero
 
 
 def copy_tree(src, dst):
-    """Zkopíruje chybějící soubory."""
+    """Skopíruje chýbajúce súbory."""
     for base, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d not in SKIP]
         rel = os.path.relpath(base, src)
@@ -60,7 +61,7 @@ def copy_tree(src, dst):
 
 
 def soubory(src):
-    """Relativní cesty souborů šablony (bez závislostí a buildu)."""
+    """Relatívne cesty súborov šablóny (bez závislostí a buildu)."""
     for base, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d not in SKIP]
         for f in files:
@@ -83,12 +84,12 @@ def zapis(p, data, mode_z=None):
 
 
 def lf(data):
-    """Konce řádků LF – CRLF z gitu na Windows se nepočítá jako úprava (binární soubory beze změny)."""
+    """Konce riadkov LF – CRLF z gitu na Windows sa nepočíta ako úprava (binárne súbory bez zmeny)."""
     return data if b"\0" in data else data.replace(b"\r\n", b"\n")
 
 
 def sloucit(nase, zaklad, nova):
-    """Sloučí po řádcích přes `git merge-file`. Vrátí (výsledek, bez konfliktu); bez gitu nebo při chybě (None, False)."""
+    """Zlúči po riadkoch cez `git merge-file`. Vráti (výsledok, bez konfliktu); bez gitu alebo pri chybe (None, False)."""
     git = shutil.which("git")
     if not git:
         return None, False
@@ -107,13 +108,13 @@ def sloucit(nase, zaklad, nova):
 
 
 def mimo(dst, *cesty):
-    """Vede některá cesta přes odkaz (symlink, junction) mimo projekt? Poslední článek se nepočítá – symlink na místě
-    souboru zapis() jen nahradí. Takovou cestu ohlásí a volající ji přeskočí."""
+    """Vedie niektorá cesta cez odkaz (symlink, junction) mimo projektu? Posledný článok sa nepočíta – symlink na mieste
+    súboru zapis() len nahradí. Takú cestu ohlási a volajúci ju preskočí."""
     koren = os.path.normcase(os.path.realpath(dst)) + os.sep
     for p in cesty:
         real = os.path.join(os.path.realpath(os.path.dirname(p)), os.path.basename(p))
         if not os.path.normcase(real).startswith(koren):
-            print(f"POZOR: {p} vede mimo projekt (odkaz) – přeskakuji.")
+            print(f"POZOR: {p} vedie mimo projektu (odkaz) – preskakujem.")
             return True
     return False
 
@@ -124,9 +125,9 @@ def nova_verze(new):
 
 
 def zalohuj(dst, p, data=None, z=None):
-    """Zapíše do zálohy data, nebo kopii souboru z. Ne přes odkaz či složku na místě zálohy a ne mimo projekt."""
+    """Zapíše do zálohy dáta, alebo kópiu súboru z. Nie cez odkaz či priečinok na mieste zálohy a nie mimo projektu."""
     if os.path.islink(p) or os.path.isdir(p):   # isdir chytí i junction (islink ji v Pythonu 3.9 nepozná)
-        print(f"POZOR: na místě zálohy {p} je odkaz nebo složka – zálohu nezapíšu.")
+        print(f"POZOR: na mieste zálohy {p} je odkaz alebo priečinok – zálohu nezapíšem.")
         return False
     if mimo(dst, os.path.realpath(p)):
         return False
@@ -139,7 +140,7 @@ def zalohuj(dst, p, data=None, z=None):
 
 
 def kolize(dst, p):
-    """Je na místě souboru složka, nebo je některá nadřazená složka v projektu soubor?"""
+    """Je na mieste súboru priečinok, alebo je niektorý nadradený priečinok v projekte súbor?"""
     if os.path.isdir(p) and not os.path.islink(p):
         return True
     d = os.path.dirname(p)
@@ -151,7 +152,7 @@ def kolize(dst, p):
 
 
 def nacti_cekajici(dst):
-    """Konflikty čekající na --vyreseno: cesta → otisk (sha256) a záloha návrhu šablony, který uživatel dostal."""
+    """Konflikty čakajúce na --vyreseno: cesta → odtlačok (sha256) a záloha návrhu šablóny, ktorý používateľ dostal."""
     try:
         with open(os.path.join(dst, SABLONA, CEKAJICI), encoding="utf-8") as f:
             data = json.load(f)
@@ -171,17 +172,17 @@ def uloz_cekajici(dst, cek):
 
 
 def navrh(dst, cek, jmeno, nova_zal, nova):
-    """Konflikt: novou verzi uloží do zálohy a zapamatuje si ji pro --vyreseno."""
+    """Konflikt: novú verziu uloží do zálohy a zapamätá si ju pre --vyreseno."""
     if zalohuj(dst, nova_zal, nova):
         cek[jmeno] = {"sha256": hashlib.sha256(nova).hexdigest(),
                       "zaloha": os.path.relpath(nova_zal, dst).replace(os.sep, "/")}
 
 
 def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
-    """Aktualizuje dst/cast podle tří verzí: původní šablona (dst/.skill_sablona/cast), projekt a nová šablona
-    (soubory `jmena` ze src). Soubory, které nová šablona už nemá, jen hlásí. Uloženou šablonu posune jen tam, kde se
-    nová verze do projektu dostala; návrhy z konfliktů zapíše do cek. stary=True: projekt bez .skill_sablona/.
-    Výsledek přidá do vysl[kategorie]."""
+    """Aktualizuje dst/cast podľa troch verzií: pôvodná šablóna (dst/.skill_sablona/cast), projekt a nová šablóna
+    (súbory `jmena` zo src). Súbory, ktoré nová šablóna už nemá, len hlási. Uloženú šablónu posunie len tam, kde sa
+    nová verzia do projektu dostala; návrhy z konfliktov zapíše do cek. stary=True: projekt bez .skill_sablona/.
+    Výsledok pridá do vysl[kategória]."""
     puvodni = os.path.join(dst, SABLONA, cast)
     if mimo(dst, os.path.join(puvodni, "x"), os.path.join(dst, cast, "x")):   # celá složka je odkaz ven
         return
@@ -191,7 +192,7 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
     for varianty in skupiny.values():
         if len(varianty) > 1:   # liší se jen velikostí písmen – na tomto disku je to jeden soubor: nic nezapisovat
             vysl["konflikt"].append(", ".join(cast + "/" + v.replace(os.sep, "/") for v in varianty)
-                                    + " (liší se jen velikostí písmen)")
+                                    + " (líšia sa len veľkosťou písmen)")
             continue
         rel = varianty[0]
         new, out, puv = os.path.join(src, rel), os.path.join(dst, cast, rel), os.path.join(puvodni, rel)
@@ -202,8 +203,8 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
             continue
         nova = nova_verze(new) if rel in jmena else None
         if kolize(dst, out) or kolize(dst, puv):
-            print(f"POZOR: {jmeno} – v projektu je složka místo souboru (nebo naopak), přeskakuji.")
-            vysl["konflikt" if nova is not None else "odstraneno"].append(jmeno + " (složka místo souboru)")
+            print(f"POZOR: {jmeno} – v projekte je priečinok namiesto súboru (alebo naopak), preskakujem.")
+            vysl["konflikt" if nova is not None else "odstraneno"].append(jmeno + " (priečinok namiesto súboru)")
             continue
         cek.pop(jmeno, None)
         nase = lf(cti(out)) if os.path.isfile(out) and not os.path.islink(out) else None
@@ -211,11 +212,11 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
         if (jmeno in VZDY_SABLONA and nova is not None and nase is not None and zaklad is not None
                 and nase not in (zaklad, lf(nova)) and zaklad != lf(nova)):   # změnil ho npm i šablona
             if not zalohuj(dst, puvz, z=out):   # bez zálohy nepřepisovat
-                vysl["konflikt"].append(jmeno + " (zálohu nešlo zapsat, soubor zůstal)")
+                vysl["konflikt"].append(jmeno + " (zálohu sa nepodarilo zapísať, súbor zostal)")
                 continue
             zapis(out, nova, new)
             zapis(puv, nova, new)
-            vysl["prepsano"].append(jmeno + " (generuje npm, starý v záloze puvodni/)")
+            vysl["prepsano"].append(jmeno + " (generuje ho npm, starý je v záloze puvodni/)")
             continue
         if nova is None:   # šablona soubor odstranila: nic nemazat, hlásit, dokud ho --vyreseno nepřevezme
             if os.path.lexists(out):
@@ -230,7 +231,7 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
                 vysl["smazano"].append(jmeno)
                 continue
             navrh(dst, cek, jmeno, nova_zal, nova)
-            vysl["konflikt"].append(jmeno + " (smazáno v projektu)")
+            vysl["konflikt"].append(jmeno + " (zmazaný v projekte)")
             continue
         elif nase == lf(nova):
             pass
@@ -242,13 +243,13 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
             continue
         elif zaklad is None and stary:   # projekt ze starší verze bez uložené šablony: přepsat, starou verzi zazálohovat
             if not zalohuj(dst, puvz, z=out):   # bez zálohy nepřepisovat
-                vysl["konflikt"].append(jmeno + " (zálohu nešlo zapsat, soubor zůstal)")
+                vysl["konflikt"].append(jmeno + " (zálohu sa nepodarilo zapísať, súbor zostal)")
                 continue
             zapis(out, nova, new)
             vysl["zalohovano"].append(jmeno)
         elif zaklad is None:   # soubor přidal projekt i nová šablona
             navrh(dst, cek, jmeno, nova_zal, nova)
-            vysl["konflikt"].append(jmeno + " (nový v šabloně i v projektu)")
+            vysl["konflikt"].append(jmeno + " (nový v šablóne aj v projekte)")
             continue
         else:
             sloucene, ok = sloucit(nase, zaklad, lf(nova))
@@ -265,21 +266,21 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
 
 
 def vyresit(dst, cesta):
-    """--vyreseno: uloží jako základ návrh šablony, který uživatel u konfliktu dostal (záznam v cekajici.json), bez
-    záznamu aktuální verzi šablony; soubor v projektu nechá. Nemá-li soubor šablona, základ smaže a soubor patří
-    jen projektu. Vrátí False, když není co vyřešit."""
+    """--vyreseno: uloží ako základ návrh šablóny, ktorý používateľ pri konflikte dostal (záznam v cekajici.json), bez
+    záznamu aktuálnu verziu šablóny; súbor v projekte nechá. Ak súbor šablóna nemá, základ zmaže a súbor patrí
+    len projektu. Vráti False, keď nie je čo riešiť."""
     if not os.path.isdir(os.path.join(dst, SABLONA)):
-        print(f"POZOR: projekt nemá {SABLONA}/ – nejdřív ho aktualizujte (spusťte skript bez --vyreseno).")
+        print(f"POZOR: projekt nemá {SABLONA}/ – najprv ho aktualizuj (spusti skript bez --vyreseno).")
         return False
     rel = os.path.normpath(os.path.relpath(cesta, dst) if os.path.isabs(cesta) else cesta).replace(os.sep, "/")
     cast, _, zbytek = rel.partition("/")
     src = {"web": os.path.join(SKILL, "template", "web"), "tools": os.path.join(SKILL, "tools")}.get(cast)
     if not src or not zbytek:
-        print(f"POZOR: {cesta} – zadejte cestu ve web/ nebo tools/ projektu (např. web/src/pages/index.astro).")
+        print(f"POZOR: {cesta} – zadaj cestu vo web/ alebo tools/ projektu (napr. web/src/pages/index.astro).")
         return False
     new, puv = os.path.join(src, zbytek), os.path.join(dst, SABLONA, cast, zbytek)
     if mimo(dst, puv) or kolize(dst, puv):
-        print(f"POZOR: {rel} – základ nejde zapsat (odkaz ven nebo složka místo souboru).")
+        print(f"POZOR: {rel} – základ sa nedá zapísať (odkaz von alebo priečinok namiesto súboru).")
         return False
     if cast == "web":
         v_sablone = os.path.isfile(new) and not set(zbytek.split("/")) & set(SKIP)
@@ -291,22 +292,22 @@ def vyresit(dst, cesta):
         z = os.path.join(dst, str(zaznam.get("zaloha", "")))
         data = cti(z) if os.path.isfile(z) and not mimo(dst, os.path.realpath(z)) else None
         if data is None or hashlib.sha256(data).hexdigest() != zaznam.get("sha256"):
-            print(f"POZOR: {rel} – uložený návrh {zaznam.get('zaloha')} chybí nebo se změnil; nevyřešeno. Spusťte"
-                  " aktualizaci znovu (uloží nový návrh) a pak --vyreseno.")
+            print(f"POZOR: {rel} – uložený návrh {zaznam.get('zaloha')} chýba alebo sa zmenil; nevyriešené. Spusti"
+                  " aktualizáciu znova (uloží nový návrh) a potom --vyreseno.")
             return False
         zapis(puv, data)
         del cek[rel]
         uloz_cekajici(dst, cek)
-        print(f"Vyřešeno: {rel} – jako základ je uložený návrh {zaznam['zaloha']}, soubor v projektu zůstal beze změny.")
+        print(f"Vyriešené: {rel} – ako základ je uložený návrh {zaznam['zaloha']}, súbor v projekte zostal bez zmeny.")
     elif v_sablone:
         zapis(puv, nova_verze(new), new)
-        print(f"Vyřešeno: {rel} – návrh z konfliktu není zaznamenaný, jako základ je uložená aktuální verze šablony;"
-              " soubor v projektu zůstal beze změny.")
+        print(f"Vyriešené: {rel} – návrh z konfliktu nie je zaznamenaný, ako základ je uložená aktuálna verzia šablóny;"
+              " súbor v projekte zostal bez zmeny.")
     elif os.path.isfile(puv):
         os.remove(puv)
-        print(f"Vyřešeno: {rel} – šablona ho už nemá, soubor v projektu zůstal a patří jen projektu.")
+        print(f"Vyriešené: {rel} – šablóna ho už nemá, súbor v projekte zostal a patrí len projektu.")
     else:
-        print(f"POZOR: {rel} není v šabloně ani v {SABLONA}/ – není co vyřešit.")
+        print(f"POZOR: {rel} nie je v šablóne ani v {SABLONA}/ – nie je čo riešiť.")
         return False
     return True
 
@@ -322,32 +323,32 @@ MATCHER = "Bash|PowerShell|Monitor"   # Monitor spouští příkaz v bashi stejn
 
 
 def _python_windows():
-    """Python pro hook na Windows: vždy plná cesta k Pythonu, kterým běží aktualizace. Hooky Claude Code mají jiný PATH
-    a „python“ tam může vést na nefunkční zástupce z Microsoft Store – hlídač by se tiše nespustil. Projekt sdílený
-    přes OneDrive na dvou počítačích opraví aktualizace spuštěná na druhém počítači (hook se pokaždé přepíše)."""
+    """Python pre hook na Windows: vždy plná cesta k Pythonu, ktorým beží aktualizácia. Hooky Claude Code majú iný PATH
+    a „python“ tam môže viesť na nefunkčného zástupcu z Microsoft Store – strážca by sa potichu nespustil. Projekt
+    zdieľaný cez OneDrive na dvoch počítačoch opraví aktualizácia spustená na druhom počítači (hook sa zakaždým prepíše)."""
     return sys.executable
 
 
 def hook_hlidace():
-    """Hook hlídače. Na Windows bez shellu (command + args): hooky tam běží v Git Bashi, nebo v PowerShellu, když
-    Git Bash chybí – a tam by příkaz s uvozovkami byl chyba syntaxe a Claude Code by pak zamítal každý příkaz."""
+    """Hook strážcu siete. Na Windows bez shellu (command + args): hooky tam bežia v Git Bashi, alebo v PowerShelli, keď
+    Git Bash chýba – a tam by príkaz s úvodzovkami bol chyba syntaxe a Claude Code by potom zamietal každý príkaz."""
     if os.name == "nt":
         return {"type": "command", "command": _python_windows(), "args": ["-I", "-X", "utf8", "-c", KOD], "timeout": 10}
     return {"type": "command", "command": HLIDAC, "timeout": 10}
 
 
 def nastaveni(dst, hlidac):
-    """Doplní do .claude/settings.json zákaz curl/wget; hlidac=True/False zapne/vypne hook, None nechá, jak je."""
+    """Doplní do .claude/settings.json zákaz curl/wget; hlidac=True/False zapne/vypne hook, None nechá, ako je."""
     path = os.path.join(dst, ".claude", "settings.json")
     if mimo(dst, path) or kolize(dst, path):   # .claude jako odkaz mimo projekt – nic nezapisovat
-        print("POZOR: .claude/settings.json nejde bezpečně zapsat – nastavení brzdy jsem nedoplnil.")
+        print("POZOR: .claude/settings.json sa nedá bezpečne zapísať – nastavenie brzdy som nedoplnil.")
         return
     data = {}
     if os.path.exists(path) and not os.path.islink(path):   # odkaz na cizí soubor nečíst, zapis() ho nahradí
         try:
             data = json.load(open(path, encoding="utf-8-sig"))
         except ValueError:
-            print(f"POZOR: {path} není platný JSON – nastavení brzdy jsem nedoplnil. Oprav ho a spusť znovu.")
+            print(f"POZOR: {path} nie je platný JSON – nastavenie brzdy som nedoplnil. Oprav ho a spusti znova.")
             return
     puvodni = json.dumps(data, sort_keys=True)
     deny = data.setdefault("permissions", {}).setdefault("deny", [])
@@ -368,7 +369,7 @@ def nastaveni(dst, hlidac):
     if json.dumps(data, sort_keys=True) != puvodni or os.path.islink(path):
         zapis(path, (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))   # odkaz nahradí, nepíše přes něj
     zapnuty = any("hlidac_site.py" in json.dumps(h) for h in data.get("hooks", {}).get("PreToolUse", []))
-    print("Hlídač sítě:", "zapnutý" if zapnuty else "vypnutý (zapnout: --hlidac)")
+    print("Strážca siete:", "zapnutý" if zapnuty else "vypnutý (zapnúť: --hlidac)")
 
 
 def _verze(text):
@@ -377,7 +378,7 @@ def _verze(text):
 
 
 def zkontroluj_verzi(dst):
-    """Projekt založený novějším skillem neaktualizovat starší kopií skillu – vrátilo by ho to ke staré verzi."""
+    """Projekt založený novším skillom neaktualizovať staršou kópiou skillu – vrátilo by ho to k starej verzii."""
     try:
         with open(os.path.join(dst, ".skill_verze"), encoding="utf-8") as f:
             projekt = f.read().strip()
@@ -387,8 +388,8 @@ def zkontroluj_verzi(dst):
         return
     p, s = _verze(projekt), _verze(skill)
     if p and s and p > s:
-        sys.exit(f"CHYBA: projekt je z verze skillu {projekt}, tento skill je starší ({skill}). Aktualizace by projekt vrátila\n"
-                 "ke starší verzi, proto nic neměním. Aktualizujte nejdřív skill (README, část Instalace) a pak to zkuste znovu.")
+        sys.exit(f"CHYBA: projekt je z verzie skillu {projekt}, tento skill je starší ({skill}). Aktualizácia by projekt vrátila\n"
+                 "k staršej verzii, preto nič nemením. Najprv aktualizuj skill (README, časť Inštalácia) a potom to skús znova.")
 
 
 def main():
@@ -437,26 +438,26 @@ def main():
     nastaveni(dst, True if "--hlidac" in sys.argv else False if "--bez-hlidace" in sys.argv else None)
     if not kolize(dst, os.path.join(dst, ".skill_verze")):   # SKILL.md podle něj nabídne aktualizaci; odkaz nahradí
         zapis(os.path.join(dst, ".skill_verze"), cti(os.path.join(SKILL, "VERZE")))
-    print("Projekt připraven:", dst)
-    for k, popis in (("prepsano", "Přepsáno novou verzí (bez vlastních úprav)"),
-                     ("zalohovano", "Přepsáno, původní verze je v " + os.path.join(zaloha, "puvodni")
-                      + " (projekt neměl uloženou šablonu – vlastní úpravy převezměte ze zálohy)"),
-                     ("slouceno", "Sloučeno (vlastní úpravy i změny šablony)"),
-                     ("ponechano", "Ponecháno (vlastní úpravy, šablona beze změny)"),
-                     ("smazano", "Smazáno v projektu, ponecháno smazané (šablona beze změny)"),
-                     ("odstraneno", "Šablona už nemá – zkontrolujte, případně smažte ručně a spusťte --vyreseno"),
-                     ("konflikt", "Ke kontrole (soubor zůstal beze změny, nová verze je v "
-                      + os.path.join(zaloha, "nova_sablona") + "; u konfliktu sloučení s gitem vedle i návrh se"
-                      " značkami jako .konflikt)")):
+    print("Projekt pripravený:", dst)
+    for k, popis in (("prepsano", "Prepísané novou verziou (bez vlastných úprav)"),
+                     ("zalohovano", "Prepísané, pôvodná verzia je v " + os.path.join(zaloha, "puvodni")
+                      + " (projekt nemal uloženú šablónu – vlastné úpravy prevezmi zo zálohy)"),
+                     ("slouceno", "Zlúčené (vlastné úpravy aj zmeny šablóny)"),
+                     ("ponechano", "Ponechané (vlastné úpravy, šablóna bez zmeny)"),
+                     ("smazano", "Zmazané v projekte, ponechané zmazané (šablóna bez zmeny)"),
+                     ("odstraneno", "Šablóna už nemá – skontroluj, prípadne zmaž ručne a spusti --vyreseno"),
+                     ("konflikt", "Na kontrolu (súbor zostal bez zmeny, nová verzia je v "
+                      + os.path.join(zaloha, "nova_sablona") + "; pri konflikte zlúčenia s gitom vedľa aj návrh so"
+                      " značkami ako .konflikt)")):
         if vysl[k]:
             print(f"{popis}, {len(vysl[k])}:")
             for f in vysl[k]:
                 print("  " + f)
     if vysl["konflikt"] or vysl["odstraneno"]:
-        print("Hlásí se při každé aktualizaci, dokud je nevyřešíte. Po ručním převzetí změn spusťte:\n"
-              f"  python3 -I {os.path.abspath(__file__)} {dst} --vyreseno <soubor> [--vyreseno <soubor> …]")
+        print("Hlásia sa pri každej aktualizácii, kým ich nevyriešiš. Po ručnom prevzatí zmien spusti:\n"
+              f"  python3 -I {os.path.abspath(__file__)} {dst} --vyreseno <súbor> [--vyreseno <súbor> …]")
     if any(f.startswith("web/") for k in ("prepsano", "zalohovano", "slouceno") for f in vysl[k]):
-        print("Ve web/ pak `npm install` a `npm run data`.")
+        print("Vo web/ potom `npm install` a `npm run data`.")
 
 
 if __name__ == "__main__":

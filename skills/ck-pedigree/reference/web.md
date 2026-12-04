@@ -216,16 +216,17 @@ stroja (napr. `'pocitac-v-obyvacke'`, `'.ts.net'`); cez IP adresu to ide aj bez 
 
 ## Stránka osoby a texty na webe (ck-pedigree)
 - **Hore** sú len dátum a miesto narodenia (krstu), sobášov a úmrtia (pohrebu) – vyberie ich `tools/vitalne.py` z faktov `f`
-  (značky `*`, `×`, `†` a slová ako „pokřtěn“, „zemřel“); zvyšok faktov a plné znenie skrátených riadkov idú do rozbaľovacej
+  (značky `*`, `×`, `†` a slová ako „pokrstený“, „zomrel“, aj staršie české „pokřtěn“, „zemřel“); zvyšok faktov a plné znenie skrátených riadkov idú do rozbaľovacej
   časti **„Podrobnosti ze zápisů“**. Kontrola: `python3 -I tools/vitalne.py` vypíše hornú časť všetkých osôb; chybný
   odhad oprav poľom `hore=[…]` pri osobe (`reference/data.md`). Po zápise nových osôb ho spusti.
 - **`souhrn`** (krátky text pre rodinu) je hore pod údajmi; bez neho sa ukáže poznámka (`note`, aj ako oddiely s nadpismi).
   Každá osoba okrem žijúcich má mať `souhrn` – napíš ho po zápise a aktualizuj pri nových zisteniach.
 - **`cz`** a **`varianty`** sa ukážu pod menom („česky: …“, „v zápisech též: …“).
-- **Čistenie textov:** do dát smieš písať pracovné poznámky („čteno mnou 3. 4. 2026“, „deník #12“, „OPRAVA …:“, „(8)“ –
+- **Čistenie textov:** do dát smieš písať pracovné poznámky („čítané mnou 3. 4. 2026“, „denník #12“, „pozri denník č. 12“, „čítané pomocníkom“, „OVERENÉ MNOU“, „OPRAVA …:“, „(8)“ –
   číslo osoby, „prob“), web ich nezobrazí – `tools/cisty_text.py` ich pri exporte odstráni zo súhrnov, faktov, poznámok,
   textov bočných príbuzných, hypotéz a otvorených otázok (prepisy čistí len opatrne, latinský text nemení). Kontrola:
-  `python3 -I tools/cisty_text.py 8` (pôvodný a vyčistený text). Novú značku, ktorá na webe ostala, doplň do nástroja.
+  `python3 -I tools/cisty_text.py 8` (pôvodný a vyčistený text). Staršie české značky („čteno mnou“, „deník #12“) odstráni tiež.
+  Značky „ČÍTANÉ MNOU <dátum>:“ a „OVERENÉ POMOCNÍKOM:“ web neskryje celé (ostane „Čítané:“, „Overené pomocníkom:“). Novú značku, ktorá na webe ostala, doplň do nástroja.
 - **Popis rodu** v `LINES` môže mať viac odsekov oddelených prázdnym riadkom: prvý je úvod, ďalšie sa ukážu pod ním.
 - **„Podrobnosti ze zápisů“** a **„Historické udalosti“** sú zbalené sekcie s nadpisom a krátkym súhrnom
   (počet údajov, roky života a počet udalostí) – spoločný štýl `.sekcia` v `global.css`.
@@ -251,7 +252,7 @@ Hneď vidno hlavné udalosti, políčko „zobraziť aj podrobnejšie“ pridá 
   **najstaršieho dieťaťa v línii** – matka 20, otec 30 rokov pred jeho narodením (má prednosť pred úmrtím, aby rodič,
   ktorý zomrel krátko po narodení dieťaťa, nevyšiel pri ňom 70-ročný); sobáš − 25 a najstaršia zmienka − 25 („1785“ v `y`
   je zmienka, nie narodenie) sú hranica, odhad nikdy nevyjde neskôr. Bez dieťaťa najskorší z odhadov úmrtie − 80, sobáš
-  − 25, zmienka − 25. Chýbajúci rok úmrtia = 80 rokov života; „† před 1743“ = horná hranica; žijúca osoba (`note` začína
+  − 25, zmienka − 25. Chýbajúci rok úmrtia = 80 rokov života; „† pred 1743“ (aj staršie „před“) = horná hranica; žijúca osoba (`note` začína
   „Žij…“) do dnešného roka. Odhad stránka vždy povie („Rok narodenia odhadujeme asi 20 rokov pred narodením syna …“,
   „Rok úmrtia nepoznáme, rátame s 80 rokmi života.“). Osoba bez akéhokoľvek roku sekciu nemá.
 - **Kontrola pred zverejnením:** `python3 -I tools/udalosti.py osoba <číslo|slug>` vypíše, čo osoba uvidí a prečo práve
@@ -269,24 +270,24 @@ a po úprave skontroluj web na mobile aj počítači.
 `python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, ak je nainštalovaný Google Chrome, na Windows aj Microsoft Edge) na tlač.
 
 ## Aktualizácia staršieho projektu
-Znova spusti `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu>`. Dáta (`data/`, výrezy) ostanú. Projekt má
+Znova spusti `python3 -I SKILL_DIR/tools/novy_projekt.py <priečinok projektu>`. Dáta (`data/`, výrezy) ostanú. Projekt má
 v `.skill_sablona/` kópiu šablóny `web/` a `tools/`, z ktorej vznikol (commitovať s projektom), a skript podľa nej rozhodne
 o každom súbore a vypíše zoznam:
-- **Přepsáno**: súbor projekt neupravoval, nahradila ho nová verzia.
-- **Ponecháno**: vlastná úprava, šablóna sa nezmenila.
-- **Sloučeno**: zmenila sa úprava aj šablóna, každá inde; `git merge-file` ich spojil. Over, že súbor dáva zmysel.
-- **Ke kontrole**: úprava aj šablóna zmenili rovnaké miesta, chýba `git`, súbor pridal projekt aj nová šablóna, alebo ho
+- **Prepísané** (novou verziou): súbor projekt neupravoval, nahradila ho nová verzia.
+- **Ponechané**: vlastná úprava, šablóna sa nezmenila.
+- **Zlúčené**: zmenila sa úprava aj šablóna, každá inde; `git merge-file` ich spojil. Over, že súbor dáva zmysel.
+- **Na kontrolu**: úprava aj šablóna zmenili rovnaké miesta, chýba `git`, súbor pridal projekt aj nová šablóna, alebo ho
   projekt zmazal a šablóna zmenila. Súbor ostal, ako bol; nová verzia je v `pracovni/zaloha_<datum>/nova_sablona/`
   (pri konflikte zlúčenia, keď je `git`, vedľa aj návrh so značkami `<<<<<<<` ako `.konflikt`). Prevezmi zmeny šablóny
-  ručne a potom spusti `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu> --vyreseno web/src/…` (voľbu možno
+  ručne a potom spusti `python3 -I SKILL_DIR/tools/novy_projekt.py <priečinok projektu> --vyreseno web/src/…` (voľbu možno
   opakovať). Ako základ uloží presne ten návrh, ktorý je v zálohe (zapamätaný v `.skill_sablona/cekajici.json`),
   takže neskoršie zmeny šablóny prídu pri ďalšej aktualizácii; súbor v projekte nezmení. Bez záznamu uloží aktuálnu
-  verziu šablóny a povie to. Dovtedy sa súbor hlási pri každej aktualizácii. Do skupiny „Ke kontrole“ patrí aj priečinok na mieste
+  verziu šablóny a povie to. Dovtedy sa súbor hlási pri každej aktualizácii. Do skupiny „Na kontrolu“ patrí aj priečinok na mieste
   súboru (alebo naopak) a na Windows a macOS cesty, ktoré sa líšia len veľkosťou písmen; tie skript nezmení.
-- **Smazáno v projektu**: súbor projekt zmazal a šablóna ho nezmenila, ostane zmazaný.
-- **Šablona už nemá**: súbor ostal (skript nič nemaže) a hlási sa pri každej aktualizácii. Skontroluj, či ho web
+- **Zmazané v projekte**: súbor projekt zmazal a šablóna ho nezmenila, ostane zmazaný.
+- **Šablóna už nemá**: súbor ostal (skript nič nemaže) a hlási sa pri každej aktualizácii. Skontroluj, či ho web
   ešte potrebuje; prípadne ho zmaž ručne a spusti `--vyreseno` s jeho cestou.
-- **Přepsáno, původní verze v záloze**: projekt zo staršej verzie bez `.skill_sablona/`. Upravené súbory nahradila nová
+- **Prepísané, pôvodná verzia je v záloze** (`…/puvodni`): projekt zo staršej verzie bez `.skill_sablona/`. Upravené súbory nahradila nová
   verzia a pôvodné sú v `pracovni/zaloha_<datum>/puvodni/`; vlastné úpravy z nich prevezmi (porovnaj súbory).
 
 Odkaz (symlink, junction) vo `web/`, `tools/`, `.skill_sablona/` alebo `pracovni/`, ktorý vedie mimo projekt, a odkaz
@@ -295,11 +296,11 @@ alebo priečinok na mieste zálohy skript odmietne s hláškou POZOR a súbory z
 `web/package-lock.json` (mení ho `npm install`) sa nezlučuje: ak ho zmenila šablóna, vezme sa nový a starý ide do zálohy.
 
 **Po aktualizácii prejdi výpis s používateľom** (skript rieši len mechanické prípady):
-1. **Ke kontrole:** porovnaj, čo zmenila šablóna (`.skill_sablona/<soubor>` proti `nova_sablona/<soubor>` v zálohe)
-   a čo projekt (`.skill_sablona/<soubor>` proti súboru v projekte). Používateľovi povedz jednou-dvoma vetami, čo je nové
+1. **Na kontrolu:** porovnaj, čo zmenila šablóna (`.skill_sablona/<súbor>` proti `nova_sablona/<súbor>` v zálohe)
+   a čo projekt (`.skill_sablona/<súbor>` proti súboru v projekte). Používateľovi povedz jednou-dvoma vetami, čo je nové
    a čo je jeho úprava, navrhni zlúčenie a po súhlase ho urob a spusti `--vyreseno`.
-2. **Přepsáno, původní verze v záloze:** porovnaj `puvodni/<soubor>` s novou verziou. Ak sú v nej vlastné úpravy
+2. **Prepísané, pôvodná verzia je v záloze:** porovnaj `puvodni/<súbor>` s novou verziou. Ak sú v nej vlastné úpravy
    (nie len starší stav šablóny), ponúkni ich prevzatie do novej verzie.
-3. **Sloučeno:** prezri výsledok (`git diff`), či dáva zmysel.
+3. **Zlúčené:** prezri výsledok (`git diff`), či dáva zmysel.
 4. Vo `web/` `npm install`, `npm run data` a `npm run build`, potom `python3 -I tools/kontrola.py`.
 Starú šablónu prihlásenia `export_web.py` odmietne s výzvou na aktualizáciu.

@@ -93,11 +93,16 @@ def jload(path, default):
         with open(path, encoding="utf-8-sig") as f:
             return json.load(f)
     except ValueError as e:
-        raise Chyba(f"{rel(path)} nejde prečítať: {e}")
+        raise Chyba(f"{rel(path)} sa nedá prečítať: {e}")
 
 
 def bunka(t):
     return str(t if t is not None else "").replace("|", "/").replace("\n", " ").strip()
+
+
+def pocet(n, jeden, dva, vela):
+    """Slovenský tvar podľa počtu: 1 / 2–4 / 0 a 5+ (1 prípad, 2 prípady, 5 prípadov)."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
 
 
 def rok(datum):
@@ -140,7 +145,7 @@ def nacitaj_pripad(pid):
         raise Chyba(f"prípad „{pid}“: súbor {rel(path)} neexistuje")
     pr = jload(path, None)
     if not isinstance(pr, dict):
-        raise Chyba(f"{rel(path)}: čakám objekt {{ … }}")
+        raise Chyba(f"{rel(path)}: očakávam objekt {{ … }}")
     return pr
 
 
@@ -451,7 +456,7 @@ def kontrola(pid=None):
             chyby.append(str(e))
             continue
         if not isinstance(pr, dict):
-            chyby.append(f"{rel(path)}: čakám objekt {{ … }}")
+            chyby.append(f"{rel(path)}: očakávam objekt {{ … }}")
             continue
         c, u = over_pripad(pr, path, zaz, karty, svazky)
         chyby += c
@@ -475,8 +480,9 @@ def kontrola(pid=None):
         print("CHYBA:", c)
     for u in upoz:
         print("upozornenie:", u)
-    print(f"pripad kontrola: {len(subory)} prípad(ov), {len(s_ucast)} zápis(ov) s účastníkmi – "
-          f"{len(chyby)} chýb, {len(upoz)} upozornení")
+    print(f"pripad kontrola: {pocet(len(subory), 'prípad', 'prípady', 'prípadov')}, "
+          f"{pocet(len(s_ucast), 'zápis', 'zápisy', 'zápisov')} s účastníkmi – "
+          f"{pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}")
     return 1 if chyby else 0
 
 
@@ -747,11 +753,11 @@ def ucastnici(kluc, vstup, prepis=False):
         with open(vstup, encoding="utf-8-sig") as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
-        raise Chyba(f"{vstup} nejde prečítať: {e}")
+        raise Chyba(f"{vstup} sa nedá prečítať: {e}")
     if isinstance(data, list):
         data = {"ucastnici": data}
     if not isinstance(data, dict) or not ({"ucastnici", "strana"} & set(data)) or set(data) - {"ucastnici", "strana"}:
-        raise Chyba(f"{vstup}: čakám zoznam účastníkov alebo objekt {{\"ucastnici\": […], \"strana\": \"…\"}}")
+        raise Chyba(f"{vstup}: očakávam zoznam účastníkov alebo objekt {{\"ucastnici\": […], \"strana\": \"…\"}}")
     nove = data.get("ucastnici", [])
     c = over_ucastnikov(nove, vstup)
     if c and not all("neexistujúceho účastníka" in x for x in c):

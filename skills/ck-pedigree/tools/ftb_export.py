@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Záloha MyHeritage Family Tree Builder (.ftb = SQLite) -> GEDCOM a přehled přímé linie.
+"""Záloha MyHeritage Family Tree Builder (.ftb = SQLite) -> GEDCOM a prehľad priamej línie.
 
-Použití (z kořene projektu):
+Použitie (z koreňa projektu):
   python3 -I tools/ftb_export.py <strom.ftb> <vystup.ged>
-      celý strom jako GEDCOM pro tools/ged_import.py (bez adres, e-mailů, telefonů a rodných čísel)
-  python3 -I tools/ftb_export.py <strom.ftb> <vystup.ged> "Jméno Příjmení" <rok narození> <linie.md> [složka s Photos]
-      navíc přehled přímých předků této osoby (Kekulého čísla): všechna fakta, poznámky,
-      PŮVOD údajů (cizí stromy přes Smart Match) a připojené fotky/dokumenty.
+      celý strom ako GEDCOM pre tools/ged_import.py (bez adries, e-mailov, telefónov a rodných čísel)
+  python3 -I tools/ftb_export.py <strom.ftb> <vystup.ged> "Meno Priezvisko" <rok narodenia> <linie.md> [priečinok s Photos]
+      navyše prehľad priamych predkov tejto osoby (Kekulého čísla): všetky fakty, poznámky,
+      PÔVOD údajov (cudzie stromy cez Smart Match) a pripojené fotky/dokumenty.
 
-Záloha z MyHeritage (ZIP se souborem <strom>.ftb a složkou Photos/) není GEDCOM, ale databáze SQLite.
-ZIP rozbal do vlastní složky v dokumenty/. Na Windows spouštěj `python -I -X utf8 tools/ftb_export.py …`.
+Záloha z MyHeritage (ZIP so súborom <strom>.ftb a priečinkom Photos/) nie je GEDCOM, ale databáza SQLite.
+ZIP rozbaľ do vlastného priečinka v dokumenty/. Na Windows spúšťaj `python -I -X utf8 tools/ftb_export.py …`.
 """
 import html, os, pathlib, re, sqlite3, sys
 from collections import defaultdict
@@ -22,8 +22,8 @@ TAG_MAP = {"BAPM": "CHR"}                                          # křest – 
 
 
 def skip(tag, ftype, val):
-    """Kontakty žijících lidí: samostatné fakty ADDR/EMAIL/PHON…, RESI s takovým typem
-    a RESI, jejichž text je XML z formuláře adresy (<Address1>, <Email>, <Phone>, <City>…)."""
+    """Kontakty žijúcich ľudí: samostatné fakty ADDR/EMAIL/PHON…, RESI s takým typom
+    a RESI, ktorých text je XML z formulára adresy (<Address1>, <Email>, <Phone>, <City>…)."""
     return tag in SKIP_TAGS or (tag == "RESI" and (ftype in SKIP_TAGS or val.lstrip().startswith("<")))
 
 
@@ -40,7 +40,7 @@ def txt(b):
 
 
 def date_text(b):
-    """Datum je zabalené (protobuf): 0x0A, délka, text „4 MAR 1973“."""
+    """Dátum je zabalený (protobuf): 0x0A, dĺžka, text „4 MAR 1973“."""
     if not b:
         return ""
     if b[0] != 0x0A:
@@ -56,7 +56,7 @@ def date_text(b):
 
 
 def pick(rows):
-    """rows = [(jazyk, hodnota…)] – přednost čeština (20), jinak výchozí (0)."""
+    """rows = [(jazyk, hodnota…)] – prednosť má čeština (20), inak predvolený jazyk (0)."""
     rows = sorted(rows, key=lambda r: 0 if r[0] == 20 else 1)
     return rows[0] if rows else None
 
@@ -156,12 +156,17 @@ def load(path):
     return D
 
 
+def pocet(n, jeden, dva, vela):
+    """Počet so slovenským tvarom: 1 osoba, 2–4 osoby, 5 a viac (aj 0) osôb."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
+
+
 def full_name(p):
-    return re.sub(r"\s+", " ", f"{p['first']} {p['last']}").strip() or "(beze jména)"
+    return re.sub(r"\s+", " ", f"{p['first']} {p['last']}").strip() or "(bez mena)"
 
 
 def chunks(s, n=240):
-    """Dlouhý text na kusy pro CONC (GEDCOM 5.5.1 má řádek nejvýš 255 znaků); nedělí u mezery, aby se neztratila."""
+    """Dlhý text na kusy pre CONC (GEDCOM 5.5.1 má riadok najviac 255 znakov); nedelí pri medzere, aby sa nestratila."""
     out = []
     while len(s) > n:
         i = n
@@ -233,7 +238,7 @@ def write_ged(D, out):
     L.append("0 TRLR")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
-    print("GEDCOM:", out, "|", len(D["ind"]), "osob,", len(D["fam"]), "rodin")
+    print(f"GEDCOM: {out} | {pocet(len(D['ind']), 'osoba', 'osoby', 'osôb')}, {pocet(len(D['fam']), 'rodina', 'rodiny', 'rodín')}")
 
 
 def birth_year(D, iid):
@@ -268,19 +273,19 @@ def write_line(D, root, out, photos):
                 seen.add(p)
                 tree[kk] = p
                 todo.append(kk)
-    L = ["# Přímá linie z MyHeritage (záloha Family Tree Builder)", "",
-         "Pracovní výtah – údaje NEJSOU ověřené matrikou. „Původ“ = odkud údaj ve stromu přišel.", ""]
+    L = ["# Priama línia z MyHeritage (záloha Family Tree Builder)", "",
+         "Pracovný výťah – údaje NIE SÚ overené matrikou. „Pôvod“ = odkiaľ údaj v strome prišiel.", ""]
     for k in sorted(tree):
         iid = tree[k]
         p = D["ind"][iid]
         g = k.bit_length() - 1
-        L.append(f"## {k}. {full_name(p)}  (generace {g}, id {iid})")
+        L.append(f"## {k}. {full_name(p)}  (generácia {g}, id {iid})")
         if p["married"]:
-            L.append(f"- příjmení po sňatku: {p['married']}")
+            L.append(f"- priezvisko po sobáši: {p['married']}")
         for f in D["facts"].get(iid, []):
             label = f["type"] if f["tag"] == "EVEN" else f["tag"]
-            bits = [x for x in (f["val"], f["date"], f["place"], f"příčina: {f['cause']}" if f["cause"] else "",
-                                f"věk {f['age']}" if f["age"] else "") if x]
+            bits = [x for x in (f["val"], f["date"], f["place"], f"príčina: {f['cause']}" if f["cause"] else "",
+                                f"vek {f['age']}" if f["age"] else "") if x]
             if bits:
                 L.append(f"- {label}: {' | '.join(bits)}")
         for fid, f in D["fam"].items():
@@ -289,19 +294,20 @@ def write_line(D, root, out, photos):
                 spn = full_name(D["ind"][sp]) if sp in D["ind"] else "?"
                 ev = "; ".join(" | ".join(x for x in (e["tag"], e["date"], e["place"]) if x) for e in D["famfacts"].get(fid, []))
                 kids = ", ".join(f"{full_name(D['ind'][c])} ({birth_year(D, c) or '?'})" for c in f["c"] if c in D["ind"])
-                L.append(f"- rodina s: {spn} — {ev or 'bez údajů o sňatku'}; děti: {kids or '—'}")
+                L.append(f"- rodina s: {spn} — {ev or 'bez údajov o sobáši'}; deti: {kids or '—'}")
         for n in D["notes"].get(iid, []):
             n = html.unescape(re.sub(r"<[^>]+>", " ", n))
             L.append("- poznámka: " + re.sub(r"\s+", " ", n).strip()[:2000])
         src = sorted(D["sources"].get(iid, []))
-        L.append("- původ: " + ("; ".join(src) if src else "bez citace (zadáno ručně ve vlastním stromu)"))
+        L.append("- pôvod: " + ("; ".join(src) if src else "bez citácie (zadané ručne vo vlastnom strome)"))
         for mid, title, desc, size in D["media"].get(iid, []):
-            fl = ", ".join(files.get(size, [])) or "(soubor nenalezen)"
+            fl = ", ".join(files.get(size, [])) or "(súbor nenájdený)"
             L.append(f"- foto/dokument: {fl} — {title}{' – ' + desc if desc else ''}")
         L.append("")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L))
-    print("Přímá linie:", out, "|", len(tree), "předků, nejvzdálenější generace", max(k.bit_length() - 1 for k in tree))
+    print(f"Priama línia: {out} | {pocet(len(tree), 'predok', 'predkovia', 'predkov')}, najvzdialenejšia generácia "
+          f"{max(k.bit_length() - 1 for k in tree)}")
 
 
 def main():
@@ -313,7 +319,7 @@ def main():
         q, y = sys.argv[3].lower().split(), int(sys.argv[4])
         hits = [i for i, p in D["ind"].items() if all(w in full_name(p).lower() for w in q) and birth_year(D, i) == y]
         if len(hits) != 1:
-            sys.exit(f"Výchozí osoba nenalezena jednoznačně: {hits}")
+            sys.exit(f"Východisková osoba nenájdená jednoznačne: {hits}")
         write_line(D, hits[0], sys.argv[5], sys.argv[6] if len(sys.argv) > 6 else "")
 
 

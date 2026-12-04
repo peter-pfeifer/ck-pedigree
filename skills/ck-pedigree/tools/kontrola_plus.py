@@ -99,7 +99,7 @@ def main():
     for k, p in sorted(P.items()):
         for m in vzor.finditer(text_osoby(p)):
             slovo, meno, c = m.group(1).lower(), m.group(2), int(m.group(3))
-            if any(w in meno.lower() for w in ("nevlast", "kmotr", "podle", "z ", "rod")):
+            if any(w in meno.lower() for w in ("nevlast", "kmotr", "podle", "z ", "rod", "podľa", "krstn")):
                 continue
             if c not in P or c == k:
                 continue
@@ -144,7 +144,9 @@ def main():
             warn.append(f"osoba {k} ({P[k].get('n')}): zomrel(a) {umr}, ale dieťa {k // 2} sa narodilo {dn}")
 
     # 4. „sňatek nenalezen“, hoci zápis sobáša páru existuje (citujú ho obaja manželia, nie je to sobáš ich dieťaťa)
-    negacia = re.compile(r"(?:sňat|sobáš|svatb)[^.;]{0,50}?(?:NENALEZEN|nenalezen|nenájden|NENÁJDEN|nenašel|nenašiel)")
+    # česky aj slovensky, aj s veľkým písmenom na začiatku vety („Sobáš nenájdený“, „sobáš sa nenašiel“, „nebol nájdený“)
+    negacia = re.compile(r"(?:sňat|sobáš|svatb|svadb)[^.;]{0,50}?(?:NENALEZEN|nenalezen|nenájden|NENÁJDEN|nenašel|nenašiel"
+                         r"|nenašl|neb[yo]l\w*\s+(?:nalezen|nájden))", re.I)
     for k, p in sorted(P.items()):
         if k < 2:
             continue
@@ -154,13 +156,16 @@ def main():
                     and r in P.get(partner, {}).get("r", []) and r not in P.get(dieta, {}).get("r", [])]
         tt = text_osoby(p)
         nalez = [m for m in negacia.finditer(tt)
-                 if not re.search(r"nevlast|vdov|druh[áý]|macech|otčím|1\. manžel|prvn", tt[max(0, m.start() - 120):m.end()])]
+                 if not re.search(r"nevlast|vdov|druh[áý]|macech|otčím|1\. manžel|prvn"
+                                  r"|druh(?:é|ou|ej|om)|macoch|otčim|prv(?:[ýáé]|ou|om|ej)",
+                                  tt[max(0, m.start() - 120):m.end()], re.I)]
         if spolocne and nalez:
             warn.append(f"osoba {k} ({p.get('n')}): text tvrdí, že sobáš sa nenašiel, ale osoba aj manžel(ka) {partner} "
                         f"citujú zápis sobáša „{spolocne[0]}“ – je tvrdenie zastarané?")
         rod = [r for r in p.get("r", []) if r in zaz and zaz[r].get("druh") == "O"
                and r in P.get(2 * k, {}).get("r", []) and r in P.get(2 * k + 1, {}).get("r", [])]
-        if rod and re.search(r"(?:sňat|sobáš)\w*\s+rodič[^.;]{0,50}?(?:NENALEZEN|nenalezen|nenájden|NENÁJDEN)", text_osoby(p)):
+        if rod and re.search(r"(?:sňat|sobáš|svatb|svadb)\w*\s+rodič[^.;]{0,50}?(?:NENALEZEN|nenalezen|nenájden|NENÁJDEN"
+                             r"|nenašel|nenašiel|nenašl|neb[yo]l\w*\s+(?:nalezen|nájden))", text_osoby(p), re.I):
             warn.append(f"osoba {k} ({p.get('n')}): text tvrdí, že sobáš rodičov sa nenašiel, ale rodičia citujú „{rod[0]}“")
 
     # 5. istota spojení dieťa → rodič
@@ -187,7 +192,10 @@ def main():
         prve = {}
         for k, s in neiste.items():
             prve.setdefault(s, []).append(k)
-        info.append(f"{len(neiste)} doložených (doc) osôb je od osoby 1 oddelených aspoň jedným neistým spojením; "
+        n = len(neiste)
+        info.append(("1 doložená (doc) osoba je od osoby 1 oddelená" if n == 1 else
+                     f"{n} doložené (doc) osoby sú od osoby 1 oddelené" if n <= 4 else
+                     f"{n} doložených (doc) osôb je od osoby 1 oddelených") + " aspoň jedným neistým spojením; "
                     f"najbližšie neisté spojenia: " + ", ".join(f"{s} ({P[s].get('n')}): {len(v)} os."
                                                               for s, v in sorted(prve.items(), key=lambda x: -len(x[1]))[:8]))
         if vsetko:
@@ -204,8 +212,14 @@ def main():
         print("upozornenie:", w)
     for i in info:
         print("istota:", i)
-    print(f"kontrola_plus: {len(err)} chýb, {len(warn)} upozornení")
+    print(f"kontrola_plus: {pocet(len(err), 'chyba', 'chyby', 'chýb')}, "
+          f"{pocet(len(warn), 'upozornenie', 'upozornenia', 'upozornení')}")
     return 1 if err else 0
+
+
+def pocet(n, jeden, dva, pat):
+    """Číslo so slovenským tvarom podstatného mena: 1 / 2–4 / 0 a 5+ (pocet(3, "chyba", "chyby", "chýb"))."""
+    return f"{n} {jeden if n == 1 else dva if 2 <= n <= 4 else pat}"
 
 
 if __name__ == "__main__":

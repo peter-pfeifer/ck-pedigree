@@ -81,7 +81,7 @@ ok("main: ves 25 km od Liberce bez varování", "POZOR" not in vystup, vystup)
 vystup, cache, dotazy = spust_mista({"Liberec": {"re": "Libere", "lat": 50.767, "lon": 15.056}},
                                     ["pridej", "Andělka", "Anděl", "Andělka, Liberec"], {"Andělka, Liberec": [BAR]})
 ok("main: bez sídla druhý dotaz bez featuretype", len(dotazy) == 2 and "featuretype" not in dotazy[1], dotazy)
-ok("main: bar uložen, ale hlášen jako ne-obec", "lat" in cache["Andělka"] and "není obec" in vystup, vystup)
+ok("main: bar uložen, ale hlášen jako ne-obec", "lat" in cache["Andělka"] and "nie je obec" in vystup, vystup)
 
 # main(): bod daleko od ostatních → varování se vzdáleností a adresou z OSM
 KORYCANY_KM = {"class": "boundary", "type": "administrative", "addresstype": "town", "place_rank": 16,
@@ -156,7 +156,10 @@ except Exception as e:  # noqa: BLE001
 spec = importlib.util.spec_from_file_location("kontrola", os.path.join(TOOLS, "kontrola.py"))
 kontrola = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kontrola)
-for fakt, cekam in (("v Horních Počernicích", "Horních Počernicích"), ("z Dolních Břežan", "Dolních Břežan")):
+for fakt, cekam in (("v Horních Počernicích", "Horních Počernicích"), ("z Dolních Břežan", "Dolních Břežan"),
+                   # slovenské predložky, tvary a písmená (staršie dáta po česky, nové po slovensky)
+                   ("v Novej Vsi", "Novej Vsi"), ("vo Vysokom Mýte", "Vysokom Mýte"),
+                   ("pri Banskej Bystrici", "Banskej Bystrici"), ("zo Žiliny", "Žiliny"), ("v Ľubietovej", "Ľubietovej")):
     ok(f"slova_obce: {fakt}", kontrola.slova_obce([fakt]) == [cekam], kontrola.slova_obce([fakt]))
 
 # kontrola.py: u osoby bez obce ukáže slova z faktů, která vypadají jako obec

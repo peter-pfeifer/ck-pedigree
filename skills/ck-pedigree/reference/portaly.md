@@ -29,12 +29,12 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
 - **Hľadanie zväzkov:** `python3 -I tools/aron_search.py "Holice"` → riadky `apu_id | signatura, roky | druh, obce`.
   Popis obsahuje druh knihy (NAROZENÝCH / ODDANÝCH / ZEMŘELÝCH, index) a všetky obce farnosti.
 - **Informácie o zväzku:** `python3 -I tools/aron_img.py <apu_id> info` → názov a počet snímok.
-- **Stiahnutie snímky:** `python3 -I tools/aron_img.py <apu_id> <snímek> 1 pracovni/holice_n_57.jpg`
+- **Stiahnutie snímky:** `python3 -I tools/aron_img.py <apu_id> <snímka> 1 pracovni/holice_n_57.jpg`
   (úroveň 1 = polovičné rozlíšenie – stačí na orientáciu; 0 = plné rozlíšenie – na čítanie a výrez).
-  Len časť stránky v plnom rozlíšení: `… <snímek> 0 pracovni/detail.jpg 0.0,0.4,1.0,0.7`.
+  Len časť stránky v plnom rozlíšení: `… <snímka> 0 pracovni/detail.jpg 0.0,0.4,1.0,0.7`.
   Nástroj stiahne celý sken jednou požiadavkou (ako tlačidlo „stáhnout“ v ARONe) a zmenšenie aj výrez robí z disku;
   ďalšie výrezy tej istej stránky už na archív nejdú. Dlaždice (desiatky pomalých požiadaviek) len ako záloha.
-- **Odkaz na snímku** (pole `odkaz` v `zaznamy.json`): `python3 -I tools/aron_img.py <apu_id> link <snímek>`.
+- **Odkaz na snímku** (pole `odkaz` v `zaznamy.json`): `python3 -I tools/aron_img.py <apu_id> link <snímka>`.
 - **Zväzok do dát:** `python3 -I tools/aron_img.py <apu_id> svazek` (kľúč = prvých 8 znakov apu_id → pole `svazek` v zápise).
 - V ARON sú aj ďalšie fondy (sčítanie ľudu, niektoré gruntovné knihy, kroniky) – `aron_search.py "Obec" "název fondu"`.
 - Rovnomenných obcí býva viac (Vinice u Hořic × Vinice u Velké Jesenice). Výsledky sú zoradené podľa farnosti;
@@ -84,14 +84,14 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
   „Matriční knihy“ (stránka je v rámci `ram_obsah`) → zoznam kníh s rokmi a obcami; kliknutie otvorí knihu v novej karte.
   **Skontroluj názov a okres**: pri rovnomenných obciach portál vyberie inú (Buk → Bukovka), pri mestách aj okres alebo synagógu.
   Malé osady portál nepozná (Malá Chyška) – hľadaj farskú alebo susednú obec a osadu v popise kníh.
-- Snímka: `https://digi.ceskearchivy.cz/<kniha>/<snímek>` (zároveň trvalý odkaz). Knihy mávajú dobrovoľnícky menný
+- Snímka: `https://digi.ceskearchivy.cz/<kniha>/<snímka>` (zároveň trvalý odkaz). Knihy mávajú dobrovoľnícky menný
   register (stránka miesta → „Rejstříky“) – obrovská úspora; nie každá kniha ho má.
 - **Každé zobrazenie snímky stiahne všetky dlaždice znova** – aj šípka späť na snímku, ktorá bola práve na obrazovke
   (rám sa načíta znova s novým tokenom, medzipamäť prehliadača nepomôže). Na snímke preto vybav všetko naraz: priblíž
   a prečítaj všetky zápisy, ktoré môžeš potrebovať, skôr než prejdeš ďalej.
 - Prehliadač je Zoomify v rámci `ram_obsah`. Postup: snímka okna (scale css) → odčítaj rohy zápisu → úryvok nižšie
-  (browser_evaluate) skryje panely Navigátor a Náhledy, priblíži zápis a vráti odkaz `/<kniha>/<snímek>/<x>/<y>/<zoom>/0`
-  priamo na zápis (do `odkaz`) → snímka okna v rozlíšení zariadenia do `pracovni/trebon_<kniha>_<snímek>.png` → `vyrez.py`
+  (browser_evaluate) skryje panely Navigátor a Náhledy, priblíži zápis a vráti odkaz `/<kniha>/<snímka>/<x>/<y>/<zoom>/0`
+  priamo na zápis (do `odkaz`) → snímka okna v rozlíšení zariadenia do `pracovni/trebon_<kniha>_<snímka>.png` → `vyrez.py`
   (orež lištu hore a dole):
   ```js
   async () => {
@@ -151,11 +151,11 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
   (`plana-ps`, `radnice-ro`) – správnu adresu ukáže `obec`.
 - `portafontium.py info <kniha>` (`dolni-bela-17`) → signatúra, druh, text dosky a **obsah** – pri knihách písaných po dedinách
   vypíše, na ktorých foliách je ktorá obec („Ves X z let 1862–1901 = fol. 121–200“).
-- `portafontium.py snimek <kniha> <snímek> pracovni/x.jpg [nahled] [x0,y0,x1,y1]` → celá stránka v plnom rozlíšení jednou
+- `portafontium.py snimek <kniha> <snímka> pracovni/x.jpg [nahled] [x0,y0,x1,y1]` → celá stránka v plnom rozlíšení jednou
   požiadavkou (IIIF), `nahled` = 1/4. Číslo snímky = poradie náhľadu v prehliadači; súbory nesú číslo folia
   (`dolni-bela-17_0951` = fol. 95), takže pri knihách so súvislou foliáciou je **snímka ≈ folio**.
   Odkaz z cudzieho rodokmeňa (MyHeritage) s `…_0450` v adrese je preto folio 45, nie snímka – stiahni aj susednú snímku.
-- `link <kniha> <snímek>` → trvalý odkaz, `svazek <kniha>` → `svazky.json` (kľúč `pf_<kniha>`).
+- `link <kniha> <snímka>` → trvalý odkaz, `svazek <kniha>` → `svazky.json` (kľúč `pf_<kniha>`).
 - **Tempo:** portál žiada 10 s medzi dopytmi (robots.txt „Crawl-delay: 10“) – brzda to drží sama, aj pri snímkach.
 - Bez prehliadačového User-Agenta portál vracia 403 (nástroj ho posiela). Menné hľadanie portál nemá – indexy sú len vnútri kníh
   (`*i`, `ooi`, `+i` v zozname kníh fary).
@@ -182,7 +182,7 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
   podľa roku, ale podľa strán dediny; ak je register, začni ním.
   Archív popis oreže asi na 250 znakov (koniec rozvrhnutia chýba) – úplný zoznam dedín je v poli Lokality, zvyšok pozri
   `matriky.md` (Knihy zoradené po dedinách).
-- Snímka: `https://ebadatelna.soapraha.cz/d/<matrikaId>/<snímek>` (archiválie `/a/<archivalieId>/<snímek>`, zároveň
+- Snímka: `https://ebadatelna.soapraha.cz/d/<matrikaId>/<snímka>` (archiválie `/a/<archivalieId>/<snímka>`, zároveň
   trvalý odkaz, do `odkaz`; šípky „<“ a „>“ v prehliadači na túto adresu tiež prejdú). Prehliadač načíta celú snímku
   v plnom rozlíšení. **Ulož ju raz do medzipamäte a ďalej pracuj z disku** – archív už nedostane žiadny ďalší dopyt.
   Pri listovaní ulož každú zobrazenú snímku hneď (uloženie archív nič nestojí) a pred ďalším krokom sa pozri, či
@@ -202,7 +202,7 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
      ```
      a `python3 -I tools/cache.py uloz pracovni/ebad.json --nahled pracovni/nahled.jpg` (uloží snímku, urobí náhľad
      1600 px na čítanie stránky a súbor .json zmaže).
-  3. Iný náhľad alebo výrez z uloženej snímky bez siete: `python3 -I tools/ebadatelna.py snimek <matrikaId> <snímek>
+  3. Iný náhľad alebo výrez z uloženej snímky bez siete: `python3 -I tools/ebadatelna.py snimek <matrikaId> <snímka>
      pracovni/x.jpg [nahled] [x0,y0,x1,y1]` (archiválie `a-snimek`), ďalej `vyrez.py` ako pri iných archívoch.
   Bez Playwrightu (Claude in Chrome nevie výsledok uložiť do súboru) nech snímku uloží používateľ (snímka obrazovky).
 - Staršie snímky bývajú z mikrofilmu alebo silno vyblednuté – výrez rob s `--kontrast` (`vyrez.py`, `overit.py`;
@@ -212,7 +212,7 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
 
 **Doplnky (ck-pedigree) – eBadatelna:**
 - **Čítanie bez sťahovania v Claude in Chrome:** Chrome ukladá súbory do `~/Downloads`, kam Claude Code nemusí mať
-  prístup (macOS). Otvor `…/d/<matrikaId>/<snímek>`, zaškrtni „Keep zoom“, nastav 30 % (celá strana na obrazovke) a čítaj výrezom
+  prístup (macOS). Otvor `…/d/<matrikaId>/<snímka>`, zaškrtni „Keep zoom“, nastav 30 % (celá strana na obrazovke) a čítaj výrezom
   obrazovky po polovičkách strany (latinské matriky 18. stor. sú čitateľné); šípka „ďalší“ s pauzou 5–6 s.
   Alternatíva: JS nakreslí výrez `#scanImage` (načítaný v plnom rozlíšení) cez celé okno do `<canvas>` a vyfotí sa obrazovka –
   dve polovice stĺpca vedľa seba = 1 snímka na stranu.
@@ -239,7 +239,7 @@ Adresy pri nevyskúšaných portáloch over pri prvom použití (portály sa men
 **Starý katalóg katalog.ahmp.cz archív 30. 11. 2026 ukončuje** (oznámenie na katalógu a na www.ahmp.cz, novinka
 z 25. 8. 2026); nástroje potom skončia hlásením. Dovtedy:
 - `bash tools/ahmp_search.sh "Smíchov"` → zväzky Sbírky matrik: popis | farnosť | (XID, id, počet snímok).
-- `python3 -I tools/ahmp_scan.py <XID> <snímek> pracovni/x.jpg [1] [x0,y0,x1,y1]` → snímka (1 = polovičné rozlíšenie).
+- `python3 -I tools/ahmp_scan.py <XID> <snímka> pracovni/x.jpg [1] [x0,y0,x1,y1]` → snímka (1 = polovičné rozlíšenie).
 - Trvalý odkaz `https://katalog.ahmp.cz/pragapublica/permalink?xid=<XID>&scan=<N>` – archív sľubuje, že staré odkazy
   presmeruje do nového katalógu (zatiaľ neoverené, či aj na rovnakú snímku).
 
@@ -414,7 +414,7 @@ zväzok, výstup JavaScriptu bez parametrov v Claude in Chrome).
   Pred výpočtom `viewer.viewport.goHome(true)` (z medzipamäte, nič nestojí), aby súradnice z celej strany platili. Inak
   priblíženie trafí vedľa a minie zobrazenie z limitu.
 - **Neplatné číslo snímky** v URL → viewer skočí na začiatok knihy (pozor pri hromadnom listovaní; bezpečnejšie „Další
-  snímek“). URL `…/detail/<id>?image=<prefix>-<kód knihy B…>-<snímek×10>.jp2`: kód knihy zisti z `location.href`
+  snímek“). URL `…/detail/<id>?image=<prefix>-<kód knihy B…>-<snímka×10>.jp2`: kód knihy zisti z `location.href`
   po otvorení `…/detail/<id>`; číslo v URL a „Snímek“ vo vieweri sa môže líšiť o 1.
 
 ## MZA Brno (južná Morava, Acta Publica) – len v prehliadači
@@ -439,7 +439,7 @@ zväzok, výstup JavaScriptu bez parametrov v Claude in Chrome).
 - Prehliadač je OpenSeadragon v premennej `viewer`: `viewer.goToPage(n-1)`, `viewer.viewport.goHome(true)` a snímka okna
   (scale css) – rok a mesiac v záhlaví. Pri nájdenom zápise odčítaj z aktuálnej snímky okna rohy zápisu a priblíž ho
   úryvkom (browser_evaluate); potom ulož snímku prvého prvku `.openseadragon-container` v rozlíšení zariadenia do
-  `pracovni/mza_<kniha>_<snímek>.png` (Playwright ukladá len do priečinka projektu) a ďalej `vyrez.py` ako pri iných portáloch:
+  `pracovni/mza_<kniha>_<snímka>.png` (Playwright ukladá len do priečinka projektu) a ďalej `vyrez.py` ako pri iných portáloch:
   ```js
   async () => {
     const [x0, y0, x1, y1] = [145, 435, 595, 500];   // rohy zápisu na snímku okna (CSS px)
@@ -458,7 +458,7 @@ zväzok, výstup JavaScriptu bez parametrov v Claude in Chrome).
   načítavanie – okamžite prestaň**, neskúšaj znova a povedz to používateľovi. Blokácia trvala aj druhý deň; ďalší deň skús najviac
   jednu snímku.
 - Dlaždice vracajúce **410** nie sú blokácia – vypršal token v adrese; stačí znova otvoriť rovnakú adresu snímky (`?image=…jp2`).
-- Trvalý odkaz = adresa v prehliadači `…/matrika/detail/<id>?image=<soubor>.jp2` (súbor končí číslom snímky × 10:
+- Trvalý odkaz = adresa v prehliadači `…/matrika/detail/<id>?image=<súbor>.jp2` (súbor končí číslom snímky × 10:
   snímka 16 → `…-00160.jp2`). Zväzok do `svazky.json` cez `zapis.py` (Ostatné portály, krok 4).
 - Doména actapublica.eu MZA nepatrí (MZA to potvrdila) – nepoužívaj ju, len www.mza.cz/actapublica. Keď MZA nejde
   načítať ani v prehliadači, nech používateľ skúsi vypnúť VPN alebo inú sieť.
@@ -480,11 +480,11 @@ zväzok, výstup JavaScriptu bez parametrov v Claude in Chrome).
 - **Nepokrýva Smíchov, Vinohrady, Žižkov, Karlín a ďalšie predmestia pred 1922** (boli to samostatné mestá). Náboženstvo karty neuvádzajú.
 
 ## Matricula (Rakúsko, Bavorsko, Poľsko…; data.matricula-online.eu) – `tools/matricula_*.sh`
-- Bez prihlásenia. Zoznam kníh: `…/de/oesterreich/<diecéze>/<farnost>/?page=N`; snímka knihy `…/<id>/?pg=<snímek>`
+- Bez prihlásenia. Zoznam kníh: `…/de/oesterreich/<diecéze>/<farnost>/?page=N`; snímka knihy `…/<id>/?pg=<snímka>`
   (zároveň trvalý odkaz).
 - URL obrázka obsahuje `csrf` a `ctrl` počítané JavaScriptom → je potrebný prehliadač (Playwright / Claude in Chrome):
   otvor knihu, klikni na stránku (`.docview-pagelink`), URL obrázka vezmi z `performance.getEntriesByType('resource')`
-  a stiahni `bash tools/matricula_dl.sh "<url>" pracovni/x.jpg`. Viac stránok: súbor riadkov „<snímek> <url>“ → `matricula_batch.sh`.
+  a stiahni `bash tools/matricula_dl.sh "<url>" pracovni/x.jpg`. Viac stránok: súbor riadkov „<snímka> <url>“ → `matricula_batch.sh`.
 - Register nájdeš bez prehliadača: HTML stránky knihy má zoznam `labels` s popiskami snímok („04-Index Taufe_0001“).
 - Vojenské matriky (napr. Štajerský Hradec) tam nie sú – sú v Kriegsarchive vo Viedni (offline).
 
@@ -724,7 +724,7 @@ Nástroje pre ne hotové nie sú. Postupuj takto a výsledok zapíš do `STAV.md
 3. **Trvalý odkaz** na snímku (tlačidlo „trvalý odkaz“/permalink, inak URL zväzku + číslo snímky) daj do `odkaz` v zápise.
 4. Zväzok zapíš cez nástroj: objekt `{"archiv": "SOA Třeboň", "portal": "digi.ceskearchivy.cz",
    "svazek": "N Volary 1784–1820, sign. …", "popis": "obce…", "url": "<odkaz na svazek>"}` napíš do `pracovni/svazek.json`
-   a spusti `python3 -I tools/zapis.py svazky <klíč> pracovni/svazek.json` (ručne ani skriptom `svazky.json` neupravuj).
+   a spusti `python3 -I tools/zapis.py svazky <kľúč> pracovni/svazek.json` (ručne ani skriptom `svazky.json` neupravuj).
 5. Ďalej rovnako ako pri ARON: `vyrez.py`, `ramecek.py`, prepis, osoby, denník.
 6. Keď sa postup osvedčí, napíš pre portál vlastný malý nástroj podľa `portafontium.py` (bez prehliadača, len keď to archív nezakazuje)
    a postup zapíš do `STAV.md`. Poznatok zapíš aj do `poznamky_pro_skill.md` (pre správcu skillu).

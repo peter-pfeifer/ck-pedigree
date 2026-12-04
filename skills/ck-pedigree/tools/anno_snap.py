@@ -15,8 +15,8 @@ u='https://anno.onb.ac.at/anno-suche/rest/search/snippet?'+urllib.parse.urlencod
 d=json.load(urllib.request.urlopen(u,timeout=90))
 stranky=d.get('snippetPages') or []
 if not stranky:   # dotaz v tomto čísle nemá shodu – srozumitelně místo KeyError
-    sys.exit(f'V čísle {doc} se „{q}“ nenašlo (ANNO nevrátilo žádnou stránku se shodou). Zkontroluj dotaz '
-             '(přesný tvar slova, OCR bývá chybné) nebo číslo novin z výsledků anno.py.')
+    sys.exit(f'V čísle {doc} sa „{q}“ nenašlo (ANNO nevrátilo žiadnu stránku so zhodou). Skontroluj dopyt '
+             '(presný tvar slova, OCR býva chybné) alebo číslo novín z výsledkov anno.py.')
 for sp in stranky:
     if page and str(sp['page'])!=page and sp['pageLabel']!=page: continue
     s=sp['snippets'][0]; url=s['imageURL']
@@ -31,5 +31,5 @@ for sp in stranky:
     open(out,'wb').write(urllib.request.urlopen(url2,timeout=120).read())
     print('saved',out,'page',sp['page'],sp['openURL']); break
 else:
-    sys.exit(f'Shoda je jen na stránkách {", ".join(str(sp.get("pageLabel") or sp.get("page")) for sp in stranky)}, '
-             f'ne na stránce {page}.')
+    sys.exit(f'Zhoda je len na stránkach {", ".join(str(sp.get("pageLabel") or sp.get("page")) for sp in stranky)}, '
+             f'nie na stránke {page}.')

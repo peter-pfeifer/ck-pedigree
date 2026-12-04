@@ -148,7 +148,7 @@ e = stav("s3c"); t0 = time.time()
 r = spust([VLAKNA] + [A + f"/t/v{i}.jpg" for i in range(40)], e)
 dl = zaznamy(t0, "/t/v")
 check("8 vláken v jednom procesu, první dotaz z vláken (nová složka stavu)",
-      r.returncode == 0 and len(dl) == 40 and nejvic_za_sekundu(dl) <= 12 and "nejde zapisovat" not in r.stderr,
+      r.returncode == 0 and len(dl) == 40 and nejvic_za_sekundu(dl) <= 12 and "nejde zapisovať" not in r.stderr,
       f"40 dlaždic za {round(dl[-1][0] - dl[0][0], 1)} s, nejvíc {nejvic_za_sekundu(dl)} za s; {posledni(r.stderr) or 'bez hlášek'}")
 
 # 4) 429: konec, blok pro jiné procesy i curl; jiný web ne; stav a odblokuj
@@ -166,7 +166,7 @@ check("blok platí pro jiný proces, curl i nástroj s import slusne",
 r4 = spust([KLIENT, B + "/api?jiny=web"], e)
 check("jiný web (127.0.0.3) zastavený není", r4.returncode == 0 and "200" in r4.stdout, r4.stdout.strip())
 r5 = spust(["stav"], e)
-check("slusne.py stav", "ZASTAVENO 127.0.0.2" in r5.stdout, [x for x in r5.stdout.splitlines() if "ZASTAV" in x][0][:100])
+check("slusne.py stav", "ZASTAVENÉ 127.0.0.2" in r5.stdout, [x for x in r5.stdout.splitlines() if "ZASTAV" in x][0][:100])
 r6 = spust(["odblokuj", "127.0.0.2"], e)
 r7 = spust([KLIENT, A + "/api?po=odblokovani"], e)
 check("slusne.py odblokuj", r7.returncode == 0, f"{r6.stdout.strip()} → další dotaz kód {r7.returncode}")
@@ -217,7 +217,7 @@ check("archives.cz: limit 4 s a stránka „zablokováno“ (200)", r.returncode
 # 9) 3 nepovedená spojení za sebou (zavřený port na 127.0.0.4)
 e = stav("s9"); t0 = time.time()
 r = spust([KLIENT] + [f"http://127.0.0.4:9/api?c={i}" for i in range(4)], e)
-check("3 nepovedená spojení zastaví web", r.returncode == KOD and "3 nepovedená spojení" in r.stderr,
+check("3 nepovedená spojení zastaví web", r.returncode == KOD and "3 neúspešné spojenia" in r.stderr,
       f"kód {r.returncode} za {round(time.time() - t0, 1)} s")
 
 # 9b) spojení vznikne, ale odpověď nepřijde (eBadatelna v noci) – 3 vypršení za sebou mají zastavit web taky
@@ -234,7 +234,7 @@ POMALY = soubor("pomaly.py",
                 "    print(u.split('/', 3)[-1], st, flush=True)\n")
 e = stav("s9b"); t0 = time.time()
 r = spust([POMALY] + [f"http://127.0.0.5:{TICHY.getsockname()[1]}/api?c={i}" for i in range(5)], e)
-check("3 vypršení odpovědi za sebou zastaví web", r.returncode == KOD and "3 nepovedená spojení" in r.stderr,
+check("3 vypršení odpovědi za sebou zastaví web", r.returncode == KOD and "3 neúspešné spojenia" in r.stderr,
       f"kód {r.returncode} za {round(time.time() - t0, 1)} s, výstup {r.stdout!r} {r.stderr[-300:]!r}")
 
 # 10) složka stavu, kam nejde zapisovat → dočasná složka
@@ -279,7 +279,7 @@ if ROZ:
         st = json.load(open(soubor_stavu, encoding="utf-8"))
         delky.append(round((st["stop"] - t0) / 60))
     r = spust(["stav"], e)
-    check("prodlužování stopky 30 min → 2 h → 8 h", delky == [30, 120, 480] and "3. odmítnutí" in r.stdout,
+    check("prodlužování stopky 30 min → 2 h → 8 h", delky == [30, 120, 480] and "3. odmietnutie" in r.stdout,
           f"délky {delky} min; {[x for x in r.stdout.splitlines() if 'ZASTAV' in x][0].strip()[:90]}")
     t0 = time.time()
     r = spust([KLIENT, A + "/limit"], e)   # souběžná odpověď během stopky se nepočítá
@@ -291,7 +291,7 @@ if ROZ:
     spatne = 0
     for i in range(5):
         r = spust([VLAKNA] + [A + f"/t/r{i}_{j}.jpg" for j in range(16)], stav(f"s14_{i}"))
-        spatne += "nejde zapisovat" in r.stderr or r.returncode != 0
+        spatne += "nejde zapisovať" in r.stderr or r.returncode != 0
     check("první dotaz z 8 vláken, 5 opakování", spatne == 0, f"selhání: {spatne} z 5")
 
 print(f"\n{sum(vysledky)} z {len(vysledky)} testů prošlo")

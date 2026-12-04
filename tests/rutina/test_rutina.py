@@ -54,7 +54,7 @@ try:
                                          {"snimek": "pracovni/s3.jpg", "oblast": [0, 0.05, 0.5, 0.3]}]}],
               open(zoznam, "w", encoding="utf-8"))
     kod, out = spust(tmp, "tools/vyrez_davka.py", zoznam, "--skusobne")
-    ma("--skusobne: overí a nič neurobí", kod == 0 and "2 položiek v poriadku" in out
+    ma("--skusobne: overí a nič neurobí", kod == 0 and "2 položky v poriadku" in out
        and not os.path.exists(os.path.join(tmp, "vyrezy")), out)
 
     zle = os.path.join(tmp, "pracovni", "zle.json")
@@ -89,7 +89,7 @@ try:
         "     2: dict(n='Otec', st='prob'), 2: dict(n='Druhý otec', st='prob')}\n")
     kod, out = spust(tmp, "tools/po_zmene.py", "--bez-webu")
     ma("po_zmene: duplicitné číslo → kód 1 a „NAŠLI SA CHYBY“", kod == 1 and "NAŠLI SA CHYBY" in out
-       and "kontrola_plus.py: 1 chýb" in out, out)
+       and "kontrola_plus.py: 1 chyba" in out, out)
     kod, out = spust(tmp, "tools/po_zmene.py")
     ma("po_zmene bez priečinka web/ → web vynechaný", "nemá priečinok web/" in out, out)
 finally:

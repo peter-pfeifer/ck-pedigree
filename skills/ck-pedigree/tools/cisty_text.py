@@ -2,7 +2,8 @@
 """Čistenie textov pre web (ck-pedigree): z poznámok, súhrnov, faktov a textov bočných príbuzných odstráni stopy
 práce – „Zapsáno na pokyn uživatele …“, „OPRAVA 18. 11. 2026 (…):“, „čteno mnou“, „deník #123“, „(#1312)“, „noční
 běh“, „pomocník“, čísla osôb v zátvorkách, VEĽKÉ PÍSMENÁ zvýraznení (vlastné mená z dát zostanú s veľkým začiatočným)
-a žargón (prob → pravděpodobně, doc → doloženo). Dáta v data/ sa nemenia – čistí sa len výstup webu
+a žargón (prob → pravdepodobne, doc → doložené). Rozumie českým aj slovenským značkám („čítané mnou“, „denník #123“,
+„Zapísané na pokyn používateľa“, „DOPLNENÉ …:“ …). Dáta v data/ sa nemenia – čistí sa len výstup webu
 (tools/export_web.py ho volá pri `npm run data`).
 
 Kontrola: `python3 -I tools/cisty_text.py [číslo osoby …]` vypíše pôvodný a vyčistený text poznámky.
@@ -11,53 +12,71 @@ import re
 
 D26 = (r"(?:(?:\d{1,2}\.\s?(?:→|[–/-])\s?)?\d{1,2}\.\s?\d{1,2}\.\s?20[2-3]\d"   # dátum práce (2026 …), aj 21.→22. 11. 2026
        r"|\b\d{1,2}\.\s?20[2-3]\d)")
+SK_FRAZA = r"(?:(?!\.\s+[„“\"A-ZÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ])[^,;:()„“\"]){0,40}"
 PROC = re.compile("|".join([
     r"[Zz]aps[aá]n[ayo]?\s+(?:na\s+pokyn|po\s+schválení)\s+(?:uživatele|používateľa)(?:\s+" + D26 + r")?",
-    r"pokyn\s+(?:uživatele|používateľa):[^);]*", r"(?:na\s+pokyn|na\s+podnet|po\s+schválení)\s+(?:uživatele|používateľa)",
-    r"schválen[oay]?\s+(?:uživatelem|používateľom)", r"od\s+uživatele(?:\s+" + D26 + r")?",
+    r"[Zz]apísan[éáýí]?\s+(?:na\s+pokyn|po\s+schválení)\s+(?:používateľa|používateľom|uživatele)(?:\s+" + D26 + r")?",
+    r"pokyn\s+(?:uživatele|používateľa):[^);]*",
+    r"(?:na\s+pokyn|na\s+podnet|po\s+schválení)\s+(?:uživatele|používateľa|používateľom)",
+    r"schválen[oayéá]?\s+(?:uživatelem|používateľom)", r"od\s+(?:uživatele|používateľa)(?:\s+" + D26 + r")?",
     r"\bčteno\s+(?:mnou|pomocníkem)(?:\s+(?:a|nebo)\s+(?:Fable|pomocníkem|mnou))?(?:\s+(?:při|ve|v|na|na\s+zoomu)\s+[^,;:()]{0,40})?(?:\s+" + D26 + r")?",
-    r"čítané\s+mnou(?:\s+" + D26 + r")?", r"\bmnou\s+čteno\b",
-    r"\b(?:z|ze|do|od|k|ke)\s+" + D26,
+    r"\bčítan[éáý]\s+(?:mnou|pomocníkom)(?:\s+(?:a|alebo)\s+(?:Fable|pomocníkom|mnou))?(?:\s+(?:pri|vo|v|na|na\s+zoome)\s+" + SK_FRAZA + r")?(?:\s+" + D26 + r")?",
+    r"čítané\s+mnou(?:\s+" + D26 + r")?", r"\bmnou\s+čteno\b", r"\bmnou\s+čítané\b",
+    r"\b(?:z|ze|zo|do|od|k|ke|ku)\s+" + D26,
+    r"\b(?:čítan[ýáé]|čítaním)\s+mnou(?:\s+(?:pri|vo|v|na)\s+" + SK_FRAZA + r")?",
     r"\b(?:čítan[ýáé]|čten[aoyý]?|čtením|čteno)\s+mnou(?:\s+(?:při|ve|v|na)\s+[^,;:()]{0,40})?",
-    r"\(?\s*(?:jen\s+kandidát,\s*)?karta\s+K\d+(?:\s+v\s+kandidati\.md)?(?:\s+znovu\s+rozhodnutá)?\s*\)?",
-    r"noční\s+běh(?:\s+[A-Z]?\d+[.→]*)?(?:\s+\d+\.\s*→)?", r"\bpomocník(?:em)?\s+(?:[a-z]+\d+|[A-Z]{1,3})\b",
-    r"snímky\s+čteny\s+pomocníkem", r"\(pomocník\)",
+    r"\(?\s*(?:(?:jen|len)\s+kandidát,\s*)?karta\s+K\d+(?:\s+v\s+kandidati\.md)?(?:\s+znov[ua]\s+rozhodnutá)?\s*\)?",
+    r"(?:noční\s+běh|nočný\s+beh)(?:\s+[A-Z]?\d+[.→]*)?(?:\s+\d+\.\s*→)?", r"\bpomocník(?:em|om)?\s+(?:[a-z]+\d+|[A-Z]{1,3})\b",
+    r"snímky\s+čteny\s+pomocníkem", r"snímky\s+čítané\s+pomocníkom", r"\(pomocník\)",
     r"[Čč]ten[oa]?\s+pomocník(?:em|y)(?:\s+na\s+snímcích\s+FamilySearch)?",
-    r"\(?čtení\s+pomocníka(?:\s+[A-Z0-9]+)?\)?", r"pomocník\s+\w*\d\w*\s+to\s+objevil", r"podle\s+pomocníka",
-    r"na\s+pokyn\s+uživatele(?:\s+po\s+nočním\s+běhu\s+\d+)?", r"\(uživatel\)",
-    r"(?:v\s+)?(?:nočním\s+běhu|nočný\s+beh)(?:\s+\d+)?",
-    r"(?:čtení\s+)?Fable(?:\s+" + D26 + r")?(?:\s*#\d+)?",
+    r"[Čč]ítan[éáý]\s+pomocník(?:om|mi)(?:\s+na\s+snímkach\s+FamilySearch)?",
+    r"\(?(?:čtení|čítanie)\s+pomocníka(?:\s+[A-Z0-9]+)?\)?", r"pomocník\s+\w*\d\w*\s+to\s+(?:objevil|objavil)",
+    r"(?:podle|podľa)\s+pomocníka",
+    r"na\s+pokyn\s+uživatele(?:\s+po\s+nočním\s+běhu\s+\d+)?", r"na\s+pokyn\s+používateľa(?:\s+po\s+nočnom\s+behu\s+\d+)?",
+    r"\((?:uživatel|používateľ)\)",
+    r"(?:v\s+)?(?:nočním\s+běhu|nočný\s+beh|nočnom\s+behu)(?:\s+\d+)?",
+    r"(?:(?:čtení|čítanie)\s+)?Fable(?:\s+" + D26 + r")?(?:\s*#\d+)?",
     r"(?:deník|denník)\s*#\d+(?:\s*[–-]\s*#?\d+)?(?:\s*,\s*#\d+)*",
     r"#\d+(?:\s*[–-]\s*#?\d+)?",
-    r"zapsáno\s+(?:" + D26 + r")", r"(?:zapsáno|zapísané)\s+do\s+stromu",
-    r"(?:" + D26 + r")(?:\s+(?:večer|ráno|odpoledne|v\s+noci))?",
+    r"(?:zapsáno|zapísané)\s+(?:" + D26 + r")", r"(?:zapsáno|zapísané)\s+do\s+stromu",
+    r"(?:" + D26 + r")(?:\s+(?:večer|ráno|odpoledne|popoludní|poobede|v\s+noci))?",
 ]))
-ZNACKY = re.compile(r"\b(?:OPRAVA|DOPLNĚNO|DOPLNĚNÍ|DOPLNENÉ|NOVĚ|NOVÉ|NOVO|OVĚŘENO(?:\s+MNOU)?|OVERENÉ|ROZHODNUTO|ROZHODNUTÉ|"
-                    r"KARTA\s+K\d+[^:]*?|ZNOVU\s+ČTENO|ONLINE\s+HLEDÁNÍ|UPOZORNĚNÍ|POZOR|INDEX\s+FS)"
+ZNACKY = re.compile(r"\b(?:OPRAVA|DOPLNĚNO|DOPLNĚNÍ|DOPLNENÉ|DOPLNENIE|NOVĚ|NOVÉ|NOVO|OVĚŘENO(?:\s+MNOU)?|"
+                    r"OVERENÉ(?:\s+MNOU)?|ROZHODNUTO|ROZHODNUTÉ|"
+                    r"KARTA\s+K\d+[^:]*?|ZNOVU\s+ČTENO|ZNOV[UA]\s+ČÍTANÉ|ONLINE\s+HLEDÁNÍ|ONLINE\s+HĽADANIE|UPOZORNĚNÍ|"
+                    r"UPOZORNENIE|POZOR|INDEX\s+FS)"
                     r"(?:\s+" + D26 + r"(?:\s+(?:večer|ráno))?)?(?:\s*\([^)]*\))?(?:\s+" + D26 + r")?\s*:\s*")
 VETA_POKYN = re.compile(r"(?:(?<=^)|(?<=[.;]\s))[^.;]{0,80}?\b[Zz]aps[aá]n[iyao]?\s+(?:na\s+pokyn|po\s+schválení)\s+(?:uživatele|používateľa)(?:\s+" + D26 + r")?(?:\s*\([^)]*\))?\s*[.;]?\s*")
+VETA_POKYN_SK = re.compile(r"(?:(?<=^)|(?<=[.;]\s))[^.;(]{0,80}?\b[Zz]apísan[éáýí]?\s+(?:na\s+pokyn|po\s+schválení)\s+(?:používateľa|používateľom|uživatele)(?:\s+" + D26 + r")?(?:\s*\([^)]*\))?\s*[.;]?\s*")
 OSOBA = re.compile(r"\s*\((\d{1,4})\)")
 VELKE = re.compile(r"\b[A-ZÁČĎÉĚÍĹĽŇÓÔŘŠŤÚŮÝŽ]{4,}(?:\s+[A-ZÁČĎÉĚÍĹĽŇÓÔŘŠŤÚŮÝŽ]{1,}(?![a-záčďéěíĺľňóôřšťúůýž]))*\b")
 OSOBY = set()     # čísla osôb (Kekulé) – len tie sa z „(127)“ odstránia
 VLASTNE = set()   # vlastné mená z dát (naplní nacitaj_mena) – VEĽKÉ slovo, ktoré je menom, sa píše s veľkým začiatočným
 NECHAJ = {"ARON", "MZA", "SOA", "SOKA", "MÚ", "FS", "RK", "ŠA", "SOkA", "DGS", "AHMP", "OCR", "MEK"}
 PREVOD = {"MYHERITAGE": "MyHeritage", "FAMILYSEARCH": "FamilySearch"}
-ZARGON = [(re.compile(r"\bStav\s+prob\b"), "Ztotožnění je pravděpodobné"), (re.compile(r"\bStav\s+doc\b"), "Doloženo"),
-          (re.compile(r"\s*\((?:dříve jen pomocník|zoom pomocníka)\)"), ""),
+ZARGON = [(re.compile(r"\bStav\s+prob\b"), "Stotožnenie je pravdepodobné"), (re.compile(r"\bStav\s+doc\b"), "Doložené"),
+          (re.compile(r"\s*\((?:dříve jen pomocník|predtým len pomocník|zoom pomocníka)\)"), ""),
           (re.compile(r"\s*\(beh\s+\w+[^)]*\)"), ""),
-          (re.compile(r"\bstav\s+prob\b(?:\s+jako\s+u\s+\d+)?"), "ztotožnění pravděpodobné"),
-          (re.compile(r"\boznačen[oa]?\s+prob\b"), "označeno jako pravděpodobné"),
-          (re.compile(r"\b(?:jen\s+)?prob\b"), "pravděpodobně"), (re.compile(r"\bdoc\b"), "doloženo"),
-          (re.compile(r",?\s*proto\s+v\s+„y“\s+otazník"), ""),
-          (re.compile(r"\bmnou\s+neověřen[oa]"), "neověřeno"), (re.compile(r"\bneověřen([oa])\s+mnou\b"), r"neověřen\1"),
+          (re.compile(r"\bstav\s+prob\b(?:\s+(?:jako|ako)\s+u\s+\d+)?"), "stotožnenie pravdepodobné"),
+          (re.compile(r"\boznačen[oa]?\s+prob\b"), "označené ako pravdepodobné"),
+          (re.compile(r"\boznačen([éáý])\s+(?:ako\s+)?prob\b"), r"označen\1 ako pravdepodobn\1"),
+          (re.compile(r"\b(?:(?:jen|len)\s+)?prob\b"), "pravdepodobne"), (re.compile(r"\bdoc\b"), "doložené"),
+          (re.compile(r",?\s*proto\s+v\s+„y“\s+otazník"), ""), (re.compile(r",?\s*preto\s+v\s+„y“\s+otáznik"), ""),
+          (re.compile(r"\bmnou\s+neověřen[oa]"), "neoverené"), (re.compile(r"\bneověřen([oa])\s+mnou\b"), r"neověřen\1"),
           (re.compile(r"\b(\w+(?:en|an)[aoyéáýí]?)\s+mnou\b"), r"\1"), (re.compile(r"\bmnou\s+(ne\w+)"), r"\1"),
-          (re.compile(r"\b(ověřen[oa]?)\s+pomocníkem\b"), r"\1"), (re.compile(r"\s*\(mnou\)"), ""),
-          (re.compile(r"\s*\(porovnáno\s+mnou\s+s\s+výřezy\)"), ""), (re.compile(r"\bčtu\s+mnou\b"), "čteno"), (re.compile(r"\bčteném\s+mnou\b"), "čteném"),
-          (re.compile(r"(?:(?<=^)|(?<=[.;]\s))(?:Nová\s+osoba|Zapsáno,\s+doplněno|Zapsáno\s+na\s+upozornění\s+uživatele[^.]*)\.\s*"), ""),
-          (re.compile(r"\buživatel\s+upřesnil"), "upřesněno"),
-          (re.compile(r"překlep\s+uživatele"), "překlep"), (re.compile(r"čeká\s+rozhodnutí\s+uživatele"), "nerozhodnuto"),
-          (re.compile(r"\bside\s+u\b"), "boční příbuzní u")]
-UZIVATEL = [(re.compile(r"k\s+rozhodnutí\s+uživatele"), "nerozhodnuto")]
+          (re.compile(r"\b(ověřen[oa]?)\s+pomocníkem\b"), r"\1"), (re.compile(r"\b(overen[éáý]?)\s+pomocníkom\b"), r"\1"),
+          (re.compile(r"\s*\(mnou\)"), ""),
+          (re.compile(r"\s*\(porovnáno\s+mnou\s+s\s+výřezy\)"), ""), (re.compile(r"\s*\(porovnané\s+mnou\s+s\s+výrezmi\)"), ""),
+          (re.compile(r"\bčtu\s+mnou\b"), "čteno"), (re.compile(r"\bčteném\s+mnou\b"), "čteném"),
+          (re.compile(r"(?:(?<=^)|(?<=[.;]\s))(?:Nová\s+osoba|Zapsáno,\s+doplněno|Zapsáno\s+na\s+upozornění\s+uživatele[^.]*"
+                      r"|Zapísané,\s+doplnené|Zapísané\s+na\s+upozornenie\s+používateľa[^.]*)\.\s*"), ""),
+          (re.compile(r"\buživatel\s+upřesnil"), "upresnené"), (re.compile(r"\bpoužívateľ\s+upresnil"), "upresnené"),
+          (re.compile(r"překlep\s+uživatele"), "preklep"), (re.compile(r"preklep\s+používateľa"), "preklep"),
+          (re.compile(r"čeká\s+rozhodnutí\s+uživatele"), "nerozhodnuté"),
+          (re.compile(r"čaká\s+na\s+rozhodnutie\s+používateľa"), "nerozhodnuté"),
+          (re.compile(r"\bside\s+u\b"), "boční príbuzní u")]
+UZIVATEL = [(re.compile(r"k\s+rozhodnutí\s+uživatele"), "nerozhodnuté"),
+            (re.compile(r"(?:k|na)\s+rozhodnuti[eu]\s+používateľa"), "nerozhodnuté")]
 
 
 def nacitaj_mena(P, SIDE=(), mista=()):
@@ -106,7 +125,7 @@ def _velke(m):
 def cisti(text):
     if not isinstance(text, str) or not text:
         return text
-    t = VETA_POKYN.sub("", text)
+    t = VETA_POKYN_SK.sub("", VETA_POKYN.sub("", text))
     t = ZNACKY.sub("\x00", t)
     # zátvorky (bez vnorenia) – po častiach oddelených „;“
     for _ in range(2):
@@ -131,11 +150,12 @@ def cisti(text):
     t = re.sub(r"^[\s,;:.–-]+", "", t)
     t = re.sub(r"\x00\s*(.)", lambda m: m.group(1).upper() if re.search(r"(?:^|[.!?])\s*$", t[:m.start()]) else m.group(1), t)
     t = t.replace("\x00", "")
-    t = re.sub(r"^\s*([a-záčďéěíňóřšťúůýž])", lambda m: m.group(1).upper(), t)
+    t = re.sub(r"^\s*([a-záäčďéěíĺľňóôřŕšťúůýž])", lambda m: m.group(1).upper(), t)
     return t.strip()
 
 
-PREPIS_CTENO = re.compile(r"\s*[–-]?\s*(?:[Zz]novu\s+)?[Čč]ten[oa]?\s+(?:(?:v|ve|při|na)\s+[^;)\]]*?)?" + D26 + r"[^;)\]]*\)?")
+PREPIS_CTENO = re.compile(r"\s*[–-]?\s*(?:(?:[Zz]novu\s+)?[Čč]ten[oa]?\s+(?:(?:v|ve|při|na)\s+[^;)\]]*?)?"
+                          r"|(?:[Zz]nov[ua]\s+)?[Čč]ítan[éáý]\s+(?:(?:v|vo|pri|na)\s+[^;)\]]*?)?)" + D26 + r"[^;)\]]*\)?")
 
 
 def cisti_prepis(text):
@@ -143,8 +163,10 @@ def cisti_prepis(text):
     if not isinstance(text, str) or not text:
         return text
     t = re.sub(r"\s*,?\s*jak\s+jsem\s+se\s+domníval\s+v\s+deníku\s*#\d+", "", text)
+    t = re.sub(r"\s*,?\s*ako\s+som\s+sa\s+domnieval\s+v\s+denníku\s*#\d+", "", t)
     t = re.sub(r"[;,]?\s*viz\s+deník\s+č\.\s*\d+", "", t)
-    t = re.sub(r"\b(?:OPRAVA|DOPLNĚNO|NOVĚ|OVĚŘENO)[^:\]]{0,80}:\s*", "", t)
+    t = re.sub(r"[;,]?\s*(?:pozri|viď)\s+denník\s+č\.\s*\d+", "", t)
+    t = re.sub(r"\b(?:OPRAVA|DOPLNĚNO|DOPLNENÉ|NOVĚ|OVĚŘENO|OVERENÉ)[^:\]]{0,80}:\s*", "", t)
     t = PREPIS_CTENO.sub("", t)
     t = ZNACKY.sub("", t)
     t = PROC.sub("", t)

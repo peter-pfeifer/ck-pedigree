@@ -84,6 +84,23 @@ class RokyZivota(unittest.TestCase):
         r = self.r("1790 (?) – 1840")
         self.assertEqual((r["b"], r["d"], r["b_asi"]), (1790, 1840, True))
 
+    def test_slovenske_aj_ceske_tvary(self):
+        # dáta sú zmiešané: staré zápisy po česky, nové po slovensky – obe sa čítajú rovnako
+        for pred in ("před", "pred"):
+            r = self.r(f"† {pred} 1743")
+            self.assertEqual((r["b"], r["d"], r["d_pred"]), (None, 1743, True), pred)
+            r = self.r(f"* 1726 – {pred} 1783")
+            self.assertEqual((r["b"], r["d"], r["d_pred"]), (1726, 1783, True), pred)
+        for top in (["pokřtěn 3. 4. 1801 Vymyslov", "pohřben před 10. 8. 1870"],
+                    ["pokrstený 3. 4. 1801 Vymyslov", "pochovaný pred 10. 8. 1870"]):
+            r = U.rozober(osoba(1, "a", top=top))
+            self.assertEqual((r["b"], r["d"], r["d_pred"]), (1801, 1870, True), top)
+        for note in ("Žijící – údaje jen základní.", "Žijúca osoba – údaje len základné.", "Žijúci"):
+            z = U.zivot(osoba(1, "a", y="* 1980", note=note), {}, TERAZ)
+            self.assertEqual((z["do"], z["text"]), (TERAZ, "1980 – dnes"), note)
+        m = U.milniky(osoba(1, "a", sex="F", top=["pokrstená 3. 4. 1801 Vymyslov", "pochovaná 10. 8. 1870"]))
+        self.assertEqual([x["m"] for x in m], ["pokrstená", "pochovaná"])
+
     def test_horna_cast_doplni_chybajuce(self):
         p = osoba(1, "a", top=["* 3. 4. 1801 Vymyslov č. 5", "× 1. 2. 1825 Vymyslov", "† před 10. 8. 1870"])
         r = U.rozober(p)
@@ -378,7 +395,7 @@ class VyberAWeb(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("Život: 1690 – 1805", r.stdout)
         self.assertIn("krajiny: CZ", r.stdout)
-        self.assertIn("2 hlavných", r.stdout)
+        self.assertIn("2 hlavné (vidno hneď)", r.stdout)            # 1 hlavná / 2–4 hlavné / 5+ hlavných
         self.assertIn("narodila sa dcéra – Mária Vymyslená, 3. 3. 1715", r.stdout)
 
 

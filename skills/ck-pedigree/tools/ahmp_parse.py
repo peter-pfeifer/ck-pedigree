@@ -1,5 +1,5 @@
-"""Pomocník pro ahmp_search.sh: z HTML stránky výsledků katalogu AHMP vypíše svazky (popis | farnost | XID, počet snímků).
-Použití: ahmp_parse.py <stránka.html>"""
+"""Pomocník pre ahmp_search.sh: z HTML stránky výsledkov katalógu AHMP vypíše zväzky (popis | farnosť | XID, počet snímok).
+Použitie: ahmp_parse.py <stránka.html>"""
 import re,sys,html
 if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):   # nápověda místo pádu
     sys.exit(__doc__.strip())

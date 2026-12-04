@@ -114,7 +114,7 @@ dediny a sobáš bol v oddiele mestečka; dedina mala oddiel až na snímkach 38
 - **Register čítaj po stĺpcoch, nie celú dvojstranu naraz.** Pri rýchlom čítaní stĺpca priezvisk sa meno ľahko prehliadne
   (skutočná chyba: „v registri sobášených 1686–1739 nie je“, a bolo tam trikrát – rod sa potom dohľadal o tri generácie ďalej).
   Snímku v plnom rozlíšení rozrež na zvislé pruhy a každý prečítaj osobitne, riadok po riadku:
-  `python3 -I tools/mapa_knihy.py aron <apu> <snímek> <snímek> --sloupce 4` (alebo `soubory <obrázek>`; hranice podľa
+  `python3 -I tools/mapa_knihy.py aron <apu> <snímka> <snímka> --sloupce 4` (alebo `soubory <obrázek>`; hranice podľa
   stĺpcov registra, napr. rodič – meno – rok – folio: `--sloupce 0.3,0.55,0.8`; jednu stranu dvojstrany vyberie
   `--vyrez 0,0,0.5,1`). **Negatívny výsledok z registra zapíš až po takom čítaní.**
 - Ozdobné veľké písmená v registroch 17. a 18. storočia radia mená inam, než čakáš: **Š písané ako „St“ / „Sſt“**
@@ -171,7 +171,7 @@ dediny a sobáš bol v oddiele mestečka; dedina mala oddiel až na snímkach 38
   do jedného obrázka (výrezy pod sebou), kým niečo prepíšeš. Pri druhom čítaní celej knihy v plnom rozlíšení čítaj výrez
   stĺpcov ženích + nevesta (bez svedkov), hornú a dolnú polovicu strany; ráta sa rodičia a stav „vdovec“, ktoré polovičné
   čítanie prehliadalo. Pri registri stačí úzky výrez stĺpca mien v plnom rozlíšení.
-- **Rozlíšenie čítania** uveď pri každom „čteno mnou“; „nenájdené“ z polovičných či štvrtinových náhľadov je nespoľahlivé.
+- **Rozlíšenie čítania** uveď pri každom „čítané mnou“; „nenájdené“ z polovičných či štvrtinových náhľadov je nespoľahlivé.
 - **Pomocník (subagent):** „nenájdené“ vracia často len preto, že obrázok nezobrazil – slabý negatív, kľúčové snímky prečítaj
   sám. Mená rodičov číta zle častejšie než dátumy (Johann × Thomas) – over v ďalšom zápise rodiny (krsty detí uvádzajú
   otca otca).
@@ -290,7 +290,7 @@ dediny a sobáš bol v oddiele mestečka; dedina mala oddiel až na snímkach 38
 - ImageMagick: zoznam súborov odovzdávaj ako jednotlivé argumenty, nie jednou premennou s medzerami.
   `-annotate` potrebuje písmo: `-font /System/Library/Fonts/Supplemental/Arial.ttf` (bez neho spadne na „unable to read
   font“; to isté `montage` s popiskami) – poradie výrezov radšej vypíš osobitne.
-- Overenie čítania: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, nie pixely) – zápis rozdelený na dve polovice
+- Overenie čítania: `python3 -I tools/overit.py <snímka> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, nie pixely) – zápis rozdelený na dve polovice
   zmenšené na 1900 px (dvojstrana je inak nečitateľná).
 - Výrez pre web (`vyrez.py`) rob len na **čítaný zápis** (prípadne s hlavičkou stĺpcov), nie na celú dvojstranu –
   na webe by bol nečitateľne malý. Celá strana je v `zdroje/` a na portáli cez odkaz.

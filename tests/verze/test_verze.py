@@ -158,7 +158,7 @@ try:
     reg["plugins"]["ck-pedigree@ck-pedigree"].append(plugin("0.9.0", "project", pr))
     json.dump(reg, open(os.path.join(cfg, "plugins", "installed_plugins.json"), "w"))
     out = z_projektu()
-    check("kopie v projektu: plugin pro tento projekt má přednost", "Skill (nainstalovaný): 0.9.0" in out and "AKTUALNI" in out, out)
+    check("kopie v projektu: plugin pro tento projekt má přednost", "Skill (nainštalovaný): 0.9.0" in out and "AKTUALNI" in out, out)
     os.remove(os.path.join(cfg, "plugins", "installed_plugins.json"))
     os.makedirs(os.path.join(cfg, "skills", "ck-pedigree"), exist_ok=True)
     open(os.path.join(cfg, "skills", "ck-pedigree", "VERZE"), "w").write("0.8.2\n")

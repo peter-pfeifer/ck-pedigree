@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Z hotového GEDCOM (tools/ged_export.py) vybere jednu osobu a všechny její potomky.
+"""Z hotového GEDCOM (tools/ged_export.py) vyberie jednu osobu a všetkých jej potomkov.
 
-Použití (z kořene projektu):
+Použitie (z koreňa projektu):
   python3 -I tools/ged_potomci.py <vstup.ged> <@I16@> <vystup.ged> [--bez-partnerov]
-      Osobu lze zadat jako @I16@ nebo jen číslem 16. Ponechá osobu, její potomky (přes rodiny FAM:
-      HUSB/WIFE → CHIL) a jejich manžele/manželky (s --bez-partnerov jen pokrevní potomky). Rodiny, ve kterých
-      není rodičem potomek, vypadnou (např. rodiče manželů, jiná manželství manželů); odkazy FAMC/FAMS/ASSO
-      na vypadlé záznamy se smažou. Zdroje (SOUR), archivy (REPO) a jiné záznamy zůstanou, jen když na ně něco
-      z vybraných osob či rodin odkazuje. Vstup je .ged (export s --bez-obrazku, nebo rodokmen.ged ze složky
-      po --slozka; cesty k obrázkům zůstanou, jak jsou).
+      Osobu možno zadať ako @I16@ alebo len číslom 16. Ponechá osobu, jej potomkov (cez rodiny FAM:
+      HUSB/WIFE → CHIL) a ich manželov/manželky (s --bez-partnerov len pokrvných potomkov). Rodiny, v ktorých
+      nie je rodičom potomok, vypadnú (napr. rodičia manželov, iné manželstvá manželov); odkazy FAMC/FAMS/ASSO
+      na vypadnuté záznamy sa zmažú. Zdroje (SOUR), archívy (REPO) a iné záznamy ostanú, len keď na ne niečo
+      z vybraných osôb či rodín odkazuje. Vstup je .ged (export s --bez-obrazku, alebo rodokmen.ged z priečinka
+      po --slozka; cesty k obrázkom ostanú, ako sú).
 """
 import re
 import sys
@@ -34,6 +34,11 @@ def parse(path):
     return head, recs, order
 
 
+def pocet(n, jeden, dva, vela):
+    """Počet so slovenským tvarom: 1 rodina, 2–4 rodiny, 5 a viac (aj 0) rodín."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
+
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     if len(a) != 3:
@@ -44,7 +49,7 @@ def main():
     partneri = "--bez-partnerov" not in sys.argv
     head, recs, order = parse(src)
     if root not in recs:
-        sys.exit(f"Osoba {root} ve vstupu není.")
+        sys.exit(f"Osoba {root} vo vstupe nie je.")
     fam = {}
     for k, (typ, lines) in recs.items():
         if typ == "FAM":
@@ -104,8 +109,10 @@ def main():
                 fh.write("\n".join(kept[k]) + "\n")
         fh.write("0 TRLR\n")
     n_src = sum(1 for k in kept if recs[k][0] not in ("INDI", "FAM", "SUBM"))
-    print(f"{len(desc)} potomků včetně {root}, {len(keep_ind) - len(desc)} manželů/manželek, "
-          f"{len(keep_fam)} rodin, {n_src} zdrojů a jiných záznamů -> {out}")
+    print(f"{pocet(len(desc), 'potomok', 'potomkovia', 'potomkov')} vrátane {root}, "
+          f"{pocet(len(keep_ind) - len(desc), 'manžel/manželka', 'manželia/manželky', 'manželov/manželiek')}, "
+          f"{pocet(len(keep_fam), 'rodina', 'rodiny', 'rodín')}, "
+          f"{pocet(n_src, 'zdroj alebo iný záznam', 'zdroje a iné záznamy', 'zdrojov a iných záznamov')} -> {out}")
 
 
 if __name__ == "__main__":

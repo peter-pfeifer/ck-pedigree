@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Pražské policejní přihlášky 1850–1914 (Národní archiv, digi.nacr.cz/prihlasky2) bez prohlížeče.
+"""Pražské policajné prihlášky 1850–1914 (Národní archiv, digi.nacr.cz/prihlasky2) bez prehliadača.
 
-Použití (z kořene projektu):
-  policie_prihlasky.py <Příjmení> [Jméno] [rok_od] [rok_do]  -> pořadí | příjmení | jméno | rok narození
-Příjmení je začátek jména bez diakritiky („Kolar“ najde Kolář, Kolár, Kolarik…). Roky = rok narození osoby.
-Web vrátí bez prohlížeče jen prvních 20 výsledků – když je jich víc, zúži hledání jménem nebo roky.
-  policie_prihlasky.py karta <pořadí> <výstup.jpg> <Příjmení> [Jméno] [rok_od] [rok_do]
-      -> stáhne kartu (hlava rodiny, manželka s místem narození, děti, adresy) z výsledku stejného hledání (i pořadí nad 20)
-         a vypíše citaci a trvalý odkaz (portál dává kartu jen v 1000 × 1333 px). Nástroj ověří, že je na kartě
-         vyznačená hledaná osoba – při přiškrcení portál umí vrátit cizí kartu; pak skončí chybou a nic neukládá.
-Portál přiškrcuje podle IP: karty stahuj po jedné (brzda: 1 dotaz za 4 s).
+Použitie (z koreňa projektu):
+  policie_prihlasky.py <Priezvisko> [Meno] [rok_od] [rok_do]  -> poradie | priezvisko | meno | rok narodenia
+Priezvisko je začiatok mena bez diakritiky („Kolar“ nájde Kolář, Kolár, Kolarik…). Roky = rok narodenia osoby.
+Web vráti bez prehliadača len prvých 20 výsledkov – keď je ich viac, zúž hľadanie menom alebo rokmi.
+  policie_prihlasky.py karta <poradie> <výstup.jpg> <Priezvisko> [Meno] [rok_od] [rok_do]
+      -> stiahne kartu (hlava rodiny, manželka s miestom narodenia, deti, adresy) z výsledku rovnakého hľadania (aj poradie nad 20)
+         a vypíše citáciu a trvalý odkaz (portál dáva kartu len v 1000 × 1333 px). Nástroj overí, že je na karte
+         vyznačená hľadaná osoba – pri priškrtení portál vie vrátiť cudziu kartu; potom skončí chybou a nič neukladá.
+Portál priškrcuje podľa IP: karty sťahuj po jednej (brzda: 1 dopyt za 4 s).
 Trvalý odkaz na kartu:
   https://digi.nacr.cz/prihlasky2/index.php?action=link&ref=czarch:CZ-100000010:874&karton=<K>&folium=<F>
-Pokrývá Prahu I–VIII. Smíchov, Vinohrady, Žižkov, Karlín ap. byly do 1922 samostatná města – tam přihlášky nejsou.
+Pokrýva Prahu I–VIII. Smíchov, Vinohrady, Žižkov, Karlín a pod. boli do 1922 samostatné mestá – tam prihlášky nie sú.
 """
 import html, re, sys, time, unicodedata, urllib.parse, urllib.request
 if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):   # nápověda místo pádu
@@ -34,9 +34,14 @@ def get(url, data=None):
         try:
             return _op.open(url, data, timeout=40).read().decode("utf-8", "replace")
         except Exception as e:
-            print("znovu", i + 1, e, file=sys.stderr)
+            print("znova", i + 1, e, file=sys.stderr)
             time.sleep(5 * (i + 1))
-    sys.exit("server neodpovídá")
+    sys.exit("server neodpovedá")
+
+
+def _pocet(n, jeden, dva, vela):
+    """„1 záznam“, „3 záznamy“, „5 záznamov“ – slovenský tvar podľa počtu (1 / 2–4 / 5+)."""
+    return f"{n} " + (jeden if n == 1 else dva if 2 <= n <= 4 else vela)
 
 
 def holy(s):
@@ -44,7 +49,7 @@ def holy(s):
 
 
 def over_kartu(h, poradi, prijmeni, jmeno, od, do, radek):
-    """Portál při přiškrcení umí vrátit kartu z jiného hledání (B-712): ověř pořadí a hledanou osobu na kartě."""
+    """Portál pri priškrtení vie vrátiť kartu z iného hľadania (B-712): over poradie a hľadanú osobu na karte."""
     lide = [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<div>(.*?)</div>",
             (re.search(r'<div class="seznam_lidi">(.*?</div>)</div>', h, re.S) or re.search("()", "")).group(1))]
     osoba = re.search(r'<div class="seznam_lidi">.*?<strong>(.*?)</strong>', h, re.S)
@@ -52,23 +57,23 @@ def over_kartu(h, poradi, prijmeni, jmeno, od, do, radek):
     c = re.search(r"záznam č\.\s*(\d+)", h)
     chyby = []
     if not c or c.group(1) != str(poradi):
-        chyby.append(f"portál ukazuje záznam č. {c.group(1) if c else '?'}, ne {poradi}")
+        chyby.append(f"portál ukazuje záznam č. {c.group(1) if c else '?'}, nie {poradi}")
     slova, rok = re.findall(r"[^\s()]+", holy(osoba)), re.search(r"\((\d{4})\)\s*$", osoba)
     if not osoba:
-        chyby.append("na kartě není vyznačená hledaná osoba")
+        chyby.append("na karte nie je vyznačená hľadaná osoba")
     else:
         if not any(w.startswith(holy(prijmeni)) for w in slova):
-            chyby.append(f"vyznačená osoba „{osoba}“ nemá příjmení „{prijmeni}…“")
+            chyby.append(f"vyznačená osoba „{osoba}“ nemá priezvisko „{prijmeni}…“")
         if jmeno and not any(w.startswith(holy(jmeno)) for w in slova):
-            chyby.append(f"vyznačená osoba „{osoba}“ nemá jméno „{jmeno}…“")
+            chyby.append(f"vyznačená osoba „{osoba}“ nemá meno „{jmeno}…“")
         if rok and ((od and int(rok.group(1)) < int(od)) or (do and int(rok.group(1)) > int(do))):
-            chyby.append(f"rok narození {rok.group(1)} je mimo {od}–{do}")
+            chyby.append(f"rok narodenia {rok.group(1)} je mimo {od}–{do}")
         if radek and (holy(radek[1]) not in holy(osoba) or radek[3] and radek[3] not in osoba
                       or radek[2].strip() and holy(radek[2].strip()) not in slova):
-            chyby.append(f"ve výsledcích je pod č. {poradi} „{radek[1]} {radek[2]} ({radek[3]})“, na kartě „{osoba}“")
+            chyby.append(f"vo výsledkoch je pod č. {poradi} „{radek[1]} {radek[2]} ({radek[3]})“, na karte „{osoba}“")
     if chyby:
-        sys.exit("Karta NEODPOVÍDÁ hledání – portál nejspíš přiškrcuje a vrátil cizí kartu. Nic nezapisuj, zkus to "
-                 "později znovu (celé hledání).\n  " + "\n  ".join(chyby) + (f"\n  na kartě: {', '.join(lide)}" if lide else ""))
+        sys.exit("Karta NEZODPOVEDÁ hľadaniu – portál pravdepodobne priškrcuje a vrátil cudziu kartu. Nič nezapisuj, skús to "
+                 "neskôr znova (celé hľadanie).\n  " + "\n  ".join(chyby) + (f"\n  na karte: {', '.join(lide)}" if lide else ""))
     return lide
 
 
@@ -76,24 +81,24 @@ def karta(session, poradi, out, overeni):
     h = get(f"{BASE}?session={session}&action=image&record={poradi}")
     m = re.search(r'src="images/((\d+)-(\d+)\.jpg)"', h, re.I)   # i .JPG
     if not m:
-        sys.exit(f"karta č. {poradi} nenalezena (je pořadí z tohoto hledání?)")
+        sys.exit(f"karta č. {poradi} sa nenašla (je poradie z tohto hľadania?)")
     lide = over_kartu(h, poradi, *overeni)
     for i in range(5):
         try:
             data = _op.open(BASE + "images/" + m.group(1), timeout=60).read()
             break
         except Exception as e:
-            print("znovu", i + 1, e, file=sys.stderr)
+            print("znova", i + 1, e, file=sys.stderr)
             time.sleep(5 * (i + 1))
     else:
-        sys.exit("server neodpovídá")
+        sys.exit("server neodpovedá")
     if not data.startswith(b"\xff\xd8"):   # při přiškrcení místo obrázku stránka s chybou
-        sys.exit("portál nevrátil obrázek karty (přiškrcuje?) – zkus to později, nic se neuložilo")
+        sys.exit("portál nevrátil obrázok karty (priškrcuje?) – skús to neskôr, nič sa neuložilo")
     with open(out, "wb") as f:
         f.write(data)
     k, fo = int(m.group(2)), int(m.group(3))
-    print(out, f"– Národní archiv, Policejní ředitelství I, konskripce, karton {k}, obraz {fo}")
-    print("na kartě:", ", ".join(lide), "(vyznačená = hledaná osoba; přesto ověř čtením)")
+    print(out, f"– Národní archiv, Policejní ředitelství I, konskripce, kartón {k}, obraz {fo}")
+    print("na karte:", ", ".join(lide), "(vyznačená = hľadaná osoba; napriek tomu over čítaním)")
     print(f"odkaz: {BASE}index.php?action=link&ref=czarch:CZ-100000010:874&karton={k}&folium={fo}")
 
 
@@ -113,7 +118,7 @@ def main():
     prijmeni, jmeno, od, do = a[0], a[1], a[2], a[3]
     m = re.search(r"session=([0-9a-f]+)", get(BASE))
     if not m:
-        sys.exit("nepodařilo se otevřít vyhledávání (změnil se web?)")
+        sys.exit("nepodarilo sa otvoriť vyhľadávanie (zmenil sa web?)")
     h = get(BASE + "?session=" + m.group(1),
             {"prijmeni": prijmeni, "jmeno": jmeno, "action": "hledani2", "odroku": od, "doroku": do})
     if card:
@@ -121,11 +126,11 @@ def main():
         return karta(m.group(1), *card, (prijmeni, jmeno, od, do, radky.get(card[0])))
     m = re.search(r"záznamů:\s*(\d+)", h)
     n = int(m.group(1)) if m else 0
-    print(f"# {prijmeni} {jmeno} {od}–{do}: {n} záznamů")
+    print(f"# {prijmeni} {jmeno} {od}–{do}: {_pocet(n, 'záznam', 'záznamy', 'záznamov')}")
     for r in RX.findall(h):
         print("\t".join(x.strip() for x in r))
     if n > 20:
-        print(f"# zobrazeno jen 20 z {n} – zúži hledání jménem nebo roky narození")
+        print(f"# zobrazených len 20 z {n} – zúž hľadanie menom alebo rokmi narodenia")
 
 
 if __name__ == "__main__":

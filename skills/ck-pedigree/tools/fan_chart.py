@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Vějíř předků (360°) z data/osoby.py jako SVG.
-Použití: fan_chart.py <out_dir>                         (plakát: SVG + HTML s nadpisem a legendou, PNG přes Chrome, je-li k dispozici)
-         fan_chart.py <out_file.svg> --web <hrefs.json>  (holé klikací SVG pro web – volá ho export_web.py)"""
+"""Vejár predkov (360°) z data/osoby.py ako SVG.
+Použitie: fan_chart.py <out_dir>                         (plagát: SVG + HTML s nadpisom a legendou, PNG cez Chrome, ak je k dispozícii)
+          fan_chart.py <out_file.svg> --web <hrefs.json>  (holé klikacie SVG pre web – volá ho export_web.py)"""
 import html, json, math, os, re, subprocess, sys
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
@@ -43,8 +43,15 @@ def mix(hex_, t):
     return "#%02X%02X%02X" % tuple(round(c + (255 - c) * t) for c in (r, g, b))
 
 
+def tvar(n, jeden, dva_styri, pat):
+    """Slovenský tvar podľa počtu: 1 predok, 2–4 predkovia, 5 (a 0) predkov."""
+    return jeden if n == 1 else dva_styri if 2 <= n <= 4 else pat
+
+
 def years(y):
+    """Roky pod menom („1801–1850“, „† pred 1743“, „žil 1921“); rozumie „před“ aj „pred“."""
     y = (y or "").strip()
+    pred = "před" in y or "pred" in y
     ys = re.findall(r"\d{4}", y)
     if not ys:
         return ""
@@ -54,12 +61,12 @@ def years(y):
         # neznámé narození: ukázat jen úmrtí („? – před 1743“ → „† před 1743“, „– po 1921“ → „žil 1921“)
         if re.search(r"\bpo\b", tail or y):
             return "žil " + ys[-1]
-        return "† " + ("před " if "před" in y else "") + ys[-1]
+        return "† " + ("pred " if pred else "") + ys[-1]
     if y.startswith("*"):
         return "* " + ys[0]
     if len(ys) == 1:
         return approx + ys[0] + ("–?" if dash else "")
-    second = "?" if "před" in tail else ("po " if re.search(r"\bpo\b", tail) else "") + \
+    second = "?" if ("před" in tail or "pred" in tail) else ("po " if re.search(r"\bpo\b", tail) else "") + \
         ("≈" if re.search(r"(asi|≈)", tail) else "") + ys[-1]
     return f"{approx}{ys[0]}–{second}"
 
@@ -204,8 +211,12 @@ zpath = os.path.join(ROOT, "data", "zaznamy.json")
 recs = json.load(open(zpath, encoding="utf-8-sig")) if os.path.exists(zpath) else []
 maxg = max(gen(k) for k in P)
 
-title = (f'<text x="{W / 2}" y="250" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="128" fill="#3B2E22">{html.escape(WEBCFG.get("nazev", "Rodokmen"))}</text>'
-         f'<text x="{W / 2}" y="370" text-anchor="middle" font-size="50" fill="#6B5A48">{len(known)} známých předků v {maxg + 1} generacích · {len(doc)} doloženo matrikou · {len(recs)} matričních zápisů</text>')
+pocet_gen = maxg + 1
+title = (f'<text x="{W / 2}" y="250" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="128" fill="#3B2E22">{html.escape(WEBCFG.get("nazev", "Rodokmeň"))}</text>'
+         f'<text x="{W / 2}" y="370" text-anchor="middle" font-size="50" fill="#6B5A48">{len(known)} {tvar(len(known), "známy predok", "známi predkovia", "známych predkov")} '
+         f'v {pocet_gen} {tvar(pocet_gen, "generácii", "generáciách", "generáciách")} · '
+         f'{len(doc)} {tvar(len(doc), "doložený", "doložení", "doložených")} matrikou · '
+         f'{len(recs)} {tvar(len(recs), "matričný zápis", "matričné zápisy", "matričných zápisov")}</text>')
 
 lx, ly = 300, CY + 2240 + 170
 legend = []
@@ -213,9 +224,9 @@ items = [(k, LINES[k][0]) for k in range(8, 16) if k in LINES]
 
 
 def popis_rodu(text, jmeno):
-    """První věta popisu rodu, zkrácená na celé slovo, aby se vešla do sloupce legendy.
-    Tečka končí větu jen před velkým písmenem nebo na konci a po slově s aspoň 4 znaky – „čp. 41“, „roz. Nová“,
-    „sv. Jan“ ani „19. století“ větu neukončí."""
+    """Prvá veta popisu rodu, skrátená na celé slovo, aby sa vošla do stĺpca legendy.
+    Bodka končí vetu len pred veľkým písmenom alebo na konci a po slove s aspoň 4 znakmi – „čp. 41“, „rod. Nová“,
+    „sv. Ján“ ani „19. storočie“ vetu neukončí."""
     t = text.split(";")[0].strip()
     for m in re.finditer(r"\.(\s+|$)", t):
         za, pred = t[m.end():m.end() + 1], t[:m.start()].split()[-1:]
@@ -238,12 +249,12 @@ for idx, (k, nm) in enumerate(items):
                   f'<tspan fill="#5E5245"> – {html.escape(desc[k])}</tspan></text>')
 sy = ly + 4 * 78 + 50
 legend.append(f'<rect x="{lx}" y="{sy - 34}" width="44" height="44" rx="6" fill="{mix(BASE[8], 0.2)}"/>'
-              f'<text x="{lx + 64}" y="{sy}" font-size="36" fill="#3B2E22">doloženo matrikou</text>'
+              f'<text x="{lx + 64}" y="{sy}" font-size="36" fill="#3B2E22">doložené matrikou</text>'
               f'<rect x="{lx + 520}" y="{sy - 34}" width="44" height="44" rx="6" fill="{mix(mix(BASE[8], 0.2), 0.45)}"/>'
-              f'<text x="{lx + 584}" y="{sy}" font-size="36" font-style="italic" fill="#3B2E22">pravděpodobné</text>'
+              f'<text x="{lx + 584}" y="{sy}" font-size="36" font-style="italic" fill="#3B2E22">pravdepodobné</text>'
               f'<rect x="{lx + 1000}" y="{sy - 34}" width="44" height="44" rx="6" fill="{EMPTY}"/>'
-              f'<text x="{lx + 1064}" y="{sy}" font-size="36" fill="#3B2E22">zatím neznámé</text>'
-              f'<text x="{lx + 1500}" y="{sy}" font-size="36" fill="#5E5245">uprostřed {html.escape(P[1]["n"].split()[0])}, každý prstenec = o generaci starší; vlevo otcova, vpravo matčina strana</text>')
+              f'<text x="{lx + 1064}" y="{sy}" font-size="36" fill="#3B2E22">zatiaľ neznáme</text>'
+              f'<text x="{lx + 1500}" y="{sy}" font-size="36" fill="#5E5245">uprostred {html.escape(P[1]["n"].split()[0])}, každý prstenec = o generáciu starší; vľavo otcova, vpravo matkina strana</text>')
 footer = (f'<text x="{W / 2}" y="{H - 50}" text-anchor="middle" font-size="36" fill="#7A6B5B">'
           f'{html.escape(WEBCFG.get("zapati", ""))}</text>')
 
@@ -254,7 +265,7 @@ if WEB:
     open(OUT, "w", encoding="utf-8", newline="\n").write(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="{FONT}" class="fan">'
         f'<defs>{"".join(defs)}</defs>{"".join(paths)}{"".join(texts)}<g class="fan-links">{"".join(links)}</g></svg>')
-    print(OUT, len(links), "odkazů")
+    print(OUT, len(links), tvar(len(links), "odkaz", "odkazy", "odkazov"))
     sys.exit(0)
 os.makedirs(OUT, exist_ok=True)
 svg_path = os.path.join(OUT, "rodokmen_vejir.svg")
@@ -264,7 +275,7 @@ open(svg_path, "w", encoding="utf-8", newline="\n").write(svg)
 open(html_path, "w", encoding="utf-8", newline="\n").write(f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;background:#FBF8F2}}</style>{svg}')
 import shutil, tempfile
 if not CHROME:
-    print(svg_path, "(PNG nevytvořen – chybí Google Chrome; HTML otevřete v prohlížeči a vytiskněte do PDF)")
+    print(svg_path, "(PNG nevytvorený – chýba Google Chrome; HTML otvor v prehliadači a vytlač do PDF)")
     sys.exit(0)
 prof = tempfile.mkdtemp(prefix="fanchart-")
 before = os.path.getmtime(png_path) if os.path.exists(png_path) else 0
@@ -276,5 +287,6 @@ except subprocess.TimeoutExpired:
     pass
 shutil.rmtree(prof, ignore_errors=True)
 if not os.path.exists(png_path) or os.path.getmtime(png_path) <= before:
-    sys.exit(f"PNG se nevygeneroval (Chrome) – plakát je v {html_path}, otevřete ho v prohlížeči a vytiskněte do PDF")
-print(png_path, len(known), "předků", len(doc), "doc", len(recs), "zápisů", maxg + 1, "generací")
+    sys.exit(f"PNG sa nevytvoril (Chrome) – plagát je v {html_path}, otvor ho v prehliadači a vytlač do PDF")
+print(png_path, len(known), tvar(len(known), "predok", "predkovia", "predkov"), len(doc), "doc", len(recs),
+      tvar(len(recs), "zápis", "zápisy", "zápisov"), pocet_gen, tvar(pocet_gen, "generácia", "generácie", "generácií"))

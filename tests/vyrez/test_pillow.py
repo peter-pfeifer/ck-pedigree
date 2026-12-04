@@ -85,7 +85,7 @@ try:
     ma("pixely namiesto zlomkov → chyba a nič neuloží", r.returncode != 0 and not os.path.exists(
         os.path.join(tmp, "zdroje", "zle.jpg")), r.stdout + r.stderr)
     r = spust(tmp, "tools/vyrez.py", os.path.join(tmp, "zdroje", "cela.jpg"), "cela")
-    ma("vstup = výstup → odmietne", r.returncode != 0 and "přepsal" in (r.stdout + r.stderr), r.stdout + r.stderr)
+    ma("vstup = výstup → odmietne", r.returncode != 0 and "prepísal" in (r.stdout + r.stderr), r.stdout + r.stderr)
 
     # ramecek.py – zápis do data/zvyrazneni.json a kontrolný obrázok s červeným rámčekom
     r = spust(tmp, "tools/ramecek.py", "cela", "0.1,0.1,0.5,0.5", "--pozn", "skúška")

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Náměty na zajímavosti: projde data/osoby.py a vypíše věci, ze kterých bývají hezké „fun facts“.
+"""Námety na zaujímavosti: prejde data/osoby.py a vypíše veci, z ktorých bývajú pekné „fun facts“.
 
-Použití (z kořene projektu): python3 -I tools/napady.py [složka projektu]
+Použitie (z koreňa projektu): python3 -I tools/napady.py [priečinok projektu]
 
-Hledá: svatby krátce před porodem (a „přesné trefy“ devět měsíců po svatbě), děti narozené před svatbou,
-velký věkový rozdíl manželů, sňatky velmi mladých a starých, vícenásobné sňatky, dlouhověkost, úmrtí matky
-krátce po porodu, úmrtí v letech epidemií a válek, rod v jednom domě po generace, předky v rodokmenu vícekrát,
-nejstarší předky, řemesla v rodech, narození o Vánocích.
+Hľadá: svadby krátko pred pôrodom (a „presné trafy“ deväť mesiacov po svadbe), deti narodené pred svadbou,
+veľký vekový rozdiel manželov, sobáše veľmi mladých a starých, viacnásobné sobáše, dlhovekosť, úmrtie matky
+krátko po pôrode, úmrtia v rokoch epidémií a vojen, rod v jednom dome po generácie, predkov v rodokmeni viackrát,
+najstarších predkov, remeslá v rodoch, narodenie na Vianoce.
 
-Jsou to jen NÁMĚTY z dat – každý ověř v zápisu (data bývají nejistá) a teprve pak napiš do data/zajimavosti.md
-jako krátký příběh (viz reference/pribehy.md).
+Sú to len NÁMETY z dát – každý over v zápise (dáta bývajú neisté) a až potom napíš do data/zajimavosti.md
+ako krátky príbeh (pozri reference/pribehy.md).
 """
 import datetime, os, re, sys
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
@@ -21,9 +21,9 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATE = r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})"
-EPIDEMIE = {1771: "hladomor", 1772: "hladomor a tyfus", 1805: "tyfus", 1831: "cholera", 1832: "cholera", 1836: "cholera",
-            1849: "cholera", 1850: "cholera", 1855: "cholera", 1866: "cholera a prusko-rakouská válka",
-            1873: "cholera", 1918: "španělská chřipka", 1919: "španělská chřipka"}
+EPIDEMIE = {1771: "hladomor", 1772: "hladomor a týfus", 1805: "týfus", 1831: "cholera", 1832: "cholera", 1836: "cholera",
+            1849: "cholera", 1850: "cholera", 1855: "cholera", 1866: "cholera a prusko-rakúska vojna",
+            1873: "cholera", 1918: "španielska chrípka", 1919: "španielska chrípka"}
 
 
 def load():
@@ -32,11 +32,12 @@ def load():
     return ns["P"], ns.get("LINES", {}), ns.get("SAME", {})
 
 
-NEPRESNE = re.compile(r"^\S\s*(?:\S+\s+)?(?:před|po|mezi|asi|kolem|okolo|cca|nejpozději|nejdříve)\b", re.I)
+NEPRESNE = re.compile(r"^\S\s*(?:\S+\s+)?(?:před|po|mezi|asi|kolem|okolo|cca|nejpozději|nejdříve"
+                      r"|pred|medzi|najneskôr|najskôr|najneskor|najskor)\b", re.I)   # česky aj slovensky
 
 
 def event(p, sym):
-    """Všechna data události (* × †) z faktů osoby; „† před 6/1919“, „asi 1850“ apod. nejsou přesné datum."""
+    """Všetky dátumy udalosti (* × †) z faktov osoby; „† pred 6/1919“, „asi 1850“ a pod. nie sú presný dátum."""
     out = []
     for f in p.get("f", []):
         if f.strip().startswith(sym) and not NEPRESNE.match(f.strip()):
@@ -56,6 +57,11 @@ def year_of(p, sym):
             if m:
                 return int(m.group())
     return None
+
+
+def pocet(n, jeden, dva, pat):
+    """Číslo so slovenským tvarom podstatného mena: 1 / 2–4 / 0 a 5+ (pocet(3, "deň", "dni", "dní"))."""
+    return f"{n} {jeden if n == 1 else dva if 2 <= n <= 4 else pat}"
 
 
 def line_of(k):
@@ -82,46 +88,47 @@ def main():
                 for md, _ in mine:
                     days = (cb[0][0] - md).days
                     if -3650 < days < 0:
-                        ideas["Dítě narozené před svatbou"].append(f"{name(k // 2)} se narodil(a) {-days} dní PŘED svatbou rodičů {name(k)} a {name(k + 1)} – legitimace?")
+                        ideas["Dieťa narodené pred svadbou"].append(f"{name(k // 2)} sa narodil(a) {pocet(-days, 'deň', 'dni', 'dní')} PRED svadbou rodičov {name(k)} a {name(k + 1)} – legitimácia?")
                     elif 0 <= days < 245:
-                        ideas["Svatba na poslední chvíli"].append(f"{name(k // 2)} se narodil(a) {days} dní po svatbě rodičů {name(k)} × {name(k + 1)}")
+                        ideas["Svadba na poslednú chvíľu"].append(f"{name(k // 2)} sa narodil(a) {pocet(days, 'deň', 'dni', 'dní')} po svadbe rodičov {name(k)} × {name(k + 1)}")
                     elif 255 <= days <= 280:
-                        ideas["Přesná trefa (≈ 9 měsíců po svatbě)"].append(f"{name(k // 2)} se narodil(a) {days} dní po svatbě rodičů")
+                        ideas["Presná trefa (≈ 9 mesiacov po svadbe)"].append(f"{name(k // 2)} sa narodil(a) {days} dní po svadbe rodičov")
         # věk při sňatku, věkový rozdíl manželů
         if b and marr:
             for md, f in marr:
                 age = (md - b).days / 365.25
                 if age < 19:
-                    ideas["Velmi mladý sňatek"].append(f"{name(k)} se vdávala/ženil v {age:.0f} letech ({f})")
+                    ideas["Veľmi mladý sobáš"].append(f"{name(k)} sa vydávala/ženil vo veku {age:.0f} rokov ({f})")
                 elif age > 45:
-                    ideas["Sňatek ve zralém věku"].append(f"{name(k)} se ženil/vdávala v {age:.0f} letech ({f})")
+                    ideas["Sobáš v zrelom veku"].append(f"{name(k)} sa ženil/vydávala vo veku {age:.0f} rokov ({f})")
         if k % 2 == 0 and (k + 1) in real and b:
             wb = event(real[k + 1], "*")
             if wb:
                 diff = (wb[0][0] - b).days / 365.25
                 if abs(diff) >= 12:
                     older = name(k) if diff > 0 else name(k + 1)
-                    ideas["Velký věkový rozdíl manželů"].append(f"{name(k)} × {name(k + 1)}: rozdíl {abs(diff):.0f} let (starší {older})")
+                    ideas["Veľký vekový rozdiel manželov"].append(f"{name(k)} × {name(k + 1)}: rozdiel {abs(diff):.0f} rokov (starší {older})")
         n = p.get("note", "")
         n = n if isinstance(n, str) else " ".join(h + ": " + (" ".join(x) if isinstance(x, (list, tuple)) else x) for h, x in n)
         txt = " | ".join(p.get("f", []) + [n])
-        m = re.search(r"[^|]{0,60}\b(vdov|podruhé|potřetí)[^|]{0,80}", txt)
+        m = re.search(r"[^|]{0,60}\b(vdov|podruhé|potřetí|ovdov|druhýkrát|tretíkrát|po druhý raz|po tretí raz)[^|]{0,80}",
+                      txt, re.I)   # česky aj slovensky
         if len([f for f in p.get("f", []) if f.strip().startswith("×")]) >= 2 or m:
-            ideas["Více sňatků / vdovství"].append(f"{name(k)}: " + ("; ".join(f for f in p.get("f", []) if f.strip().startswith("×")) if not m else m.group(0).strip())[:200])
+            ideas["Viac sobášov / vdovstvo"].append(f"{name(k)}: " + ("; ".join(f for f in p.get("f", []) if f.strip().startswith("×")) if not m else m.group(0).strip())[:200])
         # dlouhověkost, úmrtí po porodu, epidemie
         if b and deaths:
             age = (deaths[0][0] - b).days / 365.25
             if age >= 85:
-                ideas["Dlouhověkost"].append(f"{name(k)} se dožil(a) {age:.0f} let")
+                ideas["Dlhovekosť"].append(f"{name(k)} sa dožil(a) {age:.0f} rokov")
         if k % 2 == 1 and k >= 3 and deaths and (k // 2) in P:
             cb = event(P[k // 2], "*")
             if cb and 0 <= (deaths[0][0] - cb[0][0]).days <= 60:
-                ideas["Matka zemřela krátce po porodu"].append(f"{name(k)} zemřela {(deaths[0][0] - cb[0][0]).days} dní po narození {name(k // 2)}")
+                ideas["Matka zomrela krátko po pôrode"].append(f"{name(k)} zomrela {pocet((deaths[0][0] - cb[0][0]).days, 'deň', 'dni', 'dní')} po narodení {name(k // 2)}")
         dy = year_of(p, "†")
         if dy in EPIDEMIE:
-            ideas["Úmrtí v roce epidemie / války"].append(f"{name(k)} † {dy} – {EPIDEMIE[dy]}? (ověř příčinu v zápisu)")
+            ideas["Úmrtie v roku epidémie / vojny"].append(f"{name(k)} † {dy} – {EPIDEMIE[dy]}? (over príčinu v zápise)")
         if b and b.month == 12 and b.day in (24, 25):
-            ideas["Narození o Vánocích"].append(f"{name(k)} * {b.day}. 12. {b.year}")
+            ideas["Narodenie na Vianoce"].append(f"{name(k)} * {b.day}. 12. {b.year}")
 
     # rod v jednom domě: stejná obec a číslo popisné přes generace v otcovské linii
     shown = {}
@@ -130,7 +137,7 @@ def main():
             continue   # začni od nejmladšího muže řetězce
         chain, kk = [], k
         while kk in real:
-            houses = re.findall(r"([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\wáčďéěíňóřšťúůýž]+(?: [\wáčďéěíňóřšťúůýž]+)?) (?:čp\.|č\.|No\.?|N\.)\s*(\d+)", " ".join(real[kk].get("f", [])))
+            houses = re.findall(r"([A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽĽĹŔÔÄ][\wáčďéěíňóřšťúůýž]+(?: [\wáčďéěíňóřšťúůýž]+)?) (?:čp\.|č\.|No\.?|N\.)\s*(\d+)", " ".join(real[kk].get("f", [])))
             keys = {}
             for o, n in houses:
                 keys.setdefault(" ".join(w[:4] for w in o.split()) + f" {n}", f"{o} čp. {n}")   # kmen obce kvůli skloňování
@@ -144,33 +151,35 @@ def main():
                 while j < len(chain) and h in chain[j][1]:
                     j += 1
                 if j - i >= 3 and (i == 0 or h not in chain[i - 1][1]):
-                    ideas["Rod v jednom domě"].append(f"{shown[h]}: {j - i} {'generace' if j - i < 5 else 'generací'} ({', '.join(name(c) for c in run[: j - i])})")
+                    ideas["Rod v jednom dome"].append(f"{shown[h]}: {j - i} {'generácie' if j - i < 5 else 'generácií'} ({', '.join(name(c) for c in run[: j - i])})")
 
     for alias, main_k in SAME.items():
-        ideas["Předek v rodokmenu vícekrát (sňatek příbuzných)"].append(f"{name(main_k)} je zároveň předkem č. {alias}")
+        ideas["Predok v rodokmeni viackrát (sobáš príbuzných)"].append(f"{name(main_k)} je zároveň predkom č. {alias}")
     oldest = sorted((y, k) for k, p in real.items() if p.get("st") == "doc" for y in [year_of(p, "*") or year_of(p, "×")] if y)[:3]
     for y, k in oldest:
-        ideas["Nejstarší doložení předci"].append(f"{name(k)} – {y}")
+        ideas["Najstarší doložení predkovia"].append(f"{name(k)} – {y}")
     trades = defaultdict(set)
     for k, p in real.items():
         for f in p.get("f", []):
             if re.match(r"\s*[*×†]", f) or re.search(r"\d{4}", f):
                 continue
             for t in re.split(r"[;,(]", f):
-                t = re.sub(r"\s+(v|ve|na|z|ze|u)\s.*$", "", t.strip())
-                if t and t[0].islower() and not re.match(r"(dcera|syn|z|ze|provd|později|rodem|nemanž|vdova|obyvatel)\b", t) and len(t) < 30 \
-                        and not re.search(r"\)|^a |čp|panství|fara|strom|čten|zjištěn|narození|děti|pověsti|nečiteln", t):
-                    trades[LINES.get(line_of(k), ("?",))[0] if line_of(k) else "výchozí rodina"].add(t)
+                t = re.sub(r"\s+(v|ve|vo|na|z|ze|zo|u|pri)\s.*$", "", t.strip())
+                if t and t[0].islower() and not re.match(r"(dcera|syn|z|ze|provd|později|rodem|nemanž|vdova|obyvatel"
+                                                         r"|dcéra|zo|vydat\w*|neskôr|rodom|obyvateľ\w*)\b", t) and len(t) < 30 \
+                        and not re.search(r"\)|^a |čp|panství|fara|strom|čten|zjištěn|narození|děti|pověsti|nečiteln"
+                                          r"|panstv|čítan|zisten|narodeni|deti|povest|nečitateľn", t):
+                    trades[LINES.get(line_of(k), ("?",))[0] if line_of(k) else "východisková rodina"].add(t)
     for line, t in sorted(trades.items()):
-        ideas["Řemesla a postavení v rodech"].append(f"{line}: {', '.join(sorted(t))[:300]}")
+        ideas["Remeslá a postavenie v rodoch"].append(f"{line}: {', '.join(sorted(t))[:300]}")
 
     if not ideas:
-        print("Zatím nic – doplň do osob data narození, sňatků a úmrtí (fakta začínající *, ×, †).")
+        print("Zatiaľ nič – doplň do osôb dátumy narodenia, sobášov a úmrtí (fakty začínajúce *, ×, †).")
     for title, items in ideas.items():
         print(f"\n## {title}")
         for i in items[:12]:
             print(" -", i)
-    print("\nJsou to jen náměty z dat. Každý ověř v zápisu, pak ho napiš jako krátký příběh do data/zajimavosti.md.")
+    print("\nSú to len námety z dát. Každý over v zápise, potom ho napíš ako krátky príbeh do data/zajimavosti.md.")
 
 
 if __name__ == "__main__":

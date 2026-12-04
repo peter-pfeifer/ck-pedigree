@@ -70,6 +70,11 @@ BRANA = re.compile(r"document\.cookie\s*=\s*'rodokmen=")  # prihlasovacia strán
 DOCASNA = ".nahrava"
 
 
+def tvar(n, jeden, dva_styri, pat):
+    """Slovenský tvar podľa počtu: 1 súbor, 2–4 súbory, 5 (a 0) súborov."""
+    return jeden if n == 1 else dva_styri if 2 <= n <= 4 else pat
+
+
 def koniec(sprava, kod=1):
     print(sprava)
     sys.exit(kod)
@@ -517,7 +522,7 @@ def main():
     zmazat = [] if nemazat else sorted(r for r in stav if r not in lokalne)
     objem = sum(lokalne[r]["velkost"] for r in nahrat)
 
-    print(f"Web: {len(lokalne)} súborov ({mb(sum(v['velkost'] for v in lokalne.values()))}). "
+    print(f"Web: {len(lokalne)} {tvar(len(lokalne), 'súbor', 'súbory', 'súborov')} ({mb(sum(v['velkost'] for v in lokalne.values()))}). "
           f"Nahrať: {len(nahrat)} ({mb(objem)}), zmazať zo servera: {len(zmazat)}.")
     if not stav and not vsetko:
         print("Prvé nahratie (bez záznamu o predchádzajúcom) – nahrám všetko; súbory na serveri, "
@@ -526,11 +531,11 @@ def main():
         for r in nahrat[:15]:
             print("  nahrať:", r)
         if len(nahrat) > 15:
-            print(f"  … a ďalších {len(nahrat) - 15}")
+            print(f"  … a {tvar(len(nahrat) - 15, 'ďalší', 'ďalšie', 'ďalších')} {len(nahrat) - 15}")
         for r in zmazat[:15]:
             print("  zmazať:", r)
         if len(zmazat) > 15:
-            print(f"  … a ďalších {len(zmazat) - 15}")
+            print(f"  … a {tvar(len(zmazat) - 15, 'ďalší', 'ďalšie', 'ďalších')} {len(zmazat) - 15}")
         print("Skúšobný beh – nič som nenahral ani nezmazal.")
         return
     if not nahrat and not zmazat:

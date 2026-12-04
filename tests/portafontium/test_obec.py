@@ -50,14 +50,14 @@ out = io.StringIO()
 with contextlib.redirect_stdout(out):
     pf.vypis_obec(knihy)
 t = out.getvalue()
-check("výpis seskupený podle fary – nadpis Krašovice s adresou fary", "Krašovice (fara krasovice)" in t, t[:800])
-check("výpis seskupený podle fary – nadpis Dolní Bělá", "Dolní Bělá (fara dolni-bela)" in t, t[:800])
+check("výpis seskupený podle fary – nadpis Krašovice s adresou fary", "Krašovice (farnosť krasovice)" in t, t[:800])
+check("výpis seskupený podle fary – nadpis Dolní Bělá", "Dolní Bělá (farnosť dolni-bela)" in t, t[:800])
 radek = next((r for r in t.splitlines() if r.strip().startswith("krasovice-01 ")), "")
 check("řádek knihy: kniha | obce | roky a druhy", "Bučí" in radek and "1787-1828 *" in radek, radek)
 check("archiv se v řádku neopakuje", "státní archiv" not in radek, radek)
-kr = [r.split()[0] for r in t.split("Krašovice (fara krasovice)")[1].split("\n\n")[0].splitlines()[1:] if r.strip()]
+kr = [r.split()[0] for r in t.split("Krašovice (farnosť krasovice)")[1].split("\n\n")[0].splitlines()[1:] if r.strip()]
 check("knihy fary seřazené podle začátku let", kr.index("krasovice-01") < kr.index("krasovice-15"), kr)
-check("upozornění na podobné a stejnojmenné obce", "stejnojmenné" in t, t[-400:])
+check("upozornění na podobné a stejnojmenné obce", "rovnomenné" in t, t[-400:])
 
 # stránkování po 40: projde i další stránku
 ADRESY.clear()

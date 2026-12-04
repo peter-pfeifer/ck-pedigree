@@ -57,14 +57,16 @@ try:
     text = open(zoznam, encoding="utf-8").read()
     ma("druhý riadok č. 2, viac snímok, „|“ v texte nerozbije tabuľku", "| 2 | (1234) | 56, 57 | zápis / so zvislou čiarou | – | čaká |"
        in text, text)
-    ma("upozorní, že snímka 56 už v zozname je", "už je v zozname (č. 1)" in out, out)
+    ma("upozorní, že snímka 56 už v zozname je", "snímka 56 knihy 1234 už je v zozname (č. 1)" in out, out)
+    ma("zapísané: snímky 56, 57 (množné číslo)", "kniha 1234, snímky 56, 57." in out, out)
     kod, out = spust(tmp, "pridaj", "--kniha", "Holice", "--snimka", "5", "--zapis", "x")
     ma("kniha musí byť číslo z adresy", kod != 0 and "--kniha musí byť číslo" in out, out)
 
     kod, out = spust(tmp, "zoznam")
     stranka = open(os.path.join(tmp, "pracovni", "trebon_stiahnut.html"), encoding="utf-8").read()
     ma("stránka „Snímky z DigiArchivu na stiahnutie“", kod == 0 and "<h1>Snímky z DigiArchivu na stiahnutie</h1>" in stranka
-       and "čaká 3 snímok" in out, out)   # 56 je v dvoch riadkoch
+       and "čakajú 3 snímky, stiahnuté: 0" in out and "Čakajú <b>3</b> snímky, stiahnuté: <b>0</b>" in stranka, out)   # 56 je v dvoch riadkoch
+    # „čaká/čakajú N snímka/snímky/snímok, stiahnuté: N“ vo výpise príkazu zoznam číta tools/po_zmene.py
     ma("odkaz priamo na snímku v DigiArchive", "https://digi.ceskearchivy.cz/DA?lang=cs&amp;menu=3&amp;id=1234&amp;page=57" in stranka
        or "id=1234&page=57" in stranka, stranka[:2000])
     ma("stránka vysvetľuje, prečo sťahuje používateľ", "zakazujú sťahovanie nástrojom umelej inteligencie" in stranka)
@@ -85,7 +87,7 @@ try:
     ma("rovnaký export znova → kópiu zmaže, denník nezmení", "rovnaká snímka už je" in out and not os.listdir(exp)
        and open(os.path.join(tmp, "data", "digiarchiv_stiahnute.md"), encoding="utf-8").read() == dennik, out)
     kod, out = spust(tmp, "stav")
-    ma("stav: čaká 0, stiahnuté 3 (56 v dvoch riadkoch)", "Čaká 0 snímok, stiahnutých 3" in out, out)
+    ma("stav: čaká 0, stiahnuté 3 (56 v dvoch riadkoch)", "Čaká 0 snímok, stiahnuté: 3" in out, out)
 
     # kontrola.py: zápisy zo SOA Třeboň bez výrezu podľa zoznamu
     zaz = [dict(klic=k, druh="N", datum="1790", nazev="x", shrnuti="x", odkaz=f"https://digi.ceskearchivy.cz/{kn}/{sn}")
@@ -99,12 +101,12 @@ try:
     r = subprocess.run(PY + ["tools/kontrola.py"], cwd=tmp, capture_output=True, text=True, encoding="utf-8")
     out = r.stdout + r.stderr
     ma("kontrola: stiahnutá snímka bez výrezu → urobiť výrez (menom)",
-       "SOA Třeboň – snímek stažený (seznam č. 1), výřez ještě není → udělat výřez: 1: holice_krest_jan_novak_1790" in out, out)
-    ma("kontrola: zápis mimo zoznamu", "SOA Třeboň – není v seznamu ke stažení" in out, out)
+       "SOA Třeboň – snímka stiahnutá (zoznam č. 1), výrez ešte nie je → urobiť výrez: 1: holice_krest_jan_novak_1790" in out, out)
+    ma("kontrola: zápis mimo zoznamu", "SOA Třeboň – nie je v zozname na stiahnutie" in out, out)
     os.remove(os.path.join(ciel, "1234_56.jpg"))
     os.remove(os.path.join(ciel, "1234_57.jpg"))
     r = subprocess.run(PY + ["tools/kontrola.py"], cwd=tmp, capture_output=True, text=True, encoding="utf-8")
-    ma("kontrola: nestiahnutá snímka → čaká na snímok od používateľa", "SOA Třeboň – čeká na snímek od uživatele" in r.stdout,
+    ma("kontrola: nestiahnutá snímka → čaká na snímok od používateľa", "SOA Třeboň – čaká na snímku od používateľa" in r.stdout,
        r.stdout + r.stderr)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
@@ -117,7 +119,7 @@ try:
         "| 7 | Holice 2 (1234) | 12 | krst | výrez – `holice_krest_x_1790` | čaká |\n\n## 4. Ďalšie\n| 9 | iné (5555) | 1 | x | y | z |\n")
     kod, out = spust(tmp, "zoznam")
     stranka = open(os.path.join(tmp, "pracovni", "trebon_stiahnut.html"), encoding="utf-8").read()
-    ma("starší projekt: číta oddiel 3b v pláne (a nič za ním)", kod == 0 and "čaká 1 snímok" in out and "id=1234" in stranka
+    ma("starší projekt: číta oddiel 3b v pláne (a nič za ním)", kod == 0 and "čaká 1 snímka, stiahnuté: 0" in out and "id=1234" in stranka
        and "5555" not in stranka, out)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
@@ -168,7 +170,7 @@ try:
     kod, out = po_zmene()
     html_text = open(stranka, encoding="utf-8").read() if os.path.exists(stranka) else ""
     ma("po_zmene obnoví stránku: ručne dopísaný riadok je na nej",
-       "stiahnutie DigiArchiv: stránka obnovená – čaká 2 snímok, stiahnutých 0, 1 riadkov zoznamu nerozumiem" in out
+       "stiahnutie DigiArchiv: stránka obnovená – čaká na stiahnutie: 2, stiahnuté: 0, nerozumiem 1 riadku zoznamu" in out
        and re.search(r"id=4321&(?:amp;)?page=77\b", html_text), out)
     ma("po_zmene ukáže riadok, ktorému nerozumie", "zoznam, riadok 3: nepoznám číslo snímky" in out, out)
     open(os.path.join(tmp, "tools", "trebon_rucne.py"), "w", encoding="utf-8").write(   # starší vlastný nástroj projektu

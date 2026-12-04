@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Snímek matriky ve formátu Zoomify (SOA Litoměřice) v plném rozlišení – bez prohlížeče a bez cookies.
+"""Snímka matriky vo formáte Zoomify (SOA Litoměřice) v plnom rozlíšení – bez prehliadača a bez cookies.
 
-ZA Opava (images.archives.cz) od listopadu 2026 nástroje nepouští (robots.txt, obrázky HTTP 403/404) – snímky
-odtud ukládej z prohlížeče snímků (reference/portaly.md, ZA Opava; Claude in Chrome).
+ZA Opava (images.archives.cz) od novembra 2026 nástroje nepúšťa (robots.txt, obrázky HTTP 403/404) – snímky
+odtiaľ ukladaj z prehliadača snímok (reference/portaly.md, ZA Opava; Claude in Chrome).
 
-Použití (z kořene projektu):
-  soal_zoomify.py <cesta nebo adresa> <zmenseni> <vystup.jpg>
-    (SOA Litoměřice koncem října 2026 změnil cesty na …/CZ-214000010/NAD-<číslo>/dao/images/… – dávej celou adresu)
-    cesta     = starší adresy SOA Litoměřice: část adresy obrázku za „…/CZ-214000010/matriky/“, vezmi ji jednou
-                z prohlížeče: v digitální badatelně otevři snímek a v síťovém provozu najdi požadavek na
+Použitie (z koreňa projektu):
+  soal_zoomify.py <cesta alebo adresa> <zmenseni> <vystup.jpg>
+    (SOA Litoměřice koncom októbra 2026 zmenil cesty na …/CZ-214000010/NAD-<číslo>/dao/images/… – dávaj celú adresu)
+    cesta     = staršie adresy SOA Litoměřice: časť adresy obrázka za „…/CZ-214000010/matriky/“, vezmi ju raz
+                z prehliadača: v digitálnej bádateľni otvor snímku a v sieťovej prevádzke nájdi požiadavku na
                 https://images.soalitomerice.cz/ximage/matriky/zoomify/cz/archives/CZ-214000010/matriky/<cesta>/ImageProperties.xml
-                (další snímky téže knihy mají stejnou cestu, liší se jen číslem obrázku)
-    adresa    = celá adresa obrázku začínající https:// (s „/ImageProperties.xml“ na konci i bez), např.
-                https://images.soalitomerice.cz/ximage/matriky/zoomify/cz/archives/CZ-214000010/NAD-<číslo>/dao/images/<složka>/<uuid>.jpg
-    zmenseni  = 0 plné rozlišení (na čtení a výřez), 1 poloviční (na orientaci), 2 čtvrtinové
-POZOR: aplikace digi.soalitomerice.cz po ~100 rychlých požadavcích zablokuje přístup na 30 minut. Prohlížečem jen
-najdi knihu a cestu k obrázkům, snímky pak stahuj tímto nástrojem po jednom.
+                (ďalšie snímky tej istej knihy majú rovnakú cestu, líšia sa len číslom obrázka)
+    adresa    = celá adresa obrázka začínajúca https:// (s „/ImageProperties.xml“ na konci aj bez), napr.
+                https://images.soalitomerice.cz/ximage/matriky/zoomify/cz/archives/CZ-214000010/NAD-<číslo>/dao/images/<priečinok>/<uuid>.jpg
+    zmenseni  = 0 plné rozlíšenie (na čítanie a výrez), 1 polovičné (na orientáciu), 2 štvrtinové
+POZOR: aplikácia digi.soalitomerice.cz po ~100 rýchlych požiadavkách zablokuje prístup na 30 minút. Prehliadačom len
+nájdi knihu a cestu k obrázkom, snímky potom sťahuj týmto nástrojom po jednej.
 """
 import glob, math, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 import concurrent.futures as cf
@@ -29,12 +29,12 @@ HOSTS = ("images.soalitomerice.cz",)   # jen obrázkový server archivu (snímky
 
 
 def magick():
-    """Cesta k ImageMagicku; když chybí, skončí hned (před stahováním) srozumitelnou hláškou."""
+    """Cesta k ImageMagicku; keď chýba, skončí hneď (pred sťahovaním) zrozumiteľnou hláškou."""
     m = (shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))), None)
          or (os.name != "nt" and shutil.which("convert")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
     if not m:
-        sys.exit("Chybí ImageMagick (příkaz magick). Nainstaluj ho (macOS: brew install imagemagick, "
-                 "Windows: winget install ImageMagick.ImageMagick a restart Claude Code) a spusť nástroj znovu.")
+        sys.exit("Chýba ImageMagick (príkaz magick). Nainštaluj ho (macOS: brew install imagemagick, "
+                 "Windows: winget install ImageMagick.ImageMagick a reštart Claude Code) a spusti nástroj znova.")
     return m
 
 
@@ -47,12 +47,12 @@ def get(url):
             if e.code in (403, 429, 503):   # archiv odmítá – nezkoušet znovu, web v brzdě zastavit (i u obrázků)
                 host = urllib.parse.urlsplit(url).hostname
                 slusne.zastav(host, f"HTTP {e.code} u snímku")
-                sys.exit(f"Archiv odmítl snímek (HTTP {e.code}) – web {host} je v brzdě zastavený. Dnes s ním přestaň "
-                         "a zkus to jindy; snímky, které teď potřebuješ, ať uloží uživatel v prohlížeči.")
+                sys.exit(f"Archív odmietol snímku (HTTP {e.code}) – web {host} je v brzde zastavený. Dnes s ním prestaň "
+                         "a skús to inokedy; snímky, ktoré teraz potrebuješ, nech uloží používateľ v prehliadači.")
             if e.code == 404:   # neopakovat: špatná cesta, nebo archiv nástroj odmítá (prohlížeč ten snímek načte)
-                sys.exit(f"Snímek nenalezen (HTTP 404): {url[:160]}\nZkontroluj, že je to celá adresa obrázku z prohlížeče "
-                         "(cesty se mění, i přípona .JPG). Když ji prohlížeč načte a nástroj ne, archiv nástroj odmítá – "
-                         "skonči a snímek ulož z prohlížeče (reference/portaly.md).")
+                sys.exit(f"Snímka sa nenašla (HTTP 404): {url[:160]}\nSkontroluj, že je to celá adresa obrázka z prehliadača "
+                         "(cesty sa menia, aj prípona .JPG). Keď ju prehliadač načíta a nástroj nie, archív nástroj odmieta – "
+                         "skonči a snímku ulož z prehliadača (reference/portaly.md).")
             time.sleep(1)
             err = e
         except Exception as e:
@@ -67,10 +67,10 @@ def main():
     arg = sys.argv[1].strip().removesuffix("/ImageProperties.xml").strip("/")
     base = arg if arg.startswith("http") else BASE + arg
     if urllib.parse.urlsplit(base).hostname in ("images.archives.cz", "digi.archives.cz"):
-        sys.exit("ZA Opava od listopadu 2026 nástroje nepouští (robots.txt, obrázky HTTP 403/404). Snímek ulož "
-                 "v Claude in Chrome – snímek obrazovky nebo cache.py z-chromu (reference/portaly.md, ZA Opava).")
+        sys.exit("ZA Opava od novembra 2026 nástroje nepúšťa (robots.txt, obrázky HTTP 403/404). Snímku ulož "
+                 "v Claude in Chrome – snímka obrazovky alebo cache.py z-chromu (reference/portaly.md, ZA Opava).")
     if urllib.parse.urlsplit(base).scheme != "https" or urllib.parse.urlsplit(base).hostname not in HOSTS:
-        sys.exit(f"Adresa musí být https:// na serveru archivu ({', '.join(HOSTS)}), ne {base[:80]}")
+        sys.exit(f"Adresa musí byť https:// na serveri archívu ({', '.join(HOSTS)}), nie {base[:80]}")
     red, out = int(sys.argv[2]), sys.argv[3]
     MAGICK = magick()
     x = get(base + "/ImageProperties.xml").decode()

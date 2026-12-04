@@ -41,21 +41,21 @@ Nájdeš v ňom `tools/` (nástroje), `template/` (šablóna projektu a webu) a 
 ## Na začiatku každej konverzácie
 1. Si v priečinku projektu? (`data/STAV.md` existuje.) → Prečítaj `data/STAV.md`, koniec `data/research_log.md`
    a pokračuj podľa sekcie „Rozpracováno“. Krátko používateľovi zhrň, kde ste skončili.
-   **Verzia:** spusti `python3 -I SKILL_DIR/tools/verze.py <složka projektu>` a riaď sa posledným riadkom:
+   **Verzia:** spusti `python3 -I SKILL_DIR/tools/verze.py <priečinok projektu>` a riaď sa posledným riadkom:
    - `NOVA_VERZE_SKILLU` → jednou vetou povedz, že vyšla nová verzia, a poraď, ako aktualizovať skill (vypíše ako);
      projekt aktualizuj až z nového skillu (po reštarte), nikdy nie z klonu GitHubu. `PROJEKT_NOVEJSI` → len poraď
      aktualizovať skill. `SKILL_NEZJISTEN` → spusti kontrolu znova zo `SKILL_DIR`.
-   - `AKTUALIZUJ_PROJEKT` → ponúkni `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu>` (dáta zostanú,
+   - `AKTUALIZUJ_PROJEKT` → ponúkni `python3 -I SKILL_DIR/tools/novy_projekt.py <priečinok projektu>` (dáta zostanú,
      vlastné úpravy webu a `tools/` sa zlúčia s novou šablónou), potom vo `web/` `npm install`. Výpis prejdi s používateľom
      podľa `reference/web.md` → Aktualizácia staršieho projektu. Ak odmietne, pripomeň to až nabudúce. Po aktualizácii nech
      používateľ reštartuje Claude Code (zmeny v `.claude/settings.json` sa inak nemusia prejaviť). Ak výpis hlási
-     „Hlídač sítě: vypnutý“, opýtaj sa, či ho zapnúť (`--hlidac`, vysvetlenie v `reference/instalace.md`).
-   - Strážca siete kontrolu zamietne (starší projekt) → spusti ju cez brzdu: `python3 -I tools/slusne.py SKILL_DIR/tools/verze.py <složka projektu>`.
+     „Strážca siete: vypnutý“, opýtaj sa, či ho zapnúť (`--hlidac`, vysvetlenie v `reference/instalace.md`).
+   - Strážca siete kontrolu zamietne (starší projekt) → spusti ju cez brzdu: `python3 -I tools/slusne.py SKILL_DIR/tools/verze.py <priečinok projektu>`.
 2. Projekt ešte nie je → **Fáza 0**.
 
 ## Fáza 0 – Príprava (raz)
 **Skôr než začneš, prečítaj `reference/instalace.md`** a postupuj podľa neho: kontrola nástrojov (Python ≥ 3.9, Node ≥ 22.12, ImageMagick – keď sa nedá nainštalovať, výrezy idú cez Pillow, git), certifikáty na
-macOS, Windows, prehliadač pre archívy, založenie projektu (`python3 -I SKILL_DIR/tools/novy_projekt.py <složka>`,
+macOS, Windows, prehliadač pre archívy, založenie projektu (`python3 -I SKILL_DIR/tools/novy_projekt.py <priečinok>`,
 voliteľne `--ukazka` a `--hlidac`), `git init`, „Pro koho“ vo `STAV.md` a názov webu.
 **Windows:** vo všetkých príkazoch skillu namiesto `python3 -I` píš `python -I -X utf8` (`python3` je tam nefunkčný alias
 a bez `-X utf8` sa rozbije diakritika), ImageMagick len ako `magick`, nikdy `convert`.
@@ -77,7 +77,7 @@ Cieľ: vedieť čo najviac o 3–4 generáciách dozadu, skôr než siahneš do 
 - **Export do GEDCOM** (rodokmeň do MyHeritage, Gramps a iných programov; do vlastného stromu na MyHeritage
   rozdielovo `--rozdil`, prehľad zmien prejdi s používateľom pred importom): `tools/ged_export.py` – postup
   a súkromie v `reference/data.md` → Export do GEDCOM. **Pred spustením sa opýtaj, či exportovať aj žijúce osoby**
-  (predvolene nie: žijúci a nedávno zomrelí sú len „Žijící / Chráněná osoba“; áno = `--zijici`, vysvetli, že údaje dostane cieľová služba).
+  (predvolene nie: žijúci a nedávno zomrelí sú len „Žijúca / Chránená osoba“; áno = `--zijici`, vysvetli, že údaje dostane cieľová služba).
   Export ponúkni sám, keď používateľ spomenie MyHeritage, Ancestry, Geni alebo test DNA; inak občas (na konci kola,
   pri hotovej vetve) jednou vetou pripomeň, že export je možný. Nevnucuj ho. Zlúčenie s vlastným stromom na MyHeritage
   (`--rozdil`) je pokročilý postup: používateľ potrebuje Family Tree Builder a kotvy v ňom spája ručne.
@@ -106,14 +106,14 @@ Základná slučka pre každú osobu:
 5. **Zapíš nález** (vždy všetkých 6 krokov, aj keď to zdržuje):
    1. zväzok do `data/svazky.json` (ARON: `python3 -I tools/aron_img.py <apu> svazek`, inak `tools/zapis.py svazky`),
    2. zápis do `data/zaznamy.json` (kľúč = popisný názov, napr. `holice_krest_jan_novak_1890`; odkaz na snímku) cez `tools/zapis.py`,
-   3. výrez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <klíč> x0,y0,x1,y1` (zlomky 0–1 strany; veľkoryso – celý zápis s hlavičkou stĺpcov a okrajovými poznámkami),
-   4. rámček čítaného miesta: `python3 -I tools/ramecek.py <klíč> x0,y0,x1,y1` (zlomky 0–1 **výrezu** `vyrezy/<klíč>.jpg`, nie strany) a **pozri si** `pracovni/ramecek_<klíč>.jpg`,
+   3. výrez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <kľúč> x0,y0,x1,y1` (zlomky 0–1 strany; veľkoryso – celý zápis s hlavičkou stĺpcov a okrajovými poznámkami),
+   4. rámček čítaného miesta: `python3 -I tools/ramecek.py <kľúč> x0,y0,x1,y1` (zlomky 0–1 **výrezu** `vyrezy/<kľúč>.jpg`, nie strany) a **pozri si** `pracovni/ramecek_<kľúč>.jpg`,
       **Viac zápisov naraz (ck-pedigree):** zoznam do `pracovni/vyrezy.json` (kľúč, snímka, oblasť, rámčeky; zápis cez dve
       snímky ako `casti`) a `python3 -I tools/vyrez_davka.py pracovni/vyrezy.json` – výrezy, rámčeky a jedna montáž
       `pracovni/vyrezy_montaz.jpg` na kontrolu (pozri ju celú; chybný výrez oprav jednotlivo).
    5. prepis originálu a slovenský preklad do `data/prepisy.json` (neisté miesta „(?)“, nečitateľné „[…]“),
    6. osobu/osoby do `data/osoby.py` (`f` fakty, `r` kľúč zápisu, `st="doc"`), súrodencov a príbuzných krstných rodičov do `SIDE`;
-      kľúč zápisu k existujúcej osobe pridaj `python3 -I tools/zapis.py odkaz <číslo osoby | část jména z SIDE> <klíč>`.
+      kľúč zápisu k existujúcej osobe pridaj `python3 -I tools/zapis.py odkaz <číslo osoby | časť mena zo SIDE> <kľúč>`.
    Nová obec predkov → `tools/mista.py pridej "Obec"` (mapa), nový pradedo alebo prababka (8–15) → rod do `LINES`.
 6. **Zapíš hľadanie do denníka** `data/research_log.md` – aj neúspešné, s rozsahom (ktoré roky / snímky si prešiel)
    a pri neúspešnom, či s dokladom, alebo len orientačne (Pomocníci nižšie). Rozsah zapisuj v troch kategóriách
@@ -151,13 +151,13 @@ Pravidlá, ktoré chránia kvalitu:
   výsledok hľadania: „v dátach nebolo“, alebo „už je v #N – potvrdené / doplnené“. Ak hľadanie niečo nájde, prečítaj
   to celé a výklad zosúlaď s tým, čo už v dátach je; nový výklad nesmie bez vysvetlenia odporovať zapísanému
   (sobáš, úmrtie, karta). Kým hľadanie neprebehlo, hovor o náleze len ako o predbežnom.
-- **Zápis do dát:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` cez `python3 -I tools/zapis.py <soubor> <klíč> pracovni/x.json`
+- **Zápis do dát:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` cez `python3 -I tools/zapis.py <súbor> <kľúč> pracovni/x.json`
   (objekt napíš do `pracovni/x.json`, nástroj zmení len tú položku; `--sloucit` zmení len uvedené polia); odkaz na zápis pri osobe v `osoby.py` cez
   `tools/zapis.py odkaz` (postráži úvodzovky a čiarky), ostatné úpravy `osoby.py` a markdownu nástrojom na úpravu súborov.
   Nikdy `sed -i` ani skript, ktorý súbor prepíše celý – rozbije formát a v histórii je potom zmenený celý súbor.
-  Ďalej (ck-pedigree): veľa položiek naraz `zapis.py <soubor> --davka x.json` (chybná položka = nezapíše nič),
-  `farnosti` (obec + obdobie), omylom založený zápis `zapis.py smaz zapis <klíč>` (zo zaznamy, prepisy, zvyrazneni;
-  odmietne, kým ho niekto cituje), iná položka `zapis.py smaz <soubor> <klíč>`, oprava riadku denníka
+  Ďalej (ck-pedigree): veľa položiek naraz `zapis.py <súbor> --davka x.json` (chybná položka = nezapíše nič),
+  `farnosti` (obec + obdobie), omylom založený zápis `zapis.py smaz zapis <kľúč>` (zo zaznamy, prepisy, zvyrazneni;
+  odmietne, kým ho niekto cituje), iná položka `zapis.py smaz <súbor> <kľúč>`, oprava riadku denníka
   `zapis.py dennik-oprava <číslo> "starý text" "nový text"` – na denník nikdy `sed -i`.
 - **`doc` len to, čo si čítal priamo na snímke.** Zhoda mena a doby bez priameho dokladu = `prob` + poznámka prečo.
 - **Nič si nedomýšľaj.** Neisté čítanie „(?)“, rozpory zapíš do `ISSUES`. Pisári sa mýlili (mená súrodencov, vek, Anna/Františka).
@@ -183,7 +183,7 @@ pre každý web pre všetky procesy na počítači.
 - **Hláška „slusne: … je zastavený“ (kód 3)** = archív dal najavo, že ho zaťažujeme (429/503/403, stránka
   „zablokováno“, spojenie odmietnuté). Neskúšaj to znova, neobchádzaj to (iný nástroj, prehliadač), povedz to používateľovi
   a rob inú prácu. Stav: `slusne.py stav`. `slusne.py odblokuj` len keď vieš, že išlo o tvoju chybu (zlá adresa).
-- **Výpadky** (večer a v noci, údržba, certifikát s uplynutou platnosťou): nástroj hlási „neodpovídá“ a brzda po 3 neúspešných
+- **Výpadky** (večer a v noci, údržba, certifikát s uplynutou platnosťou): nástroj hlási „neodpovedá“ a brzda po 3 neúspešných
   spojeniach za sebou web zastaví. Prepni na iný archív alebo prácu. Kontrolu certifikátu nikdy nevypínaj, pri uplynutom len počkaj.
 - **V prehliadači brzda neplatí, strážiš sa sám:** pri cielenom hľadaní (konkrétna snímka, register) aspoň 5 s medzi
   stránkami, pri listovaní stránku po stránke 10 s; ak má archív v `portaly.md` vlastné tempo, platí to. Na jednom
@@ -216,7 +216,7 @@ neubúda až toľko.
   prameňa (čo je v ktorom stĺpci, či je register len zomrelých, alebo spoločný). V denníku rozlíš úsek prejdený
   **s dokladom** a len **orientačne** – „už prejdené, znova nehľadať“ platí len pre prvý. Čítanie knihy bez registra
   (hľadanie naslepo) daj silnejšiemu modelu, nie lacnejšiemu.
-- **Ich čítanie vždy over sám na snímke** (`python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over`, zlomky
+- **Ich čítanie vždy over sám na snímke** (`python3 -I tools/overit.py <snímka> x0,y0,x1,y1 pracovni/over`, zlomky
   0–1, rozdelí zápis na dve čitateľné polovice), skôr než ho zapíšeš ako `doc`. Používateľovi to vysvetli správne: je to rovnaký
   model, ide o princíp štyroch očí – pomocník nemá kontext (dve rodiny rovnakého mena v dedine).
 - **Výrezy cez pomocníka (ck-pedigree):** po väčšej dávke snímok môže pomocník na lacnejšom modeli nájsť zápisy na snímkach
@@ -276,7 +276,7 @@ Podrobne `reference/web.md`. V skratke:
    http://localhost:4321 – ukáž používateľovi. Ak si potom web púšťa sám (`npm run nahled`), svoj náhľad predtým ukonči. V cloudovom
    prostredí (claude.ai) localhost neuvidí – pošli mu snímky stránok alebo nasaď náhľad.
 2. Nastav `data/web.json`: názov, úvod, kontakt a **prihlasovaciu otázku a odpoveď** (web je len pre rodinu).
-3. Po každej zmene dát: `npm run data && npm run build` (alebo `python3 -I tools/po_zmene.py` – aj kontroly). Hlášky `POZOR: nefunkční odkaz` oprav hneď. Po väčšom kole
+3. Po každej zmene dát: `npm run data && npm run build` (alebo `python3 -I tools/po_zmene.py` – aj kontroly). Hlášky `POZOR: nefunkčný odkaz` oprav hneď. Po väčšom kole
    skontroluj aj texty úvodu vo `web.json` (`uvod`, `zajimavosti_na_uvodu`) – zastarávajú.
    **Historické udalosti (ck-pedigree):** stránka osoby má zbalenú sekciu s udalosťami sveta a strednej Európy počas
    jej života (zo súboru `data/historicke_udalosti.md`; pridať či zmazať riadok a `po_zmene.py`) – `reference/web.md`
@@ -313,7 +313,7 @@ pripomeň používateľovi, že ich môže poslať správcovi skillu:
 - Neobchádzaj brzdu `tools/slusne.py` ani blokáciu archívu.
 - Nedávaj na web podrobnosti o žijúcich ľuďoch bez ich súhlasu.
 - Neprepisuj dáta bez zálohy v gite; po väčšom kroku navrhni uloženie – **konkrétne súbory kroku**
-  (`git add data/ vyrezy/<klíč>.jpg zdroje/<klíč>.jpg … && git commit -m "…"`), nie `git add -A` ani `git add .`:
+  (`git add data/ vyrezy/<kľúč>.jpg zdroje/<kľúč>.jpg … && git commit -m "…"`), nie `git add -A` ani `git add .`:
   v projekte môžu ležať osobné exporty, `.env` s heslami a pracovné súbory (ck-pedigree).
 
 ## Súbory projektu
@@ -357,5 +357,5 @@ a `zdroje/` (výrezy pre web / plné rozlíšenie), `dokumenty/` (originály od 
 | `po_zmene.py` | po zmene dát naraz: kontrola, kontrola_plus, horné údaje osôb, historické udalosti, `npm run data && npm run build`; súhrn + `pracovni/po_zmene.log` |
 | `udalosti.py` | historické udalosti na stránke osoby: `osoba <číslo>` (čo uvidí, odhad rokov), `kontrola`, `id --zapis`; `web` volá `npm run data` – `web.md` |
 | `vyrez_davka.py` | výrezy a rámčeky zo zoznamu (aj zápis cez dve snímky) + kontrolná montáž `pracovni/vyrezy_montaz.jpg` |
-| `vitalne.py`, `cisty_text.py` | stránka osoby: hore len narodenie, sobáše, úmrtie (`hore=[…]` oprava); web bez pracovných stôp (čteno mnou, deník #…) – `web.md` |
+| `vitalne.py`, `cisty_text.py` | stránka osoby: hore len narodenie, sobáše, úmrtie (`hore=[…]` oprava); web bez pracovných stôp (čítané mnou, denník #…) – `web.md` |
 | `nasadit_ftp.py` | nahratie webu na vlastný hosting cez SFTP/FTPS/FTP (`npm run nasadit-ftp`, len zmenené súbory, kontrola ochrany) – `web.md` |

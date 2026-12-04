@@ -10,7 +10,8 @@ Prísne pravidlá:
 - VYRIEŠENÁ len s výslovnou istotou „doc“ (pole `istota` osoby; pri rodičoch osobitne pre otca aj matku a obaja
   rodičia st=doc); nástroj vypíše zápis, ktorý to dokladá.
 - Chýbajúca istota nie je „doc“: zhoda mena so zápisom alebo rodič v strome bez istoty väzby dá najviac OVERIŤ.
-- Otvorená karta kandidátov (Stav nie je „VYRIEŠENÉ“) k tej istej otázke zmení VYRIEŠENÁ na OVERIŤ.
+- Otvorená karta kandidátov (Stav nie je „VYRIEŠENÉ“; berie aj české „VYŘEŠENO“) k tej istej otázke zmení
+  VYRIEŠENÁ na OVERIŤ.
 
   python3 -I tools/uloha.py OSOBA UDALOST      UDALOST = krst | sobas | umrtie | rodicia
   python3 -I tools/uloha.py 12 krst
@@ -111,8 +112,9 @@ def main():
 
     # karta kandidátov
     karty = open(os.path.join(DATA, "kandidati.md"), encoding="utf-8").read() if os.path.exists(os.path.join(DATA, "kandidati.md")) else ""
-    tema = {"rodicia": r"otec|matk|rodi|ktor[áý]|pôvod|syn |dcér", "krst": r"krst|narod|pôvod",
-            "sobas": r"sobáš|sňat|manžel", "umrtie": r"úmrt|zomr|zemř"}[ud]
+    tema = {"rodicia": r"otec|matk|rodi|ktor[áý]|kter[áý]|pôvod|původ|syn |dc[eé]r",
+            "krst": r"krst|křest|křt|narod|pôvod|původ",
+            "sobas": r"sobáš|sňat|svadb|svatb|manžel", "umrtie": r"úmrt|zomr|zemř"}[ud]
     for blok in re.split(r"\n(?=## )", karty):
         nadpis = blok.split("\n", 1)[0]
         if re.search(rf"\({k}\)", nadpis):
@@ -129,18 +131,20 @@ def main():
                         if not isinstance(pd, dict) or pd.get("id") != pid or pd.get("karta") != kid:
                             print(f"    ⚠ prípad {pid}: súbor neukazuje späť na kartu {kid} (pole id / karta)")
                     except ValueError as e:
-                        print(f"    ⚠ prípad {pid}: data/pripady/{pid}.json nejde prečítať ({e})")
+                        print(f"    ⚠ prípad {pid}: data/pripady/{pid}.json sa nedá prečítať ({e})")
                     print(f"    prípad: {pid} → python3 -I tools/pripad.py prehlad {pid}")
             for riadok in blok.splitlines():
-                if "Zamietnut" in riadok and not riadok.split(":", 1)[-1].strip(" *").startswith("–"):
+                if ("Zamietnut" in riadok or "Zamítnut" in riadok) \
+                        and not riadok.split(":", 1)[-1].strip(" *").startswith("–"):
                     print("   ", riadok.strip()[:250])
                     dovody.append("pozri zamietnuté hypotézy na karte")
             m = re.search(r"\*\*Stav:\*\*\s*(.+)", blok)
             kst = m.group(1).strip() if m else ""
             if kst:
                 print(f"    stav karty: {kst[:160]}")
-            vseobecna = not re.search(r"otec|matk|rodi|ktor[áý]|krst|narod|sobáš|sňat|úmrt|zomr|zemř|pôvod", nadpis, re.I)
-            if (vseobecna or re.search(tema, nadpis, re.I)) and kst and not re.search(r"VYRIEŠEN|^doc", kst, re.I):
+            vseobecna = not re.search(r"otec|matk|rodi|ktor[áý]|kter[áý]|krst|křest|křt|narod|sobáš|sňat|svadb|svatb|úmrt|"
+                                      r"zomr|zemř|pôvod|původ", nadpis, re.I)
+            if (vseobecna or re.search(tema, nadpis, re.I)) and kst and not re.search(r"VYRIEŠEN|VYŘEŠEN|^doc", kst, re.I):
                 if stav == "VYRIEŠENÁ":
                     stav = "OVERIŤ"
                 dovody.append(f"karta k tejto otázke nie je uzavretá ({kst[:60]})")
