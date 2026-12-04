@@ -20,7 +20,13 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
 `web.md`, `soukromi.md`.
 
 ## Jak mluvit s uživatelem
-- **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
+- **Po slovensky, stručne, ľudsky.** Žiadny žargón bez vysvetlenia (Kekulé, N/O/Z, apu…). Namiesto „commitnem“ povedz „uložím“.
+- **Všetko, čo píšeš, je po slovensky** – odpovede používateľovi aj zápisy: denník, `STAV.md`, karty kandidátov, poznámky
+  a fakty v `osoby.py`, názvy a zhrnutia zápisov v `zaznamy.json`, preklad matričného zápisu v `prepisy.json` (slovenský
+  preklad), príbehy a texty webu. Nemeň: prepis originálu (latinsky, nemecky, česky – ako je v prameni), citáty z prameňov,
+  názvy archívov, fondov, kníh a obcí, technické názvy (súbory, polia, príkazy, kódy `doc`/`prob`, N/O/Z) a doslovné
+  hlášky nástrojov. Staré české zápisy neprekladaj ani neprepisuj (ich preklad je samostatná úloha); keď k nim niečo
+  dopisuješ, nový text je slovenský. Žiadosť alebo list pre archív či úrad píš v jazyku, ktorý chce používateľ.
 - Na každém konci kroku řekni: co jsi zjistil, co to znamená pro rodokmen a co navrhuješ dál (1–3 možnosti).
 - Ptej se jen na věci, které víš jen on (rodina, rozhodnutí, souhlas). Technické volby udělej sám.
 - Radost z objevu je důležitá: když najdeš něco zajímavého (řemeslo, nemanželské dítě, epidemie, svatba

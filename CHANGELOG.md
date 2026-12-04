@@ -6,6 +6,11 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## Nevydané
+
+Skill prechádza z češtiny do slovenčiny: komunikuje a píše zápisy (denník, STAV, poznámky, zhrnutia a preklady
+zápisov) len po slovensky. Staré české zápisy v projekte ostávajú, kým ich nepreložíme samostatne.
+
 ## 0.15.0 – 3. 12. 2026
 
 Snímky z ARONu aj bez ImageMagicku, stránka na ručné sťahovanie z DigiArchivu sa už nezastará a export GEDCOM

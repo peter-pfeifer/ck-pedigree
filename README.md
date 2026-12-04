@@ -3,7 +3,7 @@
 > **ck-pedigree** je upravená verzia skillu [rodokmen](https://github.com/sarsonj/rodokmen-skill) od Jindřicha Šaršona
 > (licencia MIT). Pridáva nástroje a postupy z dlhodobého skutočného pátrania (Slovensko a Uhorsko, SOA Třeboň, MZA,
 > FamilySearch, nasadenie webu cez SFTP…). Zlepšenia, ktoré sa hodia všetkým, posielam pôvodnému autorovi.
-> Pôvodné texty sú po česky, nové časti po slovensky.
+> Skill komunikuje a píše zápisy po slovensky (od 4. 12. 2026; pôvodné texty sa postupne prekladajú z češtiny).
 
 ![Rodokmen z matrik a rodinný web – vějíř předků, mapa a zajímavosti](docs/banner.jpg)
 
