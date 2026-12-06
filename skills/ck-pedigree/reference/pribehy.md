@@ -49,17 +49,19 @@ sa dá neskôr doplniť. `kontrola.py` na to upozorní. Používateľovi to pon�
 3. Ulož do `data/pribeh.md`:
    ```markdown
    ---
-   title: Příběh Novákových
-   lead: Jedna věta, která chytí – od koho k komu příběh vede.
+   title: Príbeh Novákovcov
+   lead: Jedna veta, ktorá zaujme – od koho ku komu príbeh vedie.
    ---
 
-   ## Prolog v mlze (1700–1750)
+   ## Prológ v hmle (1700–1750)
    …
-   ## Kováři z čísla 112 (1777–1874)
+   ## Kováči z čísla 112 (1777–1874)
    …
    ```
-4. Nastav `web.json` → `"pribeh": {"menu": "Příběh Novákových", "rod": 8, "tlacitko": "Přečíst příběh Novákových"}`
-   a úvod (`uvod.nadpis`, 2–3 odseky lákadla, fotka). Bez úvodu sa na úvodnej stránke ukáže aspoň názov a `lead` príbehu.
+4. Nastav `web.json` → `"pribeh": {"menu": "Príbeh Novákovcov", "rod": 8, "tlacitko": "Prečítať príbeh Novákovcov"}`
+   a úvod (`uvod.nadpis`, 2–3 odseky lákadla, fotka; voliteľne `pribeh.nadpis_na_uvodu` a `pribeh.perex` – `web.md`).
+   Bez úvodu sa na úvodnej stránke ukáže aspoň názov a `lead` príbehu. Nadpisy kapitol v tvare `## Názov (roky)`
+   ukáže úvodná stránka ako kapitoly histórie.
 
 **Ako má vyzerať** (osvedčený tvar, asi 800–1500 slov):
 - Kapitoly po generáciách, od najstaršieho predka po dnešok. Nadpis = človek alebo jeho rola + roky

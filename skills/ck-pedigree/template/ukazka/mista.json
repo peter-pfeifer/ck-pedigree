@@ -1,20 +1,20 @@
 {
  "Holice": {
-  "re": "Holic",
+  "re": "Holic|Holíc",
   "dotaz": "Holice, Česko",
   "lat": 50.0663,
   "lon": 15.9859,
   "osm": "Holice, okres Pardubice, Pardubický kraj, 534 01, Česko"
  },
  "Dolní Roveň": {
-  "re": "Dolní Rov",
+  "re": "Dolní Rov|Dolnej Rov|Dolnú Rov",
   "dotaz": "Dolní Roveň, Česko",
   "lat": 50.0293,
   "lon": 15.9677,
   "osm": "Dolní Roveň, okres Pardubice, Pardubický kraj, 533 71, Česko"
  },
  "Horní Roveň": {
-  "re": "Horní Rov",
+  "re": "Horní Rov|Hornej Rov|Hornú Rov",
   "dotaz": "Horní Roveň, Česko",
   "lat": 50.0257,
   "lon": 15.9956,
@@ -70,7 +70,7 @@
   "osm": "Dašice, okres Pardubice, Pardubický kraj, 533 03, Česko"
  },
  "Vysoké Mýto": {
-  "re": "Vysoké Mýt|Vysokém Mýt",
+  "re": "Vysoké Mýt|Vysokém Mýt|Vysokého Mýt|Vysokom Mýt",
   "dotaz": "Vysoké Mýto, Česko",
   "lat": 49.9535,
   "lon": 16.1616,
@@ -119,7 +119,7 @@
   "osm": "Nasavrky, okres Tábor, Jihočeský kraj, Jihozápad, Česko"
  },
  "Heřmanův Městec": {
-  "re": "Heřmanův|Heřmanově",
+  "re": "Heřmanův|Heřmanově|Heřmanovom",
   "dotaz": "Heřmanův Městec, Česko",
   "lat": 49.947,
   "lon": 15.6647,
@@ -154,7 +154,7 @@
   "osm": "Proseč, okres Pelhřimov, Kraj Vysočina, Česko"
  },
  "Luže": {
-  "re": "Luž[ei]",
+  "re": "Luž[eií]",
   "dotaz": "Luže, Česko",
   "lat": 49.8934,
   "lon": 16.0284,

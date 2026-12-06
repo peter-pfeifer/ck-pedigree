@@ -1,82 +1,231 @@
 ---
+// Úvodná stránka podľa návrhu (obrazovka „Úvod“): úvod s vejárom, rody, história, mapa, zaujímavosti, čo hľadáme.
+// Texty, ktoré nie sú v dátach rodokmeňa, berie z data/web.json: uvod.odstavce, pribeh.perex a nadpis_na_uvodu,
+// rody.<číslo rodu>.remeslo/miesto, zajimavosti_na_uvodu (nadpis, text, rod).
 import Base from '../layouts/Base.astro';
-import { stats, lines, href, config, linesTitle } from '../lib/data.js';
-import fan from '../generated/fan.svg?raw';
 import FamilyMap from '../components/FamilyMap.astro';
+import RodArc from '../components/RodArc.astro';
+import { stats, lines, href, config, linesTitle, generationsTitle, byK, people, lineByK, issues, firstYear } from '../lib/data.js';
+import fan from '../generated/fan.svg?raw';
 import site from '../data/site.json';
-import { frontmatter as pribeh } from '../generated/pribeh.md';
+import { frontmatter as pribeh, getHeadings as pribehHeadings } from '../generated/pribeh.md';
+import pribehRaw from '../generated/pribeh.md?raw';
+import { getHeadings as zajHeadings } from '../generated/zajimavosti.md';
+
 const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
 const uvod = config.uvod ?? {};
-const cards = config.zajimavosti_na_uvodu ?? [];
+const rodyText = config.rody ?? {};
+const father = byK[2];
+const mother = byK[3];
+
+// „od konca 16. storočia“ podľa najstaršieho roku v rodokmeni
+const oldest = Math.min(...Object.values(people).map((p) => firstYear(p.y)).filter(Boolean));
+const century = Math.floor((oldest - 1) / 100) + 1;
+const yy = oldest % 100;
+const part = yy === 0 || yy >= 75 ? 'konca' : yy >= 50 ? 'druhej polovice' : yy >= 34 ? 'polovice' : 'začiatku';
+// nadtitul: „Novákovcov · Rodokmeň a rodinný archív“ (meno z názvu webu, prepíše uvod.nadtitul),
+// pod ním „Od druhej polovice 16. storočia“
+const meno = String(config.nazev || '').replace(/^Rodokme[ňn]\s*/i, '').trim();
+const kicker = uvod.nadtitul || (meno ? `${meno} · Rodokmeň a rodinný archív` : 'Rodokmeň a rodinný archív');
+const kickerOd = Number.isFinite(oldest) ? `Od ${part} ${century}. storočia` : '';
+const titleLines = uvod.nadpis ? String(uvod.nadpis).split('\n') : null;
+// Slogan: každý riadok má ostať celý – písmo sa zmenší podľa najdlhšieho riadku (CSS --h1-chars)
+const autoLines = [...(lineList.length > 0 ? [`${linesTitle(lineList.length)}.`] : []), `${generationsTitle(stats.generations)}.`, 'Jedna krv.'];
+const heroChars = Math.max(...(titleLines ?? autoLines).map((t) => t.length));
+const intro = uvod.odstavce?.length ? uvod.odstavce : pribeh?.lead ? [String(pribeh.lead).split(/(?<=\.)\s/)[0]] : [];
+
+// kapitoly histórie = nadpisy „## Názov (roky)“ v data/pribeh.md; rod podľa osôb, na ktoré kapitola odkazuje
+const sections = String(pribehRaw).replace(/^---[\s\S]*?---/, '').split(/^## .*$/m).slice(1);
+const chapters = config.maPribeh ? pribehHeadings().filter((h) => h.depth === 2).map((h, i) => {
+  const m = h.text.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  const count = {};
+  for (const [, slug] of (sections[i] ?? '').matchAll(/\/osoba\/([^/)\s]+)\//g)) {
+    const l = people[slug]?.line;
+    if (l) count[l] = (count[l] ?? 0) + 1;
+  }
+  const rods = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => lineByK[k]?.name).filter(Boolean);
+  // bez odkazov: rod podľa priezviska v nadpise („Rodina Josefy Pokorné“ → Pokorní), inak rod príbehu z web.json
+  if (!rods.length) {
+    const byTitle = Object.values(lines).find((l) => {
+      const stem = l.name.replace(/ovci$/, '');
+      return stem.length >= 3 && new RegExp(`(?<!\\p{L})${stem}(?:[aeiouyáéíóúýůě]\\p{L}*)?(?!\\p{L})`, 'iu').test(h.text);
+    });
+    if (byTitle) rods.push(byTitle.name);
+    else if (lineByK[config.pribeh?.rod]) rods.push(lineByK[config.pribeh.rod].name);
+  }
+  return { title: m ? m[1] : h.text, years: m ? m[2] : '', slug: h.slug, rod: rods.join(' · ') };
+}) : [];
+
+// zaujímavosti na úvode: odkaz na rovnomenný nadpis na stránke Zaujímavosti
+const zh = zajHeadings().filter((h) => h.depth === 2);
+const norm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const stories = (config.zajimavosti_na_uvodu ?? []).map((c) => {
+  const h = zh.find((x) => norm(x.text).startsWith(norm(c.nadpis)));
+  const line = lineByK[c.rod] ?? Object.values(lines).find((l) => l.name === c.rod);
+  return { ...c, line, url: `/zajimavosti/${h ? `#${h.slug}` : ''}` };
+});
+
+// otvorené otázky s prioritou („Priorita 1: …“)
+const questions = issues.filter((i) => /^Priorita\s*\d/.test(i.text))
+  .map((i) => ({ n: i.text.match(/^Priorita\s*(\d+)/)[1], title: i.title, meta: i.text.split(':')[0] }))
+  .sort((a, b) => a.n - b.n).slice(0, 3);
+const photo = uvod.foto;
 ---
-<Base title="" wide>
-  <h1>{config.nazev || 'Rodokmen'}</h1>
-
-  {!!(uvod.nadpis || uvod.odstavce?.length) && (
-    <section class="teaser">
-      <div>
-        {uvod.nadpis && <h2>{uvod.nadpis}</h2>}
-        {(uvod.odstavce ?? []).map((t) => <p>{t}</p>)}
-        {config.maPribeh && <a class="btn" href="/pribehy/">{config.pribeh?.tlacitko || `Přečíst: ${pribeh.title}`} →</a>}
+<Base title="" layout="bare">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <p class="kicker">
+        {kicker.split(' · ').map((t, i, a) => <><span class="nw">{t}{i < a.length - 1 && ' ·'}</span>{i < a.length - 1 && ' '}</>)}
+        {kickerOd && <><br /><span class="nw">{kickerOd}</span></>}
+      </p>
+      <h1 style={`--h1-chars: ${heroChars}`}>
+        {titleLines
+          ? titleLines.map((t, i) => <>{i > 0 && <br />}<span class="ln">{t}</span></>)
+          : autoLines.map((t, i) => <>{i > 0 && <br />}<span class="ln">{i === autoLines.length - 1 ? <em>{t}</em> : t}</span></>)}
+      </h1>
+      <script is:inline>
+        // Zmeria najdlhší riadok sloganu v písme, ktoré prehliadač naozaj má (--h1-em = šírka v em);
+        // CSS potom zmenší písmo tak, aby sa riadok zmestil do stĺpca. Bez skriptu platí odhad podľa počtu znakov.
+        (() => {
+          const h1 = document.querySelector('.hero h1');
+          if (!h1) return;
+          const fit = () => {
+            h1.classList.add('measuring');
+            const fs = parseFloat(getComputedStyle(h1).fontSize);
+            const w = Math.max(...[...h1.querySelectorAll('.ln')].map((s) => s.getBoundingClientRect().width));
+            h1.classList.remove('measuring');
+            if (fs > 0 && w > 0) h1.style.setProperty('--h1-em', (w / fs * 1.03).toFixed(3));
+          };
+          fit();
+          document.fonts?.ready.then(fit);
+        })();
+      </script>
+      {intro.map((t) => <p class="hero-intro">{t}</p>)}
+      <div class="btns">
+        <a class="btn" href="/vejir/">Otvoriť vejár predkov <span aria-hidden="true">→</span></a>
+        {config.maPribeh && <a class="btn btn-outline" href="#historia">Čítať históriu rodiny</a>}
       </div>
-      {uvod.foto && (
-        <a href={config.maPribeh ? '/pribehy/' : `/img/${uvod.foto}.jpg`}><img src={`/img/${uvod.foto}.jpg`} alt={uvod.foto_popis || ''} /></a>
-      )}
-    </section>
-  )}
+      <dl class="hero-stats">
+        <div><dt>známych predkov</dt><dd>{stats.ancestors}</dd></div>
+        <div><dt>doložených matrikou</dt><dd>{stats.documented}</dd></div>
+        <div><dt>generácií</dt><dd>{stats.generations}</dd></div>
+        <div><dt>matričných zápisov</dt><dd>{stats.records}</dd></div>
+      </dl>
+    </div>
+    <figure class="hero-fan" data-pagefind-ignore>
+      <div class="fan-box"><Fragment set:html={fan} /><a class="cover" href="/vejir/" aria-label="Otvoriť vejár predkov na celú obrazovku"></a></div>
+    </figure>
+  </section>
 
-  {config.maPribeh && !(uvod.nadpis || uvod.odstavce?.length) && (
-    <section class="teaser">
-      <div>
-        <h2>{pribeh.title}</h2>
-        {pribeh.lead && <p>{pribeh.lead}</p>}
-        <a class="btn" href="/pribehy/">{config.pribeh?.tlacitko || 'Přečíst příběh'} →</a>
+  {lineList.length > 0 && (
+    <section id="rody" class="wrap home-sec">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Rody</p>
+          <h2>{linesTitle(lineList.length)}, z ktorých pochádzam</h2>
+        </div>
+        <a class="more" href="/rody/">Všetky rody →</a>
       </div>
-    </section>
-  )}
-
-  <div class="stats">
-    <div><strong>{stats.ancestors}</strong>známých předků</div>
-    <div><strong>{stats.documented}</strong>doloženo matrikou</div>
-    <div><strong>{stats.generations}</strong>generací</div>
-    <div><strong>{stats.records}</strong>matričních zápisů</div>
-  </div>
-
-  {cards.length > 0 && (
-    <>
-      <h2>Zajímavosti</h2>
-      <div class="grid2">
-        {cards.map((c) => (
-          <a class="card card-link" href="/zajimavosti/"><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
+      <div class="rody-cols">
+        {[[lineList.filter((l) => l.k < 12), 'Po otcovi', father], [lineList.filter((l) => l.k >= 12), 'Po mame', mother]].map(([list, side, parent]) => list.length > 0 && (
+          <div>
+            <h3>{side}{parent && <> · {parent.name}</>}</h3>
+            <div class="rod-grid">
+              {list.map((l) => (
+                <a class="card card-link rod-card" href={href.line(l.slug)}>
+                  <div class="rod-name"><RodArc color={l.color} /><span>{l.name}</span></div>
+                  {rodyText[l.k]?.remeslo && <p class="rod-trade">{rodyText[l.k].remeslo}</p>}
+                  <p class="rod-place">{rodyText[l.k]?.miesto || l.desc.split(/(?<=\.)\s/)[0]}</p>
+                </a>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
-      <p><a href="/zajimavosti/">Všechny zajímavosti →</a></p>
-    </>
+    </section>
+  )}
+
+  {config.maPribeh && (
+    <section id="historia" class="historia">
+      <div class="wrap">
+        <div class="historia-text">
+          <p class="kicker">{config.pribeh?.menu || 'História rodiny'}</p>
+          <h2>{config.pribeh?.nadpis_na_uvodu || pribeh.title}</h2>
+          {config.pribeh?.perex ? <p>{config.pribeh.perex}</p> : pribeh.lead && <p>{String(pribeh.lead).split(/\n\s*\n/)[0]}</p>}
+          {photo && (
+            <figure>
+              <a href="/pribehy/"><img src={`/img/${photo}.jpg`} alt={uvod.foto_popis || ''} loading="lazy" /></a>
+              {uvod.foto_popis && <figcaption>{uvod.foto_popis}</figcaption>}
+            </figure>
+          )}
+          <a class="more" href="/pribehy/">{config.pribeh?.tlacitko || 'Čítať celú históriu'} →</a>
+        </div>
+        {chapters.length > 0 && (
+          <ol class="chapters">
+            {chapters.map((ch) => (
+              <li>
+                <span class="yrs">{ch.years}</span>
+                <div><a href={`/pribehy/#${ch.slug}`} lang="cs">{ch.title}</a>{ch.rod && <span class="rod">{ch.rod}</span>}</div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </section>
   )}
 
   {site.places.length > 0 && (
-    <>
-      <h2>Kde žili naši předci</h2>
-      <FamilyMap height="420px" compact />
-      <p><a href="/mapa/">Celá mapa se jmény a filtrem rodů →</a></p>
-    </>
+    <section id="mapa" class="wrap map-sec">
+      <div class="map-text">
+        <p class="kicker">Mapa</p>
+        <h2>Kde žili naši predkovia</h2>
+        <p>Každá guľôčka je jedna obec a jeden rod – farba podľa rodu, veľkosť podľa počtu predkov. Priehľadná guľôčka s prerušovaným okrajom je len hypotéza.</p>
+        <ul class="legend">
+          {lineList.map((l) => <li><span class="dot" style={`background:${l.color}`}></span>{l.name}</li>)}
+        </ul>
+        <a class="more" href="/mapa/">Celá mapa s menami a filtrom rodov →</a>
+      </div>
+      <div class="map-box"><FamilyMap height="clamp(440px, 60vh, 560px)" compact /></div>
+    </section>
   )}
 
-  {lineList.length > 0 && (
-    <>
-      <h2>{linesTitle(lineList.length)}</h2>
-      <div class="grid2">
-        {lineList.map((l) => (
-          <a class="card line-card card-link" style={`--c:${l.color}`} href={href.line(l.slug)}>
-            <h3>{l.name}</h3>
-            <p class="small muted">{l.desc}</p>
+  {stories.length > 0 && (
+    <section id="zaujimavosti" class="wrap stories-sec">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Zaujímavosti</p>
+          <h2>Čo nás pri hľadaní prekvapilo</h2>
+        </div>
+        <a class="more" href="/zajimavosti/">Všetky zaujímavosti →</a>
+      </div>
+      <div class="cards">
+        {stories.map((s) => (
+          <a class="card card-link story" href={s.url}>
+            {s.line && <span class="rod"><span class="dot" style={`background:${s.line.color}`}></span>{s.line.name}</span>}
+            <span class="ttl">{s.nadpis}</span>
+            {s.text && <span class="txt">{s.text}</span>}
+            <span class="go">Čítať →</span>
           </a>
         ))}
       </div>
-    </>
+    </section>
   )}
 
-  <h2>Rodokmen</h2>
-  <div class="fan-preview"><a class="cover" href="/vejir/" aria-label="Otevřít vějíř předků přes celou obrazovku"></a><Fragment set:html={fan} /></div>
-  <p><a class="btn" href="/vejir/">Otevřít vějíř předků přes celou obrazovku →</a> <a href="/predci/" style="margin-left:1rem">nebo seznam všech předků</a></p>
+  <section id="hladame" class="dark-sec">
+    <div class="wrap">
+      <div class="dark-text">
+        <p class="kicker">Čo ešte hľadáme</p>
+        <h2>Viete viac? Pomôžte nám doplniť sivé polia.</h2>
+        <p>Otvorené otázky a hypotézy. Ak o niečom z toho viete z rodinnej pamäte alebo dokumentov, ozvite sa{config.kontakt?.email ? <> na <a href={`mailto:${config.kontakt.email}`}>{config.kontakt.email}</a></> : ' autorovi rodokmeňa'}.</p>
+        <a class="btn btn-light" href="/hledame/">Všetky otvorené otázky →</a>
+      </div>
+      {questions.length > 0 && (
+        <ol class="q-list">
+          {questions.map((q) => (
+            <li><span class="n">{q.n}</span><div><span class="t">{q.title}</span><span class="m">{q.meta}</span></div></li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
 </Base>

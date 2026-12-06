@@ -1,30 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
-import PersonLink from '../components/PersonLink.astro';
-import { people, lineByK, genName, statusClass } from '../lib/data.js';
+import PageHead from '../components/PageHead.astro';
+import { people, lineByK, genName, statusClass, href, personFill } from '../lib/data.js';
 const list = Object.values(people).sort((a, b) => a.k - b.k);
 const gens = [...new Set(list.map((p) => p.gen))];
 ---
-<Base title="Předci">
-  <h1>Všichni předci</h1>
-  <p class="lead">Po generacích, v pořadí podle Kekulého čísla (otec má číslo 2n, matka 2n + 1). U každé generace vidíte, kolik předků z možného počtu už známe – ty ostatní teprve hledáme. Podívejte se, <a href="/hledame/">co ještě hledáme</a>, třeba víte víc.</p>
-  {gens.map((g) => (
-    <>
-      <h2>{genName(g)} <span class="muted small">({list.filter((p) => p.gen === g).length} z {2 ** g})</span></h2>
-      <div class="table-box"><table>
-        <thead><tr><th>#</th><th>Jméno</th><th>Vztah</th><th>Rod</th><th>Stav</th></tr></thead>
-        <tbody>
-          {list.filter((p) => p.gen === g).map((p) => (
-            <tr>
-              <td class="small muted">{p.k}</td>
-              <td><PersonLink slug={p.slug} /></td>
-              <td class="small">{p.rel}</td>
-              <td class="small">{p.line && lineByK[p.line] && <><span class="dot" style={`display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:${lineByK[p.line].color};margin-right:.3rem`}></span>{lineByK[p.line].name}</>}</td>
-              <td><span class={`chip ${statusClass(p.st)}`}>{p.status}</span></td>
-            </tr>
+<Base title="Predkovia">
+  <PageHead kicker="Predkovia" title="Všetci predkovia">
+    Po generáciách, v poradí podľa Kekuléovho čísla (otec má číslo 2n, matka 2n + 1). Pri každej generácii vidíte, koľko predkov z možného počtu už poznáme – ostatných ešte len hľadáme. Pozrite sa, <a href="/hledame/">čo ešte hľadáme</a>, možno viete viac.
+  </PageHead>
+  {gens.map((g) => {
+    const ps = list.filter((p) => p.gen === g);
+    return (
+      <section class="stack">
+        <div class="gen-head">
+          <h2>{genName(g)}</h2>
+          <span class="cov" aria-hidden="true"><i style={`width:${Math.max(2, Math.round((ps.length / 2 ** g) * 100))}%`}></i></span>
+          <span class="cov-text">{ps.length} z {2 ** g}</span>
+        </div>
+        <ul class="people-list">
+          {ps.map((p) => (
+            <li><a href={href.person(p.slug)} class={p.st}>
+              <span class="sw" style={`background:${personFill(p)}`}></span>
+              <span><span class="nm">{p.name}</span> <span class="muted small">{p.years}</span></span>
+              <span class="sub">#{p.k}{p.line && lineByK[p.line] && ` · ${lineByK[p.line].name}`} · <span class={`st-txt ${statusClass(p.st)}`}>{p.status}</span></span>
+            </a></li>
           ))}
-        </tbody>
-      </table></div>
-    </>
-  ))}
+        </ul>
+      </section>
+    );
+  })}
 </Base>

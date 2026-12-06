@@ -1,28 +1,43 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { docs, config, lineByK, href } from '../../lib/data.js';
-import { Content, frontmatter } from '../../generated/pribeh.md';
+import { Content, frontmatter, getHeadings } from '../../generated/pribeh.md';
 const line = lineByK[config.pribeh?.rod ?? 8];
+const toc = getHeadings().filter((h) => h.depth === 2).map((h) => {
+  const m = h.text.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  return { slug: h.slug, title: m ? m[1] : h.text, years: m ? m[2] : '' };
+});
 ---
 <Base title={frontmatter.title}>
-  <p class="crumbs">{line && <><a href={href.line(line.slug)}>rod {line.name}</a> · </>}<a href="/zajimavosti/">další zajímavosti</a></p>
-  <h1>{frontmatter.title}</h1>
-  {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
-  <div class="prose"><Content /></div>
+  <p class="crumbs">{line && <><a href={href.line(line.slug)}>rod {line.name}</a> · </>}<a href="/zajimavosti/">ďalšie zaujímavosti</a></p>
+  <div class="page-head">
+    <p class="kicker">{config.pribeh?.menu || 'Príbeh rodu'}</p>
+    <h1>{config.pribeh?.nadpis_na_uvodu || frontmatter.title}</h1>
+  </div>
+  {frontmatter.lead && <div class="stack">{String(frontmatter.lead).split(/\n\s*\n/).map((t) => <p class="lead">{t}</p>)}</div>}
+  <div class="article-layout">
+    <div class="prose" lang="cs"><Content /></div>
+    {toc.length > 1 && (
+      <nav class="toc" aria-label="Kapitoly">
+        <p class="label">Kapitoly</p>
+        <ol>{toc.map((t) => <li><a href={`#${t.slug}`} lang="cs">{t.title}{t.years && <span class="y" lang="cs">{t.years}</span>}</a></li>)}</ol>
+      </nav>
+    )}
+  </div>
 
   <div class="next-step">
-    <p><strong>Chcete víc?</strong> Další objevy z rodokmenu najdete v zajímavostech.</p>
-    <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
+    <p><strong>Chcete viac?</strong> Ďalšie objavy z rodokmeňa nájdete v zaujímavostiach.</p>
+    <div class="btns"><a class="btn" href="/zajimavosti/">Zaujímavosti z rodokmeňa →</a></div>
   </div>
 
   {docs.length > 0 && (
-    <>
+    <section class="sec">
       <h2>Rodinné dokumenty a fotografie</h2>
       <div class="docs">
         {docs.map((d) => (
           <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>
         ))}
       </div>
-    </>
+    </section>
   )}
 </Base>

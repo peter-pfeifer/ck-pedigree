@@ -8,7 +8,7 @@
 
 ## Pred zverejnením webu prejdi s používateľom
 `python3 -I tools/kontrola.py` hlási `CITLIVÉ` pri textoch z posledných ~100 rokov (samovražda, choroba, rozvod, dlhy,
-nemanželské dieťa…), ktoré idú na web – v poznámkach osôb, v „Co hledáme“ (`ISSUES`), pri bočných príbuzných,
+nemanželské dieťa…), ktoré idú na web – v poznámkach osôb, v „Čo hľadáme“ (`ISSUES`), pri bočných príbuzných,
 v zaujímavostiach a v príbehu.
 Čo používateľ na webe schváli, zapíš úryvkom do `web.json` → `citlive_schvaleno` (`web.md`).
 Údaje z rodinného stromu (GEDCOM) a od rodiny bývajú práve takéto – pre výskum áno, na web len so súhlasom.

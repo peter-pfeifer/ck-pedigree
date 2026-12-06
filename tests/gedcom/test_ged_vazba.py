@@ -146,7 +146,7 @@ def test_ged_id_vyd():
         d = projekt(True)
         path = os.path.join(d, "data", "osoby.py")
         text = open(path, encoding="utf-8").read()
-        open(path, "w", encoding="utf-8").write(text.replace("'provd. Nováková'", repr(fakt)))
+        open(path, "w", encoding="utf-8").write(text.replace("'vyd. Nováková'", repr(fakt)))
         r = spust(d, "ged_import.py", "dokumenty/strom.ged", "Petr Novák", "--ged-id")
         zhoda = r.stdout.split("NESEDÍ")[0]
         ok(f"--ged-id: Eva Dvořáková s „{fakt}“ = Eva Nováková v strome: {'áno' if zhody == 3 else 'nie'}",

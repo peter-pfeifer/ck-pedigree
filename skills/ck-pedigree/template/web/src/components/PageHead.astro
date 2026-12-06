@@ -1,0 +1,12 @@
+---
+// Hlavička podstránky: malý nadpis kapitálkami, veľký nadpis, úvodný odsek (slot) a vpravo čísla (slot „aside“).
+const { kicker, title } = Astro.props;
+---
+<div class="page-head-row">
+  <div class="page-head">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h1>{title}</h1>
+    {Astro.slots.has('default') && <p class="lead"><slot /></p>}
+  </div>
+  {Astro.slots.has('aside') && <div class="head-stats"><slot name="aside" /></div>}
+</div>

@@ -1,15 +1,15 @@
-# Správa repozitáře ck-pedigree
+# Správa repozitára ck-pedigree
 
-Vydání nové verze: zvedni číslo ve třech místech najednou – `.claude-plugin/plugin.json` (`version`),
-`skills/ck-pedigree/VERZE` (podle něj Claude u uživatele pozná, že má aktualizovat projekt) a README na dvou místech – nahoře „Aktuální verze: X.Y.Z (vydána D. M. RRRR)“ a v požadavcích
-„Stav k D. M. RRRR (verze X.Y.Z)“, vždy s číslem verze i datem vydání.
-Do `CHANGELOG.md` přidej nahoru sekci `## X.Y.Z – D. M. RRRR` (Nové / Opravy / Návody, krátké odrážky pro uživatele,
-čísla issues jako `#11`). Po commitu a pushi vytvoř tag a vydání na GitHubu s textem té sekce:
+Vydanie novej verzie: zvýš číslo na troch miestach naraz – `.claude-plugin/plugin.json` (`version`),
+`skills/ck-pedigree/VERZE` (podľa neho Claude u používateľa pozná, že má aktualizovať projekt) a README na dvoch miestach – hore „Aktuálna verzia: X.Y.Z (vydaná D. M. RRRR)“ a v časti o modeloch
+„Stav k D. M. RRRR (verzia X.Y.Z)“, vždy s číslom verzie aj dátumom vydania.
+Do `CHANGELOG.md` pridaj navrch sekciu `## X.Y.Z – D. M. RRRR` (Nové / Opravy / Návody, krátke odrážky pre používateľa,
+čísla issues ako `#11`). Po commite a pushi vytvor značku a vydanie na GitHube s textom tej sekcie:
 `awk '/^## X.Y.Z /{f=1;next} /^## /{f=0} f' CHANGELOG.md > /tmp/notes.md && gh release create vX.Y.Z --repo peter-pfeifer/ck-pedigree --target main --title "X.Y.Z" --notes-file /tmp/notes.md`.
 **Vždy s `--repo peter-pfeifer/ck-pedigree`** – repozitár má aj remote `upstream` a `gh` bez predvoleného repozitára
 siahne na pôvodný skill (29. 11. 2026 tak 0.13.0 najprv zlyhala s klamlivou hláškou o „workflow scope“).
-Mění-li se formát mezi `tools/` a `template/web/`, otestuj i aktualizaci projektu založeného předchozí verzí
-(`novy_projekt.py` na stejnou složku, `npm install`, `npm run data`, `npm run build`).
+Ak sa mení formát medzi `tools/` a `template/web/`, otestuj aj aktualizáciu projektu založeného predchádzajúcou verziou
+(`novy_projekt.py` na rovnaký priečinok, `npm install`, `npm run data`, `npm run build`).
 
 ## Vzťah k pôvodnému skillu rodokmen (upstream)
 - `origin` = peter-pfeifer/ck-pedigree (verejný), `upstream` = sarsonj/rodokmen-skill.

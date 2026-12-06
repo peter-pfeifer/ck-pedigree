@@ -164,14 +164,14 @@ try:
         return r.returncode, r.stdout + r.stderr
 
     kod, out = volno("novakovi")
-    check("--volno: obsazený název pozná (kód 1)", kod == 1 and "obsazen" in out, out)
+    check("--volno: obsazený název pozná (kód 1)", kod == 1 and "obsaden" in out, out)
     check("--volno: ptá se na *.název.workers.dev", any(d.endswith(".novakovi.workers.dev") for d in DOTAZY), DOTAZY)
     kod, out = volno("novakovi-holice")
-    check("--volno: volný název (kód 0)", kod == 0 and "voln" in out, out)
+    check("--volno: volný název (kód 0)", kod == 0 and "voľn" in out, out)
     kod, out = volno("novakovi", "rod-novaku")
     check("--volno: víc názvů – vypíše každý", "novakovi" in out and "rod-novaku" in out and kod == 0, out)
     kod, out = volno("Rod.Nováků")
-    check("--volno: neplatný název odmítne", kod == 2 and "nejde" in out, out)
+    check("--volno: neplatný název odmítne", kod == 2 and "nedá sa" in out, out)
     srv.shutdown()
     r = subprocess.run(["node", "scripts/nasadit_cloudflare.mjs", "--zkouska"], cwd=web, capture_output=True, text=True, timeout=60)
     check("neznámý přepínač: skončí hned (kód 2), nic nenasazuje", r.returncode == 2 and "wrangler" not in r.stdout.lower(), r.stdout + r.stderr)

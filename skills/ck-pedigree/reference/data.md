@@ -20,14 +20,14 @@ Otec predka 22 je 44, matka 45; dieťa predka 45 je 22 (45 // 2). Muži majú p�
 ```python
 P = {
  8: dict(n="Jan Novák", y="1890–1944", st="doc",
-         f=["* 14. 2. 1890 Holice čp. 112", "kovář", "× 20. 6. 1919 Holice Josefa Pokorná", "† 1944 Holice"],
+         f=["* 14. 2. 1890 Holice čp. 112", "kováč", "× 20. 6. 1919 Holice Josefa Pokorná", "† 1944 Holice"],
          r=["holice_krest_jan_novak_1890", "holice_snatek_jan_novak_josefa_pokorna_1919"],
-         note="Proč nejistota / rozpor / odkud údaj"),
+         note="Prečo neistota / rozpor / odkiaľ údaj"),
  9: dict(n="Josefa Pokorná", y="* 1895", st="doc", f=[...], r=[...]),
  33: dict(n="otec neuvedený", st="unk", f=[], note="Nemanželský syn; otec v matrike nie je uvedený."),
 }
 ```
-- `n` meno (ženy rodným priezviskom), `y` roky pre prehľady (`"* 1895"`, `"1890–1944"`, `"asi 1720–1785"`, `"1680 – před 1740"`,
+- `n` meno (ženy rodným priezviskom), `y` roky pre prehľady (`"* 1895"`, `"1890–1944"`, `"asi 1720–1785"`, `"1680 – pred 1740"`,
   `"† 1940"` keď poznáme len úmrtie; nič nevieme → `""`).
 - `f` fakty: začínajú `*` (narodenie), `×` (sobáš), `†` (úmrtie) alebo sú voľný text (remeslo, bydlisko).
   Názvy obcí vo faktoch používa mapa (`mista.json` → `re`).
@@ -41,7 +41,7 @@ P = {
   namiesto čísla časť mena) – nástroj zachová zvyšok súboru a overí, že zápis existuje. `st` pozri `matriky.md`: `doc` prečítané v matrike, `prob` pravdepodobné,
   `fam` od rodiny (aj strom, ktorý si rodina vedie sama, napr. GEDCOM z jej MyHeritage), `mh` cudzí strom z internetu, `unk`.
 - **Pre web (ck-pedigree):** `souhrn="…"` – krátky text pre rodinu (2–5 viet: kto to bol, kde žil, čo je zaujímavé);
-  na stránke osoby je hore namiesto poznámky, poznámka ide do „Podrobnosti ze zápisů“. Pri nových zisteniach ho aktualizuj.
+  na stránke osoby je hore namiesto poznámky, poznámka ide do „Podrobnosti zo zápisov“. Pri nových zisteniach ho aktualizuj.
   `cz="…"` – česká podoba mena, keď je `n` v tvare zo zápisu (latinsky, nemecky: `n="Matthaeus Novack"`, `cz="Matouš
   Novák"`); `varianty=[…]` – ďalšie tvary mena v zápisoch (web ich ukáže, hľadanie a kontroly ich poznajú).
   `hore=["* 1850 Holice", "† 1900 Holice"]` – ručná oprava hornej časti stránky (inak ju vyberie `tools/vitalne.py`).
@@ -50,8 +50,8 @@ P = {
   údajov tými istými hodnotami ako `st`. `st` hovorí o osobe ako celku, `istota` o tom, čo presne je doložené – napr.
   krst doc, ale otec len prob. `otec`/`matka` = istota väzby dieťa → rodič (číta ju `kontrola_plus.py` a `uloha.py`).
   Doložený údaj neprenášaj na celú vetvu: doložený praprarodič za neistým spojením je stále neistý predok.
-- `LINES = {8: ("Novákové", "Kováři z Holic…"), …}` – len čísla 8–15; názov rodu = priezvisko v množnom čísle. Vyplň hneď, ako poznáš pradeda alebo prababku – bez LINES web neukáže rody a nepríde rada k príbehu.
-- `SIDE` – súrodenci a ďalší príbuzní: `dict(k=<číslo předka>, n="Josef Novák (1865–1920)", t="text", r=[klíče])`.
+- `LINES = {8: ("Novákovci", "Kováči z Holíc…"), …}` – len čísla 8–15; názov rodu = priezvisko v množnom čísle. Vyplň hneď, ako poznáš pradeda alebo prababku – bez LINES web neukáže rody a nepríde rada k príbehu.
+- `SIDE` – súrodenci a ďalší príbuzní: `dict(k=<číslo predka>, n="Josef Novák (1865–1920)", t="text", r=[kľúče])`.
   Nepovinne `id="s_marta"` (odkaz z `RODINY`), `sex="M"` alebo `"F"` (pohlavie v GEDCOM; inak sa odhadne z textu „syn/dcera/bratr/sestra“, alebo `U`),
   `cz`, `varianty` ako pri osobe (alternatívne mená v GEDCOM). Na webe sa `id` a `sex` neukazujú.
 - `RODINY` – (nepovinné, ck-pedigree) rodiny, ktoré z čísel osôb nevyplynú; len pre export do GEDCOM:
@@ -59,16 +59,17 @@ P = {
   `husb`, `wife` a `deti` sú čísla osôb z `P` alebo `id` zo `SIDE`; `rozvod=True` pridá rozvod (`DIV`), `misto` je miesto sobáša.
   Rodina s dvojicou, ktorá už rodinu má (napr. 2 × 3), sa nezdvojí, len sa do nej doplnia deti. `kontrola.py` hlási chybou
   neznáme číslo osoby, neznáme `id` a duplicitné `id` v `SIDE`, `sex` mimo M/F upozorní.
-- `ISSUES` – dvojice `("Otázka", "Vyřešeno: … / Hypotéza: … / Otevřené: …")` → stránka „Co hledáme“ (vyriešené sa skryjú).
+- `ISSUES` – dvojice `("Otázka", "Vyriešené: … / Hypotéza: … / Otvorené: …")` → stránka „Čo hľadáme“ (vyriešené sa skryjú;
+  staršie české „Vyřešeno:“ tiež). Odpoveď „Priorita 1: …“ (2, 3) dá otázku aj na úvodnú stránku.
   Ide na web – nepíš sem citlivé veci (príčiny úmrtia, rodinné spory) bez súhlasu.
-- `HYPOTEZY` – `dict(rod=8, nadpis="…", text="…", polozky=[("jméno", "text")], zaznamy=[klíče])` → stránka rodu.
+- `HYPOTEZY` – `dict(rod=8, nadpis="…", text="…", polozky=[("meno", "text")], zaznamy=[kľúče])` → stránka rodu.
 - `SAME = {350: 140}` – predok, ktorý je v rodokmeni dvakrát (alias → hlavné číslo; alias v `P` môže mať `f=["TÁ ISTÁ OSOBA ako 140"]` (staršie `"TÁŽ OSOBA jako 140"`)).
 
 ## `zaznamy.json` – zápisy
 ```json
 [{"klic": "holice_krest_jan_novak_1890", "svazek": "1a0b2337", "snimek": 57, "druh": "N",
-  "datum": "14. 2. 1890", "nazev": "Křest Jana Nováka",
-  "shrnuti": "Jan, syn Václava Nováka, kováře v Holicích čp. 112, a Barbory roz. Malé z Ostřetína.",
+  "datum": "14. 2. 1890", "nazev": "Krst Jana Nováka",
+  "shrnuti": "Jan, syn Václava Nováka, kováča v Holiciach čp. 112, a Barbory rod. Malej z Ostřetína.",
   "odkaz": "https://aron.vychodoceskearchivy.cz/apu/…/dao/…/file/…"}]
 ```
 - `klic`: malé písmená bez diakritiky, `obec_druh_kdo_rok` (druh: krest, snatek, umrti, index, scitani…). Je to aj názov obrázka.
@@ -112,9 +113,9 @@ Obrázok ulož cez `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `vy
 Pozri `web.md`.
 
 ## Markdown poznámky
-- `research_log.md` – tabuľka `| # | datum | zdroj | rozsah | hledáno | výsledek | citace |`, nové riadky na koniec, aj negatívne.
-  Web ju zobrazuje ako „Výzkumný deník“.
-- `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
+- `research_log.md` – tabuľka `| # | dátum | zdroj | rozsah | hľadané | výsledok | citácia |`, nové riadky na koniec, aj negatívne.
+  Web ju zobrazuje ako „Výskumný denník“.
+- `zajimavosti.md` – `## Nadpis` + text, odkazy `[Meno](/osoba/<slug>/)`.
 - `pribeh.md` – „Príbeh <hlavného rodu>“: frontmatter `title`, `lead` + kapitoly `##`; keď súbor neexistuje,
   položka menu sa skryje. Ako písať: `pribehy.md`.
 - Poznámky pre Clauda v markdowne píš ako `<!-- … -->` – na web nejdú.

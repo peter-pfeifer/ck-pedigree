@@ -1,19 +1,21 @@
 {
  "nazev": "",
  "popis": "",
- "zapati": "Dohledáno v digitalizovaných matrikách státních oblastních archivů",
+ "zapati": "Vytvorené pomocou ck-pedigree z rodinných dokumentov a digitalizovaných matrík štátnych archívov",
  "kontakt": {"jmeno": "", "email": ""},
  "prihlaseni": {
-  "uvod": "Tenhle web je jen pro rodinu a příbuzné.",
+  "uvod": "Tento web je len pre rodinu a príbuzných.",
   "otazka": "",
   "odpoved": ""
  },
  "uvod": {
+  "nadtitul": "",
   "nadpis": "",
   "odstavce": [],
   "foto": "",
   "foto_popis": ""
  },
- "pribeh": {"menu": "", "rod": 8, "tlacitko": ""},
+ "pribeh": {"menu": "", "rod": 8, "tlacitko": "", "nadpis_na_uvodu": "", "perex": ""},
+ "rody": {},
  "zajimavosti_na_uvodu": []
 }

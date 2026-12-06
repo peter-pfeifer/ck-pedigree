@@ -1,7 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 ---
-<Base title="Nenalezeno">
-  <h1>Tahle stránka v rodokmenu není</h1>
-  <p><a href="/">Zpět na úvod</a> nebo <a href="/hledat/">hledat</a>.</p>
+<Base title="Nenájdené">
+  <PageHead kicker="Chyba 404" title="Táto stránka v rodokmeni nie je">
+    Možno sa medzitým zmenila jej adresa. Skúste ju nájsť cez hľadanie alebo začnite od úvodu.
+  </PageHead>
+  <div class="btns"><a class="btn" href="/">Späť na úvod</a> <a class="btn btn-outline" href="/hledat/">Hľadať</a></div>
 </Base>

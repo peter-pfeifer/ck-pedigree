@@ -1,15 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Content } from '../generated/zajimavosti.md';
+import PageHead from '../components/PageHead.astro';
+import { Content, getHeadings } from '../generated/zajimavosti.md';
 import { lines, linesTitle } from '../lib/data.js';
+const toc = getHeadings().filter((h) => h.depth === 2);
 ---
-<Base title="Zajímavosti">
-  <h1>Zajímavosti z rodokmenu</h1>
-  <p class="lead">Co nás při hledání nejvíc překvapilo – nejstarší předek, spojené větve, řemesla a osudy.</p>
-  <div class="prose"><Content /></div>
+<Base title="Zaujímavosti">
+  <PageHead kicker="Zaujímavosti" title="Čo nás pri hľadaní prekvapilo">
+    Najstarší predok, spojené vetvy, remeslá a osudy – objavy z matrík, ktoré stoja za prečítanie.
+  </PageHead>
+  <div class="article-layout">
+    <div class="prose"><Content /></div>
+    {toc.length > 1 && (
+      <nav class="toc" aria-label="Obsah">
+        <p class="label">Obsah</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+  </div>
 
   <div class="next-step">
-    <p><strong>Ponořte se hlouběji:</strong> projděte si jednotlivé rody, podívejte se na mapě, kde předci žili, nebo najděte kohokoli ve vějíři všech předků.</p>
-    <p><a class="btn" href="/rody/">{linesTitle(Object.keys(lines).length)} →</a> <a class="btn" href="/mapa/">Mapa →</a> <a class="btn" href="/vejir/">Vějíř předků →</a></p>
+    <p><strong>Ponorte sa hlbšie:</strong> prejdite si jednotlivé rody, pozrite sa na mape, kde predkovia žili, alebo nájdite hocikoho vo vejári všetkých predkov.</p>
+    <div class="btns"><a class="btn" href="/rody/">{linesTitle(Object.keys(lines).length)} →</a> <a class="btn btn-outline" href="/mapa/">Mapa →</a> <a class="btn btn-outline" href="/vejir/">Vejár predkov →</a></div>
   </div>
 </Base>

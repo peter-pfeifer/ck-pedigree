@@ -81,7 +81,7 @@ try:
         return r.returncode, r.stdout + r.stderr
 
     kod, out = overit("/brana")
-    check("rodinná brána: v pořádku (kód 0)", kod == 0 and "rodinnou otázku" in out, out)
+    check("rodinná brána: v pořádku (kód 0)", kod == 0 and "rodinnú otázku" in out, out)
 
     for cesta in ("/netlify", "/netlify401"):
         kod, out = overit(cesta)
@@ -90,29 +90,29 @@ try:
               "sso_login" in out and "Visitor access" in out, out)
 
     kod, out = overit("/verejny")
-    check("brána v projektu, ale web veřejný: chyba", kod == 1 and "bez rodinné otázky" in out, out)
+    check("brána v projektu, ale web veřejný: chyba", kod == 1 and "bez rodinnej otázky" in out, out)
 
     kod, out = overit("/verejny", brana=False)
-    check("web bez přihlášení (bez otázky v nastavení): jen informace, kód 0", kod == 0 and "bez přihlášení" in out, out)
+    check("web bez přihlášení (bez otázky v nastavení): jen informace, kód 0", kod == 0 and "bez prihlásenia" in out, out)
 
     kod, out = overit("/neni")
     check("nečekaná odpověď (404): chyba s kódem odpovědi", kod == 1 and "404" in out, out)
 
     kod, out = overit("/verejny", cloudflare="false")
-    check("Cloudflare: brána v projektu, ale web veřejný: chyba", kod == 1 and "bez rodinné otázky" in out, out)
+    check("Cloudflare: brána v projektu, ale web veřejný: chyba", kod == 1 and "bez rodinnej otázky" in out, out)
 
     kod, out = overit("/verejny", cloudflare="true")
-    check("Cloudflare: otevřený web – jen informace, kód 0", kod == 0 and "bez přihlášení" in out, out)
+    check("Cloudflare: otevřený web – jen informace, kód 0", kod == 0 and "bez prihlásenia" in out, out)
 
     kod, out = overit("/cf429", cloudflare="false")
     check("Cloudflare 429: vysvětlí denní limit", kod == 1 and "limit" in out, out)
 
     kod, out = overit("/cfvyzva", cloudflare="false")
-    check("ověřovací stránka Cloudflare: vysvětlí, že to není brána", kod == 1 and "ověřovací" in out, out)
+    check("ověřovací stránka Cloudflare: vysvětlí, že to není brána", kod == 1 and "overovaciu" in out, out)
 
     # bez --url a bez .netlify/state.json: nic neověří, ale nasazení nezastaví
     r = subprocess.run(["node", "scripts/overit.mjs"], cwd=web, capture_output=True, text=True, timeout=60)
-    check("bez propojení s Netlify: jen upozornění, kód 0", r.returncode == 0 and "anonymním okně" in r.stdout,
+    check("bez propojení s Netlify: jen upozornění, kód 0", r.returncode == 0 and "anonymnom okne" in r.stdout,
           r.stdout + r.stderr)
 finally:
     s.shutdown()

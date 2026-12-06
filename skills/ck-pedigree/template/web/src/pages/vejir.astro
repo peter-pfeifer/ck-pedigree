@@ -1,27 +1,100 @@
 ---
+// Vejár predkov podľa návrhu (obrazovka „Vejár“): vľavo rody a pokrytie generácií, v strede vejár (približovanie,
+// posúvanie, hľadanie), vpravo vybraný predok. Kliknutie predka vyberie, druhé kliknutie otvorí jeho stránku.
+// Odkaz /vejir/?osoba=<slug> predka rovno vyberie a priblíži.
 import Base from '../layouts/Base.astro';
 import fan from '../generated/fan.svg?raw';
-import { people } from '../lib/data.js';
-const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) => p.name))].sort((a, b) => a.localeCompare(b, 'cs'));
+import { people, href, lines, lineByK, personFill, parseEvent, statusClass, tint, EMPTY_COL } from '../lib/data.js';
+
+const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
+const all = Object.values(people);
+const older = all.filter((p) => p.k >= 2048).sort((a, b) => a.k - b.k);
+const names = [...new Set(all.filter((p) => p.k > 1).map((p) => p.name))].sort((a, b) => a.localeCompare(b, 'sk'));
+const maxGen = Math.max(...all.map((p) => p.gen));
+const coverage = Array.from({ length: maxGen + 1 }, (_, g) => {
+  const n = all.filter((p) => p.gen === g).length;
+  return { g, n, of: 2 ** g, pct: Math.max(2, Math.round((n / 2 ** g) * 100)) };
+});
+// údaje pre panel „Vybraný predok“ (vypĺňa ho skript bez ďalšieho sťahovania)
+const sel = Object.fromEntries(all.map((p) => [p.slug, {
+  n: p.name, y: p.years, r: p.rel, l: p.line ?? null, s: p.st, t: p.status, c: personFill(p),
+  e: p.top.map(parseEvent).filter(Boolean).map((e) => [e.sym, [e.date, e.place].filter(Boolean).join(' · ')]),
+  p: p.path.filter((s) => people[s]),
+}]));
+const lineInfo = Object.fromEntries(lineList.map((l) => [l.k, { n: l.name, c: l.color, t: tint(l.color), u: href.line(l.slug) }]));
+const stClass = Object.fromEntries(['doc', 'prob', 'fam', 'mh', 'unk'].map((s) => [s, statusClass(s)]));
+const payload = JSON.stringify({ sel, lines: lineInfo, st: stClass }).replace(/</g, '\\u003c');
 ---
-<Base title="Vějíř předků" full>
-  <div class="fan-bar">
-    <strong>Vějíř předků</strong>
-    <form class="fan-search" autocomplete="off">
-      <input list="fan-names" placeholder="Najít předka…" aria-label="Najít předka" />
+<Base title="Vejár predkov" layout="full">
+  <div class="fan-toolbar">
+    <h1>Vejár predkov</h1>
+    <form class="search-pill fan-search" role="search" autocomplete="off">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B5A48" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <label for="q-fan" class="sr-only">Nájsť predka vo vejári</label>
+      <input id="q-fan" type="search" list="fan-names" placeholder="Nájsť predka…" />
       <datalist id="fan-names">{names.map((n) => <option value={n} />)}</datalist>
-      <button type="submit">Najít</button>
+      <button type="submit">Nájsť</button>
     </form>
-    <span class="fan-btns">
-      <button type="button" data-z="1.5" aria-label="Přiblížit">+</button>
-      <button type="button" data-z="0.667" aria-label="Oddálit">−</button>
-      <button type="button" data-z="0">Celý</button>
-    </span>
-    <span class="small muted fan-hint">Kolečkem myši přibližujte, tažením posouvejte, klepnutím na jméno otevřete stránku.</span>
+    <div class="zoom-group" role="group" aria-label="Priblíženie">
+      <button type="button" data-z="1.5" aria-label="Priblížiť">+</button>
+      <button type="button" data-z="0.667" aria-label="Oddialiť">−</button>
+      <button type="button" data-z="0" class="txt">Celý vejár</button>
+    </div>
+    <p class="fan-msg" role="status" hidden></p>
+    <p class="fan-hint">Kolieskom približujte, ťahaním posúvajte, kliknutím vyberte predka.</p>
   </div>
-  <div class="fan-stage" set:html={fan} />
+
+  <div class="fan-layout">
+    <aside class="fan-left" aria-label="Rody a pokrytie">
+      <div class="stack-sm">
+        <h2 class="label">Rody</h2>
+        <ul class="rod-list">
+          {lineList.map((l) => (
+            <li><a href={href.line(l.slug)}><span class="sq" style={`background:${l.color}`}></span><span class="nm">{l.name}</span><span class="side">{l.k < 12 ? 'otec' : 'mama'}</span></a></li>
+          ))}
+          <li><span class="unk"><span class="sq" style={`background:${EMPTY_COL};box-shadow:inset 0 0 0 1px #D9CDB8`}></span>ešte nepoznáme</span></li>
+        </ul>
+      </div>
+      <div class="stack-sm">
+        <h2 class="label">Poznáme po generáciách</h2>
+        <ul class="cov-list">
+          {coverage.map((c) => (
+            <li><span class="g">{c.g}</span><span class="bar"><i style={`width:${c.pct}%`}></i></span><span class="v">{c.n} z {c.of}</span></li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+
+    <section class="fan-center" aria-label="Vejár">
+      <div class="fan-stage" data-pagefind-ignore>
+        <Fragment set:html={fan} />
+        <div class="fan-pick" hidden><span class="nm"></span><a class="btn" href="/">Otvoriť →</a></div>
+      </div>
+    </section>
+
+    <aside class="fan-right" aria-label="Vybraný predok">
+      <p class="label">Vybraný predok</p>
+      <p class="sel-empty muted">Kliknite vo vejári na predka – tu sa ukáže, kto to bol, kedy žil a ako sa k nemu línia dostane.</p>
+      <div class="sel-body stack" hidden aria-live="polite">
+        <div class="stack-sm"><h2 class="sel-name"></h2><p class="sel-sub"></p></div>
+        <div class="chips sel-chips"></div>
+        <dl class="sel-ev"></dl>
+        <div class="stack-sm"><p class="label">Priama línia</p><ol class="sel-path"></ol></div>
+      </div>
+      <a class="btn sel-open" href="/" hidden>Otvoriť stránku predka →</a>
+    </aside>
+  </div>
+
+  {older.length > 0 && (
+    <p class="fan-older">Starší predkovia mimo vejára (ten má 11 generácií): {older.map((p, i) => (<>{i > 0 && ', '}<a href={href.person(p.slug)}>{p.name}{p.years ? ` (${p.years})` : ''}</a></>))}.</p>
+  )}
+  <script type="application/json" id="fan-data" set:html={payload}></script>
 
   <script>
+    type Sel = { n: string; y: string; r: string; l: number | null; s: string; t: string; c: string; e: [string, string][]; p: string[] };
+    const data = JSON.parse(document.getElementById('fan-data')!.textContent!) as {
+      sel: Record<string, Sel>; lines: Record<string, { n: string; c: string; t: string; u: string }>; st: Record<string, string>;
+    };
     const stage = document.querySelector<HTMLElement>('.fan-stage')!;
     const svg = stage.querySelector('svg')!;
     const full = svg.viewBox.baseVal;
@@ -55,7 +128,7 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
     // drag to pan (mouse + one finger), pinch to zoom (two fingers)
     const pts = new Map<number, { x: number; y: number }>();
     let moved = 0, pinch = 0;
-    stage.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; });
+    stage.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.fan-pick')) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; });
     stage.addEventListener('pointermove', (e) => {
       const prev = pts.get(e.pointerId);
       if (!prev) return;
@@ -77,24 +150,105 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
     stage.addEventListener('pointercancel', up);
     stage.addEventListener('click', (e) => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-    document.querySelectorAll<HTMLButtonElement>('.fan-btns button').forEach((b) =>
+    document.querySelectorAll<HTMLButtonElement>('.zoom-group button').forEach((b) =>
       b.addEventListener('click', () => { const z = Number(b.dataset.z); if (z) zoomAt(z); else { vb = { ...home }; apply(); } })
     );
 
-    // search: zoom to the ancestor's segment and highlight it
+    // ── výber predka ───────────────────────────────────────────
+    const links = [...svg.querySelectorAll<SVGAElement>('.fan-links a')];
+    const slugOf = (a: Element) => (a.getAttribute('href') ?? '').match(/\/osoba\/([^/]+)\//)?.[1] ?? '';
+    const personUrl = (s: string) => `/osoba/${s}/`;
+    const el = <T extends HTMLElement>(tag: string, cls?: string, text?: string) => {
+      const x = document.createElement(tag) as T;
+      if (cls) x.className = cls;
+      if (text) x.textContent = text;
+      return x;
+    };
+    const dot = (color: string) => { const d = el('span', 'dot'); d.style.background = color; return d; };
+    const panelEmpty = document.querySelector<HTMLElement>('.sel-empty')!;
+    const panel = document.querySelector<HTMLElement>('.sel-body')!;
+    const openBtn = document.querySelector<HTMLAnchorElement>('.sel-open')!;
+    const pick = document.querySelector<HTMLElement>('.fan-pick')!;
+    let current = '';
+
+    const select = (slug: string) => {
+      const p = data.sel[slug];
+      if (!p) return;
+      current = slug;
+      links.forEach((a) => a.classList.toggle('sel', slugOf(a) === slug));
+      panelEmpty.hidden = true;
+      panel.hidden = false;
+      openBtn.hidden = false;
+      openBtn.href = personUrl(slug);
+      panel.querySelector('.sel-name')!.textContent = p.n;
+      panel.querySelector('.sel-sub')!.textContent = [p.y, p.r].filter(Boolean).join(' · ');
+      const chips = panel.querySelector('.sel-chips')!;
+      chips.replaceChildren();
+      const line = p.l != null ? data.lines[p.l] : null;
+      if (line) {
+        const c = el<HTMLAnchorElement>('a', 'chip');
+        c.href = line.u; c.style.background = line.t;
+        c.append(dot(line.c), line.n);
+        chips.append(c);
+      }
+      chips.append(el('span', `chip ${data.st[p.s] ?? 'st-unk'}`, p.t));
+      const dl = panel.querySelector('.sel-ev')!;
+      dl.replaceChildren();
+      for (const [sym, text] of p.e) { dl.append(el('dt', '', sym), el('dd', '', text)); }
+      dl.toggleAttribute('hidden', !p.e.length);
+      const ol = panel.querySelector('.sel-path')!;
+      ol.replaceChildren();
+      [...p.p].reverse().forEach((s, i, arr) => {
+        const q = data.sel[s];
+        if (!q) return;
+        const li = el('li');
+        const a = el<HTMLAnchorElement>('a');
+        a.href = personUrl(s);
+        a.append(i === arr.length - 1 ? q.n : q.n.split(' ')[0], ' ', el('span', 'y', q.y));
+        li.append(dot(q.c), a);
+        ol.append(li);
+      });
+      pick.hidden = false;
+      pick.querySelector('.nm')!.textContent = `${p.n}${p.y ? ` · ${p.y}` : ''}`;
+      pick.querySelector<HTMLAnchorElement>('a')!.href = personUrl(slug);
+      const u = new URL(location.href);
+      u.searchParams.set('osoba', slug);
+      history.replaceState(null, '', u);
+    };
+    const focusOn = (a: SVGAElement, factor = 7) => {
+      const bb = (a.lastElementChild as SVGGraphicsElement).getBBox();
+      const w = Math.max(bb.width, bb.height) * factor;
+      vb = { x: bb.x + bb.width / 2 - w / 2, y: bb.y + bb.height / 2 - w / 2, w, h: w };
+      apply();
+    };
+    links.forEach((a) => a.addEventListener('click', (e) => {
+      const s = slugOf(a);
+      if (!s || s === current) return;   // druhé kliknutie na vybraného predka otvorí jeho stránku
+      e.preventDefault();
+      select(s);
+    }));
+
+    // hľadanie: priblíži pole predka, zvýrazní všetky zhody a prvú vyberie
+    const msg = document.querySelector<HTMLElement>('.fan-msg')!;
     const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     document.querySelector('.fan-search')!.addEventListener('submit', (e) => {
       e.preventDefault();
       const q = norm((e.currentTarget as HTMLFormElement).querySelector('input')!.value.trim());
+      links.forEach((a) => a.classList.remove('hit'));
+      msg.hidden = true;
       if (!q) return;
-      svg.querySelectorAll('.fan-links a.hit').forEach((a) => a.classList.remove('hit'));
-      const hits = [...svg.querySelectorAll<SVGAElement>('.fan-links a')].filter((a) => norm(a.querySelector('title')?.textContent ?? '').includes(q));
-      if (!hits.length) return;
+      const hits = links.filter((a) => norm(a.querySelector('title')?.textContent ?? '').includes(q));
+      if (!hits.length) { msg.textContent = 'Vo vejári sa taký predok nenašiel.'; msg.hidden = false; return; }
       hits.forEach((a) => a.classList.add('hit'));
-      const bb = (hits[0].lastElementChild as SVGGraphicsElement).getBBox();
-      const w = Math.max(bb.width, bb.height) * 7;
-      vb = { x: bb.x + bb.width / 2 - w / 2, y: bb.y + bb.height / 2 - w / 2, w, h: w };
-      apply();
+      select(slugOf(hits[0]));
+      focusOn(hits[0]);
     });
+
+    const start = new URLSearchParams(location.search).get('osoba');
+    if (start && data.sel[start]) {
+      select(start);
+      const a = links.find((x) => slugOf(x) === start);
+      if (a && start !== links.map(slugOf)[0]) focusOn(a, 9);
+    }
   </script>
 </Base>

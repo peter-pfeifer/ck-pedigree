@@ -1,8 +1,8 @@
-// Přihlašovací brána pro Cloudflare (Worker se statickými soubory). Soubor cloudflare/worker.js z této šablony
-// vyrábí tools/export_web.py – ručně neupravovat. Odpověď na rodinnou otázku tu není, jen její otisk (SHA-256),
-// který přihlašovací stránka uloží do cookie. wrangler.jsonc má run_worker_first: true, takže brána stojí
-// před každým souborem webu (bez toho by Cloudflare vydával stránky a obrázky mimo bránu).
-const HASHES = {{HASHES}};   // otisky prijatých odpovedí (odpoveď môže byť zoznam)
+// Prihlasovacia brána pre Cloudflare (Worker so statickými súbormi). Súbor cloudflare/worker.js z tejto šablóny
+// vyrába tools/export_web.py – ručne neupravovať. Odpoveď na rodinnú otázku tu nie je, len jej odtlačok (SHA-256),
+// ktorý prihlasovacia stránka uloží do cookie. wrangler.jsonc má run_worker_first: true, takže brána stojí
+// pred každým súborom webu (bez toho by Cloudflare vydával stránky a obrázky mimo bránu).
+const HASHES = {{HASHES}};   // odtlačky prijatých odpovedí (odpoveď môže byť zoznam)
 const OTEVRENY = {{OTEVRENY}};
 const ROBOTS = 'noindex, nofollow';
 
@@ -29,7 +29,7 @@ export default {
       return soubor(request, env, { 'Cache-Control': 'no-store' });
     }
     if (OTEVRENY || HASHES.includes(cookie(request, 'rodokmen'))) return soubor(request, env);
-    // Cloudflare vydává /prihlaseni.html jako /prihlaseni (přesměrování) – stránku si vezmeme rovnou.
+    // Cloudflare vydáva /prihlaseni.html ako /prihlaseni (presmerovanie) – stránku si vezmeme rovno.
     const login = await env.ASSETS.fetch(new Request(new URL('/prihlaseni', url)));
     return new Response(await login.text(), {
       status: 401,

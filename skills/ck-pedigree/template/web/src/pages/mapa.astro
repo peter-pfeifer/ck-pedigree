@@ -1,10 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import FamilyMap from '../components/FamilyMap.astro';
 ---
-<Base title="Mapa rodu" wider>
-  <h1>Kde žili naši předci</h1>
-  <p class="lead">Každá kulička je jedna obec a jeden rod – barva podle rodu, velikost podle počtu předků. Klikněte na kuličku pro jména; rody jde v legendě vypínat.</p>
-  <FamilyMap height="calc(100vh - 230px)" />
-  <p class="small muted">Polohy obcí z OpenStreetMap (střed dnešní obce). Průhledná kulička s čárkovaným okrajem je jen hypotéza.</p>
+<Base title="Mapa rodu" layout="bare">
+  <div class="wrap page" style="padding-bottom:24px">
+    <PageHead kicker="Mapa" title="Kde žili naši predkovia">
+      Každá guľôčka je jedna obec a jeden rod – farba podľa rodu, veľkosť podľa počtu predkov. Kliknite na guľôčku pre mená; rody sa dajú v legende vypínať.
+    </PageHead>
+  </div>
+  <div class="map-full">
+    <FamilyMap height="calc(100vh - 200px)" />
+    <p class="small muted">Polohy obcí z OpenStreetMap (stred dnešnej obce). Priehľadná guľôčka s prerušovaným okrajom je len hypotéza.</p>
+  </div>
 </Base>

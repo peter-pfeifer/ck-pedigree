@@ -1,44 +1,110 @@
 ---
+// Zápisy z matrík podľa návrhu (obrazovka „Zápisy“): filtre podľa druhu, hľadanie, riadok s rokom, druhom,
+// názvom, prameňom, prepisom na rozbalenie, osobami a výrezom zo snímky.
+// /zapisy/?osoba=<slug> ukáže len zápisy danej osoby, /zapisy/?q=<text> rovno hľadá.
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import PersonLink from '../components/PersonLink.astro';
-import { recordList, dateKey, href } from '../lib/data.js';
+import { recordList, dateKey, href, people, kindLabel, kindClass, firstYear } from '../lib/data.js';
+
 const list = [...recordList].sort((a, b) => dateKey(a.date) - dateKey(b.date));
-const kinds = [...new Set(list.map((r) => r.kindName))];
+const ORDER = ['N', 'O', 'Z', 'D', 'S', 'J', 'I'];
+const kinds = [...new Set(list.map((r) => r.kind))].sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99)
+  .map((k) => { const r = list.find((x) => x.kind === k); return { k, label: kindLabel(r), n: list.filter((x) => x.kind === k).length }; });
+const oldest = Math.min(...list.map((r) => firstYear(r.date)).filter(Boolean));
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const searchText = (r) => norm([r.title, r.date, r.volume, r.vdesc, r.archive, ...r.people.map((s) => people[s]?.name)].join(' '));
 ---
-<Base title="Zápisy z matrik">
-  <h1>Zápisy z matrik</h1>
-  <p class="lead">Všech {list.length} zápisů, na kterých rodokmen stojí – chronologicky. U každého je výřez snímku s vyznačeným místem, plné rozlišení a odkaz do archivu. Co v matrikách zatím chybí nebo si odporuje, najdete v přehledu <a href="/hledame/">co ještě hledáme</a>.</p>
-  <p class="chips">
-    <button class="chip" data-k="" type="button">vše</button>
-    {kinds.map((k) => <button class="chip" data-k={k} type="button">{k}</button>)}
-  </p>
-  <div class="table-box"><table>
-    <thead><tr><th>Datum</th><th>Druh</th><th>Zápis</th><th>Týká se</th></tr></thead>
-    <tbody>
+<Base title="Zápisy z matrík">
+  <PageHead kicker="Pramene" title="Zápisy z matrík">
+    Všetkých {list.length} zápisov, na ktorých rodokmeň stojí – chronologicky. Pri každom je výrez zo snímky s vyznačeným miestom, plné rozlíšenie a odkaz do archívu. Čo zatiaľ chýba alebo si odporuje, nájdete v prehľade <a href="/hledame/">čo ešte hľadáme</a>.
+    <Fragment slot="aside">
+      <div><strong>{list.length}</strong><span>zápisov</span></div>
+      {Number.isFinite(oldest) && <div><strong>{oldest}</strong><span>najstarší</span></div>}
+    </Fragment>
+  </PageHead>
+
+  <div class="zap-wrap">
+    <div class="zap-bar">
+      <div class="filter-chips" role="group" aria-label="Druh zápisu">
+        <button type="button" class="fchip" data-k="" aria-pressed="true">všetko <span>{list.length}</span></button>
+        {kinds.map((k) => <button type="button" class="fchip" data-k={k.k} aria-pressed="false">{k.label} <span>{k.n}</span></button>)}
+      </div>
+      <form class="search-pill zap-search" role="search" autocomplete="off">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B5A48" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <label for="q-z" class="sr-only">Hľadať v zápisoch</label>
+        <input id="q-z" type="search" placeholder="Obec, meno, kniha…" />
+      </form>
+    </div>
+    <p class="zap-count" role="status"><span class="zap-n">{list.length}</span> zápisov<span class="zap-who" hidden> · len zápisy osoby <strong class="zap-who-name"></strong> <button type="button" class="fchip zap-who-x" aria-label="Zrušiť výber osoby">zrušiť ✕</button></span></p>
+
+    <ol class="zap-list">
       {list.map((r) => (
-        <tr data-kind={r.kindName}>
-          <td class="small" style="white-space:nowrap">{r.date}</td>
-          <td class="small">{r.kindName}</td>
-          <td><a href={href.record(r.key)}>{r.title}</a><div class="small muted">{r.volume || r.vdesc}</div>
+        <li data-k={r.kind} data-s={searchText(r)} data-p={` ${r.people.join(' ')} `}>
+          <span class="yr">{firstYear(r.date) || '—'}</span>
+          <div class="dk">
+            <span class="d">{r.date}</span>
+            <span class={`kchip ${kindClass(r)}`}>{kindLabel(r)}</span>
+          </div>
+          <div class="tt">
+            <a href={href.record(r.key)} lang="cs">{r.title}</a>
+            <span class="src" lang="cs">{r.archive && r.volume ? r.volume : r.vdesc}{r.scan ? ` · snímka ${r.scan}` : ''}</span>
             {r.orig && (
               <details class="transcript">
-                <summary>Text z matriky a překlad</summary>
-                <div class="tr-grid"><div><h4>Přepis originálu</h4><p class="tr-orig">{r.orig}</p></div><div><h4>Překlad</h4><p class="tr-cs">{r.cs}</p></div></div>
+                <summary>Text z matriky a preklad</summary>
+                <div class="tr-grid"><div><h4>Prepis originálu</h4><p class="tr-orig">{r.orig}</p></div><div><h4>Preklad</h4><p class="tr-cs">{r.cs}</p></div></div>
               </details>
             )}
-          </td>
-          <td class="small">{r.people.map((s, i) => <>{i > 0 && ', '}<PersonLink slug={s} showYears={false} /></>)}</td>
-        </tr>
+          </div>
+          <span class="who">{r.people.length ? r.people.map((s, i) => <>{i > 0 && ', '}<PersonLink slug={s} showYears={false} /></>) : '—'}</span>
+          {r.img
+            ? <a class="thumb" href={href.record(r.key)} aria-label={`Výrez zo snímky – ${r.title}`}><img src={`/img/${r.key}.jpg`} alt="" loading="lazy" decoding="async" /></a>
+            : <span class="thumb none">bez výrezu</span>}
+        </li>
       ))}
-    </tbody>
-  </table></div>
+    </ol>
+    <p class="zap-empty" hidden>Takým podmienkam nezodpovedá žiadny zápis.</p>
+  </div>
+
   <script>
-    document.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) =>
-      b.addEventListener('click', () => {
-        document.querySelectorAll<HTMLTableRowElement>('tr[data-kind]').forEach((tr) => {
-          tr.hidden = !!b.dataset.k && tr.dataset.kind !== b.dataset.k;
-        });
-      })
-    );
+    const rows = [...document.querySelectorAll<HTMLLIElement>('.zap-list > li')];
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.filter-chips .fchip')];
+    const input = document.querySelector<HTMLInputElement>('#q-z')!;
+    const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const params = new URLSearchParams(location.search);
+    const state = { k: '', q: params.get('q') ?? '', osoba: params.get('osoba') ?? '' };
+    input.value = state.q;
+
+    const who = document.querySelector<HTMLElement>('.zap-who')!;
+    if (state.osoba) {
+      const link = document.querySelector<HTMLAnchorElement>(`.zap-list a.person-link[href="/osoba/${CSS.escape(state.osoba)}/"]`);
+      who.querySelector('.zap-who-name')!.textContent = link?.textContent ?? state.osoba;
+      who.hidden = false;
+    }
+    const apply = () => {
+      const words = norm(state.q).split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const r of rows) {
+        const ok = (!state.k || r.dataset.k === state.k)
+          && (!state.osoba || r.dataset.p!.includes(` ${state.osoba} `))
+          && words.every((w) => r.dataset.s!.includes(w));
+        r.hidden = !ok;
+        if (ok) n++;
+      }
+      document.querySelector('.zap-n')!.textContent = String(n);
+      document.querySelector<HTMLElement>('.zap-empty')!.hidden = n > 0;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.k === state.k)));
+    };
+    chips.forEach((c) => c.addEventListener('click', () => { state.k = c.dataset.k ?? ''; apply(); }));
+    let t = 0;
+    input.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(() => { state.q = input.value; apply(); }, 150); });
+    document.querySelector('.zap-search')!.addEventListener('submit', (e) => { e.preventDefault(); state.q = input.value; apply(); });
+    who.querySelector('.zap-who-x')!.addEventListener('click', () => {
+      state.osoba = '';
+      who.hidden = true;
+      const u = new URL(location.href); u.searchParams.delete('osoba'); history.replaceState(null, '', u);
+      apply();
+    });
+    if (state.q || state.osoba) apply();
   </script>
 </Base>

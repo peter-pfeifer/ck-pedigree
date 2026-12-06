@@ -1,7 +1,7 @@
-# Výzkumný deník
+# Výskumný denník
 
-Konvence: každý řádek = jedno hledání, i neúspěšné. Negativní výsledek vždy s rozsahem (které roky, které snímky).
-„snímek“ = pořadové číslo skenu na portálu archivu.
+Konvencia: každý riadok = jedno hľadanie, aj neúspešné. Negatívny výsledok vždy s rozsahom (ktoré roky, ktoré snímky).
+„snímka“ = poradové číslo skenu na portáli archívu.
 
-| # | datum | zdroj | rozsah | hledáno | výsledek | citace |
+| # | dátum | zdroj | rozsah | hľadané | výsledok | citácia |
 |---|---|---|---|---|---|---|

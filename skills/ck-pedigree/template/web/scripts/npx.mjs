@@ -1,7 +1,7 @@
-// Spuštění `npx …` bez shellu, aby argumenty s mezerou nebo uvozovkami (cesta „C:\Users\Jan Novák\…“, JSON)
-// došly beze změny i na Windows. Node má npx jako skript npx-cli.js vedle sebe: na Windows
-// <node.exe>\..\node_modules\npm\bin\npx-cli.js, jinde <bin>/../lib/node_modules/npm/bin/npx-cli.js.
-// Když ho nenajdeme (neobvyklá instalace), použijeme dosavadní cestu přes shell (na Windows `npx.cmd`).
+// Spustenie `npx …` bez shellu, aby argumenty s medzerou alebo úvodzovkami (cesta „C:\Users\Ján Novák\…“, JSON)
+// došli bez zmeny aj na Windows. Node má npx ako skript npx-cli.js vedľa seba: na Windows
+// <node.exe>\..\node_modules\npm\bin\npx-cli.js, inde <bin>/../lib/node_modules/npm/bin/npx-cli.js.
+// Ak ho nenájdeme (neobvyklá inštalácia), použijeme doterajšiu cestu cez shell (na Windows `npx.cmd`).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";

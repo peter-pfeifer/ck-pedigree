@@ -1,3 +1,3 @@
 # Údaje od rodiny
 
-Co víme z vyprávění a rodinných dokumentů – kdo to řekl / odkud to je a kdy. Tyto údaje se v matrikách ověřují.
+Čo vieme z rozprávania a rodinných dokumentov – kto to povedal / odkiaľ to je a kedy. Tieto údaje sa v matrikách overujú.

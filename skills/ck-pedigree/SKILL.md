@@ -40,7 +40,7 @@ Nájdeš v ňom `tools/` (nástroje), `template/` (šablóna projektu a webu) a 
 
 ## Na začiatku každej konverzácie
 1. Si v priečinku projektu? (`data/STAV.md` existuje.) → Prečítaj `data/STAV.md`, koniec `data/research_log.md`
-   a pokračuj podľa sekcie „Rozpracováno“. Krátko používateľovi zhrň, kde ste skončili.
+   a pokračuj podľa sekcie „Rozpracované“ (v starších projektoch „Rozpracováno“). Krátko používateľovi zhrň, kde ste skončili.
    **Verzia:** spusti `python3 -I SKILL_DIR/tools/verze.py <priečinok projektu>` a riaď sa posledným riadkom:
    - `NOVA_VERZE_SKILLU` → jednou vetou povedz, že vyšla nová verzia, a poraď, ako aktualizovať skill (vypíše ako);
      projekt aktualizuj až z nového skillu (po reštarte), nikdy nie z klonu GitHubu. `PROJEKT_NOVEJSI` → len poraď
@@ -56,7 +56,7 @@ Nájdeš v ňom `tools/` (nástroje), `template/` (šablóna projektu a webu) a 
 ## Fáza 0 – Príprava (raz)
 **Skôr než začneš, prečítaj `reference/instalace.md`** a postupuj podľa neho: kontrola nástrojov (Python ≥ 3.9, Node ≥ 22.12, ImageMagick – keď sa nedá nainštalovať, výrezy idú cez Pillow, git), certifikáty na
 macOS, Windows, prehliadač pre archívy, založenie projektu (`python3 -I SKILL_DIR/tools/novy_projekt.py <priečinok>`,
-voliteľne `--ukazka` a `--hlidac`), `git init`, „Pro koho“ vo `STAV.md` a názov webu.
+voliteľne `--ukazka` a `--hlidac`), `git init`, „Pre koho“ vo `STAV.md` a názov webu.
 **Windows:** vo všetkých príkazoch skillu namiesto `python3 -I` píš `python -I -X utf8` (`python3` je tam nefunkčný alias
 a bez `-X utf8` sa rozbije diakritika), ImageMagick len ako `magick`, nikdy `convert`.
 
@@ -231,7 +231,7 @@ neubúda až toľko.
 ### Kedy prestať
 Línia končí, keď matriky mlčia (nemanželské dieťa bez otca, zhorené knihy, chýbajúce zväzky) alebo keď si
 v 17. storočí. Zapíš to do `ISSUES`/`archivni_dotazy.md` (náhradné pramene: `metodika.md` → Mŕtve body) a choď na inú
-vetvu. Priebežne aktualizuj `data/STAV.md` („Rozpracováno“), aby sa dalo kedykoľvek nadviazať; odloženú vetvu zapíš do `data/plan.md`.
+vetvu. Priebežne aktualizuj `data/STAV.md` („Rozpracované“), aby sa dalo kedykoľvek nadviazať; odloženú vetvu zapíš do `data/plan.md`.
 
 ### Organizácia práce (ck-pedigree)
 Pri dlhom projekte (stovky osôb, desiatky relácií) sa ľahko stratí, čo platí a čo je otvorené. Preto:
@@ -242,7 +242,7 @@ Pri dlhom projekte (stovky osôb, desiatky relácií) sa ľahko stratí, čo pla
   behy podľa archívu, žiadosti, na overenie, keď bude čas, odložil používateľ, bez čítania); hotovú presuň do časti 8
   s číslom denníka. Nové samostatné plány nezakladaj. Pred návrhom práce over stav úlohy (`tools/uloha.py`) a neponúkaj
   vyriešené ani to, čo používateľ odložil.
-- **`STAV.md` → Rozpracováno** drž krátke (posledných 3–5 krokov); staršie presuň do `data/STAV_archiv.md`.
+- **`STAV.md` → Rozpracované** drž krátke (posledných 3–5 krokov); staršie presuň do `data/STAV_archiv.md`.
 - **Samostatný (nočný) beh** – keď používateľ povie „pracuj do rána“ alebo „bez otázok“: pracuj do určeného času bez
   otázok; otázky a sporné miesta zapisuj do `pracovni/otazky.md` (nie do chatu) a ráno ich predlož. Dáta osôb
   (`osoby.py`) počas behu nemeň – nálezy zapíš ako návrhy. Pri blokácii archívu (403/429/503) na ňom skonči a pokračuj

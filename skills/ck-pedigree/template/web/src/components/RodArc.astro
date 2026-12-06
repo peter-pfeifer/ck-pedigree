@@ -1,0 +1,5 @@
+---
+// Malý oblúk vejára vo farbe rodu (značka rodu v kartách a zoznamoch).
+const { color, size = 40 } = Astro.props;
+---
+<svg class="rod-arc" width={size} height={Math.round(size * 0.7)} viewBox="-40 -40 80 56" aria-hidden="true"><path d="M-37.5,-2.1 A38,38 0 0 1 37.5,-2.1 L19.7,-1.1 A20,20 0 0 0 -19.7,-1.1 Z" fill={color}></path></svg>

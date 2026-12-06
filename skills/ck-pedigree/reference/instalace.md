@@ -61,5 +61,5 @@ Bez prehliadača nech používateľ posiela snímky obrazovky.
    Sám nič nesťahuje. Bez neho platia len pravidlá brzdy a zákaz priameho `curl`/`wget` v `.claude/settings.json`.
 3. V projekte `git init` a prvé uloženie (git = história zmien, keby sa niečo pokazilo). Odporuč pokračovať v Claude Code
    **z tohto priečinka** (súbor `CLAUDE.md` v ňom zabezpečí, že nabudúce nadviažeš).
-4. Vyplň v `data/STAV.md` sekciu „Pro koho“ a v `data/web.json` názov webu („Rodokmen Novákových“), hneď ako poznáš
+4. Vyplň v `data/STAV.md` sekciu „Pre koho“ (v starších projektoch „Pro koho“) a v `data/web.json` názov webu („Rodokmeň Novákovcov“), hneď ako poznáš
    priezvisko východiskovej osoby (šablóna je prázdna).

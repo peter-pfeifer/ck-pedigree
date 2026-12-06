@@ -1,50 +1,80 @@
 ---
+// Spoločná kostra stránok: hlavička s menu a hľadaním, päta (návrh z Claude Design).
+// layout: 'page' = obsah v okraji stránky (predvolené), 'bare' = stránka si rozloženie robí sama (úvod, osoba),
+//         'full' = celá šírka bez päty (vejár).
+import '../styles/fonts.css';
 import '../styles/global.css';
 import { config } from '../lib/data.js';
-const siteName = config.nazev || 'Rodokmen';
-const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
+const siteName = config.nazev || 'Rodokmeň';
+const { title, description = config.popis || siteName, layout = 'page' } = Astro.props;
+// Pätička: text z data/web.json (zapati); slovo „ck-pedigree“ v ňom odkazuje na skill na GitHube.
+const SKILL_URL = 'https://github.com/peter-pfeifer/ck-pedigree';
+const zapati = config.zapati || 'Dohľadané v digitalizovaných matrikách';
+const zapatiCasti = zapati.split('ck-pedigree');
 const path = Astro.url.pathname;
 const groups = [
-  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh rodu']] : []), ['/zajimavosti/', 'Zajímavosti']],
-  [['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/vejir/', 'Vějíř'], ['/predci/', 'Předci'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']],
-  [['/hledat/', 'Hledat']],
+  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Príbeh rodu']] : []), ['/zajimavosti/', 'Zaujímavosti']],
+  [['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/vejir/', 'Vejár'], ['/predci/', 'Predkovia'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Čo hľadáme']],
 ];
-const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined);
+// podstránky patria pod položku menu: osoba a rodina pod Predkov, rod pod Rody, zápis pod Zápisy
+const section = path.startsWith('/osoba/') || path.startsWith('/rodina/') ? '/predci/'
+  : path.startsWith('/rod/') ? '/rody/'
+  : path.startsWith('/zdroj/') ? '/zapisy/'
+  : path.startsWith('/denik/') ? '/hledame/'
+  : path;
+const current = (url) => ((url === '/' ? section === '/' : section.startsWith(url)) ? 'page' : undefined);
+const full = layout === 'full';
 ---
 <!doctype html>
-<html lang="cs">
+<html lang="sk">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#FBF8F2" />
     <title>{title ? `${title} · ${siteName}` : siteName}</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%235B4A3A'/><path d='M16 8v16M9 14l7-6 7 6' stroke='%23FBF8F2' stroke-width='2.5' fill='none'/></svg>" />
   </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/">{siteName}</a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav">
-        {groups.map((g, i) => (
-          <div class={`nav-group nav-group-${i + 1}`}>
-            {g.map(([url, label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
-          </div>
-        ))}
-      </nav>
+  <body class={full ? 'fan-body' : undefined}>
+    <header class={`site-header${full ? ' full' : ''}`}>
+      <div class="wrap bar">
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav id="site-nav" class="site-nav" aria-label="Hlavná navigácia">
+          {groups.map((g, i) => (
+            <>
+              {i > 0 && <span class="nav-sep" aria-hidden="true"></span>}
+              <div class="nav-group">
+                {g.map(([url, label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
+              </div>
+            </>
+          ))}
+        </nav>
+        <form class="search-pill" role="search" action="/hledat/" method="get">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B5A48" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <label for="q-top" class="sr-only">Hľadať v rodokmeni</label>
+          <input id="q-top" name="q" type="search" placeholder="Meno, obec, číslo domu…" autocomplete="off" />
+        </form>
+      </div>
     </header>
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
       btn?.addEventListener('click', () => {
         const open = document.body.classList.toggle('nav-open');
         btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Zavrieť' : 'Menu';
       });
     </script>
-    <main class={full ? 'full' : wider ? 'wider' : wide ? 'wide' : ''} data-pagefind-body>
-      <slot />
+    <main data-pagefind-body>
+      {layout === 'page' ? <div class="wrap page"><slot /></div> : <slot />}
     </main>
-    {!full && <footer class="site-footer">
-      {config.zapati || 'Dohledáno v digitalizovaných matrikách'} · rodinný web, neveřejný
-    </footer>}
+    {!full && (
+      <footer class="site-footer">
+        <div class="wrap">
+          <span>{zapatiCasti.map((cast, i) => i === 0 ? cast : <><a href={SKILL_URL} rel="noopener">ck-pedigree</a>{cast}</>)}</span>
+          <span class="sig">{siteName}</span>
+        </div>
+      </footer>
+    )}
   </body>
 </html>

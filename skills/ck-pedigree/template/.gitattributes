@@ -1,5 +1,5 @@
-# konce řádků LF i na Windows (Git for Windows má core.autocrlf=true: skripty .sh by v Git Bash nešly spustit
-# a přepsané datové soubory by v historii vypadaly jako celé změněné)
+# konce riadkov LF aj na Windows (Git for Windows má core.autocrlf=true: skripty .sh by v Git Bash nešli spustiť
+# a prepísané dátové súbory by v histórii vyzerali ako celé zmenené)
 *.sh   text eol=lf
 *.py   text eol=lf
 *.json text eol=lf

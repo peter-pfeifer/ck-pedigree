@@ -1,45 +1,87 @@
 {
- "nazev": "Rodokmen Novákových",
- "popis": "Rodokmen rodu Nováků a sedmi příbuzných rodů z Pardubicka a Chrudimska, dohledaný v matrikách. (Ukázka – vymyšlená rodina.)",
- "zapati": "Dohledáno v digitalizovaných matrikách státních oblastních archivů",
+ "nazev": "Rodokmeň Novákovcov",
+ "popis": "Rodokmeň rodu Novákovcov a siedmich príbuzných rodov z Pardubicka a Chrudimska, vyhľadaný v matrikách. (Ukážka – vymyslená rodina.)",
+ "zapati": "Vytvorené pomocou ck-pedigree – ukážka s vymyslenou rodinou a vymyslenými zápismi",
  "kontakt": {
   "jmeno": "Petrovi",
   "email": ""
  },
  "prihlaseni": {
-  "uvod": "Tenhle web je jen pro rodinu a příbuzné.",
-  "otazka": "Jaké řemeslo měli Novákové z Holic? (ukázka – odpověď: kovář)",
-  "odpoved": "kovář"
+  "uvod": "Tento web je len pre rodinu a príbuzných.",
+  "otazka": "Aké remeslo mali Novákovci z Holíc? (ukážka – odpoveď: kováč)",
+  "odpoved": "kováč"
  },
  "uvod": {
-  "nadpis": "Kováři z Holic a jejich 260 předků",
+  "nadtitul": "Rodina Novákovcov · Rodokmeň a rodinný archív",
+  "nadpis": "Kováči z Holíc.\nJedenásť generácií.\nOsem rodov.",
   "odstavce": [
-   "V roce 1786 se mladý kovář Václav Novák z Ostřetína přiženil na kovárnu v Holicích čp. 112. Jeho potomci v ní kuli koně dalších 158 let, pět generací za sebou.",
-   "Kromě Nováků tu najdete mlynáře ze Slatiňan, soukeníky z Vysokého Mýta i hrnčíře z Luže. Je tu jedenáct generací až ke kováři Jakubovi, narozenému kolem roku 1665. Každý údaj má odkaz na původní zápis v matrice."
+   "V roku 1786 sa mladý kováč Václav Novák z Ostřetína priženil na kováreň v Holiciach čp. 112. Jeho potomkovia v nej kuli kone ďalších 158 rokov, päť generácií za sebou.",
+   "Okrem Novákovcov tu nájdete mlynárov zo Slatiňan, súkenníkov z Vysokého Mýta aj hrnčiarov z Luže. Je tu jedenásť generácií až ku kováčovi Jakubovi, narodenému okolo roku 1665. Každý údaj má odkaz na pôvodný zápis v matrike."
   ],
   "foto": "",
   "foto_popis": ""
  },
  "pribeh": {
-  "menu": "Příběh Nováků",
-  "rod": 8
+  "menu": "Príbeh Novákovcov",
+  "rod": 8,
+  "tlacitko": "Prečítať príbeh Novákovcov",
+  "nadpis_na_uvodu": "Z Ostřetína do Holíc a od kovárne k železnici",
+  "perex": "Jedenásť generácií kováčov: od Jakuba, ktorý kul v Ostřetíne okolo roku 1700, po Františka, ktorý sa v kovárni ešte vyučil, ale pracoval už v továrni."
+ },
+ "rody": {
+  "8": {
+   "remeslo": "kováči",
+   "miesto": "Ostřetín, Holice"
+  },
+  "9": {
+   "remeslo": "sedliaci",
+   "miesto": "Dolní Roveň"
+  },
+  "10": {
+   "remeslo": "roľníci",
+   "miesto": "Holice"
+  },
+  "11": {
+   "remeslo": "súkenníci",
+   "miesto": "Vysoké Mýto"
+  },
+  "12": {
+   "remeslo": "tkáči a železničiari",
+   "miesto": "Chrudim"
+  },
+  "13": {
+   "remeslo": "mlynári",
+   "miesto": "Slatiňany"
+  },
+  "14": {
+   "remeslo": "stolári",
+   "miesto": "Chrudim"
+  },
+  "15": {
+   "remeslo": "hrnčiari",
+   "miesto": "Luže"
+  }
  },
  "zajimavosti_na_uvodu": [
   {
-   "nadpis": "158 let v jedné kovárně",
-   "text": "Pět generací Nováků v Holicích čp. 112, od roku 1786 do roku 1944."
+   "nadpis": "158 rokov v jednej kovárni",
+   "text": "Päť generácií Novákovcov v Holiciach čp. 112, od roku 1786 do roku 1944.",
+   "rod": 8
   },
   {
-   "nadpis": "Mlýn přes pět generací",
-   "text": "Kučerovi mleli ve Slatiňanech čp. 5 nejméně od roku 1773."
+   "nadpis": "Mlyn cez päť generácií",
+   "text": "Kučerovci mleli v Slatiňanoch čp. 5 najmenej od roku 1773.",
+   "rod": 13
   },
   {
-   "nadpis": "Prababička, které bylo 94",
-   "text": "Karolína Kubátová z Luže zažila Rakousko-Uhersko, obě světové války i konec té druhé."
+   "nadpis": "Prababka, ktorej bolo 94",
+   "text": "Karolína Kubátová z Luže zažila Rakúsko-Uhorsko, obe svetové vojny aj koniec tej druhej.",
+   "rod": 15
   },
   {
-   "nadpis": "Svatba na poslední chvíli",
-   "text": "Babička Marie Králová se narodila 114 dní po svatbě rodičů."
+   "nadpis": "Svadba na poslednú chvíľu",
+   "text": "Stará mama Marie Králová sa narodila 114 dní po svadbe rodičov.",
+   "rod": 10
   }
  ]
 }

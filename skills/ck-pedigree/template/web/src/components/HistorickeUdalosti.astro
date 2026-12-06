@@ -19,7 +19,7 @@ const tvar = (n) => (n === 1 ? 'udalosť' : n >= 2 && n <= 4 ? 'udalosti' : 'uda
 const prepinac = hlavne > 0 && podrobne > 0;
 ---
 {o && (
-  <details class="sekcia hist">
+  <details class="sekcia hist" id="historicke-udalosti">
     <summary>
       <h2>Historické udalosti</h2>
       <span class="sekcia-sum">{o.zivot.text} · {pocet} {tvar(pocet)}</span>
@@ -48,3 +48,9 @@ const prepinac = hlavne > 0 && podrobne > 0;
     </ul>
   </details>
 )}
+<script>
+  // odkaz „+ N historických udalostí“ z bočného panelu sekciu aj rozbalí
+  const openHist = () => { if (location.hash === '#historicke-udalosti') document.querySelector<HTMLDetailsElement>('#historicke-udalosti')?.setAttribute('open', ''); };
+  window.addEventListener('hashchange', openHist);
+  openHist();
+</script>

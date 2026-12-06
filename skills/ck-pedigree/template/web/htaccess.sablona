@@ -1,5 +1,5 @@
-# Šablona – .htaccess z ní vyrábí tools/export_web.py (odpověď z data/web.json). Pro Apache s mod_rewrite (FTP hosting).
-# Lehké přihlášení: přihlašovací stránka uloží do cookie "rodokmen" otisk (SHA-256) odpovědi; tady se jen porovná otisk.
+# Šablóna – .htaccess z nej vyrába tools/export_web.py (odpoveď z data/web.json). Pre Apache s mod_rewrite (FTP hosting).
+# Ľahké prihlásenie: prihlasovacia stránka uloží do cookie "rodokmen" odtlačok (SHA-256) odpovede; tu sa len porovná odtlačok.
 Options -Indexes
 DirectoryIndex index.html
 AddDefaultCharset UTF-8

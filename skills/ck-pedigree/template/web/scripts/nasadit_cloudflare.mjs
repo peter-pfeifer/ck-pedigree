@@ -1,15 +1,15 @@
-// Nahrání hotového webu (dist/) na Cloudflare – spouští ho `npm run nasadit-cloudflare` po exportu a buildu.
-// wrangler.jsonc a bránu cloudflare/worker.js vyrábí tools/export_web.py. Po nahrání spustí kontrolu
-// scripts/overit.mjs na adrese, kterou wrangler vypíše (https://<web>.<subdoména>.workers.dev; web = cloudflare.web
-// z data/web.json, výchozí „rodokmen“).
+// Nahratie hotového webu (dist/) na Cloudflare – spúšťa ho `npm run nasadit-cloudflare` po exporte a builde.
+// wrangler.jsonc a bránu cloudflare/worker.js vyrába tools/export_web.py. Po nahratí spustí kontrolu
+// scripts/overit.mjs na adrese, ktorú wrangler vypíše (https://<web>.<subdoména>.workers.dev; web = cloudflare.web
+// z data/web.json, predvolený „rodokmen“).
 //
-// Dva projekty na jednom účtu: se stejným názvem webu by druhý přepsal první. Proto před prvním nasazením z této
-// složky (bez .wrangler/adresa.txt pro tento web) zjistíme, jestli web s tím názvem na účtu už není; když ano,
-// skončíme s radou. Vědomé přepsání (stejný projekt z jiného počítače): `node scripts/nasadit_cloudflare.mjs --prepsat`.
+// Dva projekty na jednom účte: so súhlasným názvom webu by druhý prepísal prvý. Preto pred prvým nasadením z tohto
+// priečinka (bez .wrangler/adresa.txt pre tento web) zistíme, či web s tým názvom na účte už nie je; ak áno,
+// skončíme s radou. Vedomé prepísanie (ten istý projekt z iného počítača): `node scripts/nasadit_cloudflare.mjs --prepsat`.
 //
-// Subdoména workers.dev: nový účet ji nemá. Wrangler spuštěný z Claude ji zaregistruje sám, název ale bere
-// z package.json (u všech „rodokmen-web“ – obsazené). Proto ho spouštíme ze složky .wrangler/subdomena,
-// kde package.json nese název z data/web.json (cloudflare.nazev); když je obsazený, zkusíme ho s číslem.
+// Subdoména workers.dev: nový účet ju nemá. Wrangler spustený z Claude ju zaregistruje sám, názov však berie
+// z package.json (pri všetkých „rodokmen-web“ – obsadené). Preto ho spúšťame z priečinka .wrangler/subdomena,
+// kde package.json nesie názov z data/web.json (cloudflare.nazev); ak je obsadený, skúsime ho s číslom.
 import { spawnSync } from "node:child_process";
 import { npxSpawn, npxSync } from "./npx.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const argv = process.argv.slice(2).filter((a) => a !== "--prepsat");
 const prepsat = process.argv.includes("--prepsat");
 const PLATNY = /^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/;
 
-// Název webu (worker) z wrangler.jsonc, které vyrábí export (první řádek je komentář).
+// Názov webu (worker) z wrangler.jsonc, ktorý vyrába export (prvý riadok je komentár).
 function nazevWebu() {
   try {
     return JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "")).name || "rodokmen";
@@ -33,14 +33,14 @@ function slug(t) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "");
 }
 
-// data/web.json (i s BOM z Windows). Nečitelný soubor nasazení zastaví: s výchozím názvem by se u nového účtu
-// natrvalo založila jiná subdoména (přes API ji změnit nejde). Chybějící soubor = bez nastavení.
+// data/web.json (aj s BOM z Windows). Nečitateľný súbor nasadenie zastaví: s predvoleným názvom by sa pri novom účte
+// natrvalo založila iná subdoména (cez API ju zmeniť nejde). Chýbajúci súbor = bez nastavenia.
 function nactiWeb() {
   try {
     return JSON.parse(readFileSync("../data/web.json", "utf8").replace(/^\uFEFF/, ""));
   } catch (e) {
     if (e.code === "ENOENT") return {};
-    console.error(`CHYBA: data/web.json nejde přečíst (${e.message}) – oprav ho a spusť nasazení znovu.`);
+    console.error(`CHYBA: data/web.json sa nedá prečítať (${e.message}) – oprav ho a spusti nasadenie znova.`);
     process.exit(1);
   }
 }
@@ -50,31 +50,31 @@ function subdomenaZWebu() {
   return slug(web.cloudflare?.nazev) || slug(web.nazev) || "rodokmen";
 }
 
-// --volno [<název> …]: je subdoména <název>.workers.dev volná? Ptá se DNS Cloudflare (DoH), ne počítače –
-// ten by si „neexistuje“ zapamatoval a novou adresu pak až 30 minut neviděl. Obsazená subdoména má záznam
-// pro *.<název>.workers.dev; prázdná odpověď = nejspíš volná (jistotu dá až nasazení, to pak zkusí variantu s číslem).
+// --volno [<názov> …]: je subdoména <názov>.workers.dev voľná? Pýta sa DNS Cloudflare (DoH), nie počítača –
+// ten by si „neexistuje“ zapamätal a novú adresu by potom až 30 minút nevidel. Obsadená subdoména má záznam
+// pre *.<názov>.workers.dev; prázdna odpoveď = pravdepodobne voľná (istotu dá až nasadenie, to potom skúsi variant s číslom).
 if (argv[0] === "--volno") {
   const doh = process.env.RODOKMEN_DOH || "https://cloudflare-dns.com/dns-query";
   let obsazeno = false;
   for (const nazev of argv.length > 1 ? argv.slice(1) : [subdomenaZWebu()]) {   // bez názvu: ten z web.json
     if (!PLATNY.test(nazev)) {
-      console.log(`${nazev}: nejde použít – jen malá písmena bez diakritiky, číslice a pomlčky (nejvýš 50 znaků)`);
+      console.log(`${nazev}: nedá sa použiť – len malé písmená bez diakritiky, číslice a pomlčky (najviac 50 znakov)`);
       process.exit(2);
     }
     const r = await fetch(`${doh}?name=${nazevWebu()}.${nazev}.workers.dev&type=A`, { headers: { accept: "application/dns-json" } });
     const ma = ((await r.json()).Answer || []).length > 0;
     obsazeno ||= ma;
-    console.log(`${nazev}: ${ma ? "obsazené" : "volné (nejspíš)"}  →  https://${nazevWebu()}.${nazev}.workers.dev`);
+    console.log(`${nazev}: ${ma ? "obsadené" : "voľné (pravdepodobne)"}  →  https://${nazevWebu()}.${nazev}.workers.dev`);
   }
   process.exit(obsazeno && argv.length <= 2 ? 1 : 0);
 }
 if (argv.length) {
-  console.error(`CHYBA: neznámý přepínač ${argv[0]} (umím --volno <název> a --prepsat).`);
+  console.error(`CHYBA: neznámy prepínač ${argv[0]} (poznám --volno <názov> a --prepsat).`);
   process.exit(2);
 }
 
 if (!existsSync("wrangler.jsonc") || !existsSync("cloudflare/worker.js")) {
-  console.error("CHYBA: chybí wrangler.jsonc nebo cloudflare/worker.js – spusť `npm run nasadit-cloudflare` (vyrobí je export).");
+  console.error("CHYBA: chýba wrangler.jsonc alebo cloudflare/worker.js – spusti `npm run nasadit-cloudflare` (vyrobí ich export).");
   process.exit(1);
 }
 
@@ -88,7 +88,7 @@ function nasad(subdomena) {
   writeFileSync(resolve(slozka, "package.json"), JSON.stringify({ name: subdomena, private: true }) + "\n");
   return new Promise((hotovo) => {
     let text = "";
-    // relativní cesta: bez mezer i v záložní cestě přes shell (projekt v „C:\Users\Jan Novák\…“)
+    // relatívna cesta: bez medzier aj v záložnej ceste cez shell (projekt v „C:\Users\Ján Novák\…“)
     const p = npxSpawn(["-y", "wrangler@4", "deploy", "--config", join("..", "..", "wrangler.jsonc")],
       { cwd: slozka, stdio: ["inherit", "pipe", "pipe"] });
     p.stdout.on("data", (d) => { process.stdout.write(d); text += d; });
@@ -97,7 +97,7 @@ function nasad(subdomena) {
   });
 }
 
-// Není na účtu už web se stejným názvem z jiného projektu?
+// Nie je na účte už web s rovnakým názvom z iného projektu?
 const webNazev = nazevWebu();
 let minule = "";
 try {
@@ -106,42 +106,42 @@ try {
 if (!prepsat && !minule.startsWith(`https://${webNazev}.`)) {
   const r = npxSync(["-y", "wrangler@4", "deployments", "list", "--name", webNazev, "--json"], { encoding: "utf8" });
   if (r.status === 0) {
-    console.error(`\nNa účtu Cloudflare už web „${webNazev}“ je – nejspíš z jiného projektu rodokmenu. Nahráním bych ho přepsal.`,
-      `\nDej tomuto projektu jiný název webu: v data/web.json "cloudflare": {"web": "${webNazev}-…"} (malá písmena,`,
-      "pomlčky) a spusť nasazení znovu. Je-li to opravdu tentýž projekt (třeba z jiného počítače):",
+    console.error(`\nNa účte Cloudflare už web „${webNazev}“ je – pravdepodobne z iného projektu rodokmeňa. Nahratím by som ho prepísal.`,
+      `\nDaj tomuto projektu iný názov webu: v data/web.json "cloudflare": {"web": "${webNazev}-…"} (malé písmená,`,
+      "pomlčky) a spusti nasadenie znova. Ak je to naozaj ten istý projekt (napríklad z iného počítača):",
       "`node scripts/nasadit_cloudflare.mjs --prepsat`.");
     process.exit(1);
   }
-  // 10007 = takový web na účtu není; jiná chyba (nepřihlášen, nový účet) – nasazení ji ohlásí samo
+  // 10007 = taký web na účte nie je; iná chyba (neprihlásený, nový účet) – nasadenie ju ohlási samo
 }
 
 let vystup;
 for (const subdomena of navrhy) {
   vystup = await nasad(subdomena);
   if (vystup.kod === 0 || !/Could not automatically register/i.test(vystup.text)) break;
-  console.log(`\nSubdoména „${subdomena}.workers.dev“ je obsazená, zkouším jinou…\n`);
+  console.log(`\nSubdoména „${subdomena}.workers.dev“ je obsadená, skúšam inú…\n`);
 }
 
 if (vystup.kod !== 0) {
   if (/verify your email/i.test(vystup.text)) {
-    console.error("\nCloudflare chce před prvním nasazením ověřený e-mail účtu. Ať uživatel otevře dash.cloudflare.com,",
-      "v pruhu nahoře nebo v Profilu (My Profile) klikne na ověření e-mailu a potvrdí odkaz v poště.",
-      "Pak spusť nasazení znovu – subdoména už zůstane.");
+    console.error("\nCloudflare chce pred prvým nasadením overený e-mail účtu. Nech používateľ otvorí dash.cloudflare.com,",
+      "v pruhu hore alebo v Profile (My Profile) klikne na overenie e-mailu a potvrdí odkaz v pošte.",
+      "Potom spusti nasadenie znova – subdoména už zostane.");
   } else if (/not (logged in|authenticated)|wrangler login/i.test(vystup.text)) {
-    console.error("\nNejsi přihlášený ke Cloudflare: `npx -y wrangler@4 login` (souhlas v prohlížeči do 2 minut), pak znovu.");
+    console.error("\nNie si prihlásený k Cloudflare: `npx -y wrangler@4 login` (súhlas v prehliadači do 2 minút), potom znova.");
   } else if (/workers\/onboarding/.test(vystup.text)) {
-    console.error("\nSubdoménu workers.dev se nepodařilo založit. Zvol ji jednou ručně na odkazu výše (Workers → onboarding)",
-      "a spusť nasazení znovu – nebo dej do data/web.json jiný cloudflare.nazev.");
+    console.error("\nSubdoménu workers.dev sa nepodarilo založiť. Zvoľ ju raz ručne na odkaze vyššie (Workers → onboarding)",
+      "a spusti nasadenie znova – alebo daj do data/web.json iný cloudflare.nazev.");
   }
   process.exit(vystup.kod ?? 1);
 }
 
 const adresa = (vystup.text.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0];
 if (!adresa) {
-  console.log("Nahráno. Adresu webu jsem ve výstupu nenašel – zkontroluj ji: node scripts/overit.mjs --url <adresa>");
+  console.log("Nahraté. Adresu webu som vo výstupe nenašiel – skontroluj ju: node scripts/overit.mjs --url <adresa>");
   process.exit(0);
 }
-writeFileSync(resolve(".wrangler", "adresa.txt"), adresa + "\n");   // pro pozdější `npm run overit`
-console.log(`\nWeb je nahraný: ${adresa}`);
+writeFileSync(resolve(".wrangler", "adresa.txt"), adresa + "\n");   // pre neskoršie `npm run overit`
+console.log(`\nWeb je nahratý: ${adresa}`);
 const r = spawnSync("node", ["scripts/overit.mjs", "--url", adresa], { stdio: "inherit" });
 process.exit(r.status ?? 1);

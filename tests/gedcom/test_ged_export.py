@@ -227,19 +227,19 @@ def test_ukazka():
     ok("místo z mista.json s hierarchií", gi.first(birt, "PLAC").startswith("Holice, okres Pardubice"))
     ok("souřadnice z mista.json", first(first(birt, "PLAC"), "MAP") is not None)
     ok("čp. v ADDR", gi.first(birt, "ADDR") == "čp. 112")
-    ok("vlastní křest citován u narození", any("Křest Jana" in p for p in page(recs, birt)))
+    ok("vlastní křest citován u narození", any("Krst Jana" in p for p in page(recs, birt)))
     ok("citace má obrázek výřezu", first(sub(birt, "SOUR")[0], "OBJE") is not None)
 
     vaclav = recs["@I16@"]
     ok("křest syna NENÍ citován u narození otce", not sub(first(vaclav, "BIRT"), "SOUR"))
     ok("křest syna citován u osoby otce s poznámkou",
-       any("Křest Jana" in p for p in page(recs, vaclav))
+       any("Krst Jana" in p for p in page(recs, vaclav))
        and any("inej udalosti" in gi.first(c, "NOTE") for c in sub(vaclav, "SOUR")))
 
     f = fam_of(recs, "@I16@", "@I17@")
     marr = first(f, "MARR") if f else None
     ok("rodina Václav + Barbora s dítětem Jan", f is not None and "@I8@" in [n["val"] for n in sub(f, "CHIL")])
-    ok("sňatek citován pod MARR v rodině", marr is not None and any("Sňatek" in p for p in page(recs, marr)))
+    ok("sňatek citován pod MARR v rodině", marr is not None and any("Sobáš" in p for p in page(recs, marr)))
     ok("sňatek dcery NENÍ u MARR rodičů (Pokorný 18 + 19)",
        not any("Jana Nováka a Josefy" in p for p in page(recs, first(fam_of(recs, "@I18@", "@I19@"), "MARR"))))
     ok("příčina úmrtí před 100 lety v CAUS", gi.first(first(recs["@I64@"], "DEAT"), "CAUS") == "na choleru")

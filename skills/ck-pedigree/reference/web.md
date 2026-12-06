@@ -1,9 +1,13 @@
 # Rodinný web – stavba, nastavenie, zverejnenie
 
 Web je statický (Astro + vyhľadávanie Pagefind), dáta berie z `data/` cez `tools/export_web.py`.
-Stránky: úvod (lákadlo, štatistiky, zaujímavosti, mapa, rody, vejár), príbeh, zaujímavosti, rody, stránka rodu,
-mapa (OpenStreetMap), vejár cez celú obrazovku s hľadaním, zoznam predkov, zápisy (s výrezom, rámčekom, prepisom
-a prekladom), stránka osoby, rodiny, „Co hledáme“, výskumný denník, hľadanie.
+Stránky: úvod (nadtitul a slogan, vejár, štatistiky, rody, kapitoly histórie, mapa, zaujímavosti, otvorené otázky),
+príbeh, zaujímavosti, rody, stránka rodu, mapa (OpenStreetMap), vejár cez celú obrazovku s hľadaním, zoznam predkov,
+zápisy (s výrezom, rámčekom, prepisom a prekladom), stránka osoby (životná os, udalosti, rodina), rodiny,
+„Čo hľadáme“, výskumný denník, hľadanie (aj pole v hlavičke).
+**Vzhľad (od 0.16.0):** návrh z Claude Design – písma Cormorant Garamond (nadpisy) a Source Sans 3 (text) uložené
+priamo na webe cez balíčky `@fontsource` (licencia SIL OFL, žiadne Google Fonts), tlmené farby podľa rodov.
+Texty webu sú po slovensky.
 
 ## Príkazy (v priečinku `web/`)
 | príkaz | čo robí |
@@ -22,19 +26,37 @@ Náhľad spúšťaj na pozadí a používateľovi pošli odkaz. Vzhľad si over 
 ## `data/web.json`
 ```json
 {
- "nazev": "Rodokmen Novákových",
- "popis": "Popis pro vyhledávače a sdílení (web je ale noindex).",
- "zapati": "Dohledáno v digitalizovaných matrikách SOA Zámrsk (portál ARON)",
+ "nazev": "Rodokmeň Novákovcov",
+ "popis": "Popis pre vyhľadávače a zdieľanie (web je ale noindex).",
+ "zapati": "Vytvorené pomocou ck-pedigree z digitalizovaných matrík SOA Zámrsk (portál ARON)",
  "kontakt": {"jmeno": "Petrovi", "email": "petr@example.cz"},
- "prihlaseni": {"uvod": "Tenhle web je jen pro rodinu.", "otazka": "Jak se jmenoval pes u babičky v Holicích?", "odpoved": "Alík"},
- "uvod": {"nadpis": "Lákavý nadpis", "odstavce": ["2–3 věty, které chytí"], "foto": "klic_obrazku_ve_vyrezech", "foto_popis": "…"},
- "pribeh": {"menu": "Příběh Nováků", "rod": 8, "tlacitko": "Přečíst příběh Nováků"},
- "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší předek", "text": "Kovář Jan, asi 1825."}]
+ "prihlaseni": {"uvod": "Tento web je len pre rodinu.", "otazka": "Ako sa volal pes u babky v Holiciach?", "odpoved": "Alík"},
+ "uvod": {"nadtitul": "Rodina Novákovcov · Rodokmeň a rodinný archív", "nadpis": "Kováči z Holíc.\nJedenásť generácií.",
+          "odstavce": ["2–3 vety, ktoré zaujmú"], "foto": "klic_obrazku_vo_vyrezoch", "foto_popis": "…"},
+ "pribeh": {"menu": "Príbeh Novákovcov", "rod": 8, "tlacitko": "Prečítať príbeh Novákovcov",
+            "nadpis_na_uvodu": "Od kovárne k železnici", "perex": "Jedna-dve vety o histórii rodu."},
+ "rody": {"8": {"remeslo": "kováči", "miesto": "Holice, Ostřetín"}},
+ "zajimavosti_na_uvodu": [{"nadpis": "Najstarší predok", "text": "Kováč Jakub, okolo 1665.", "rod": 8}]
 }
 ```
 - **Viac prijatých odpovedí (ck-pedigree):** `"odpoved": ["Alík", "Alik", "pes Alík"]` – stačí ktorákoľvek (porovnáva sa bez
   diakritiky a veľkých písmen, duplicity zmiznú). Platí pre nginx, Netlify, Cloudflare aj `.htaccess`.
-- `kontakt.jmeno` je v 3. páde („Napište Petrovi na …“).
+- `kontakt.jmeno` je v 3. páde („Napíšte Petrovi na …“ na prihlasovacej stránke); `kontakt.email` sa ukáže pri
+  otvorených otázkach („ozvite sa na …“).
+- `zapati` = text pätičky; slovo „ck-pedigree“ v ňom sa stane odkazom na skill na GitHube.
+- **Úvodná stránka (všetko nepovinné – bez kľúča sa text vezme z dát):**
+  - `uvod.nadtitul` – riadok nad sloganom; bez neho „<názov webu bez slova Rodokmeň> · Rodokmeň a rodinný archív“,
+    pod ním vždy „Od … storočia“ podľa najstaršieho roku v rodokmeni.
+  - `uvod.nadpis` – slogan, riadky oddelené `\n` (každý ostane celý, písmo sa prispôsobí); bez neho
+    „N rodov. M generácií. Jedna krv.“
+  - `uvod.odstavce` – úvodný text; bez neho prvá veta `lead` z príbehu.
+  - `pribeh.nadpis_na_uvodu`, `pribeh.perex` – blok histórie na úvode (inak názov a `lead` z `pribeh.md`);
+    kapitoly histórie = nadpisy `## Názov (roky)` v `data/pribeh.md`, rod kapitoly podľa osôb, na ktoré odkazuje.
+  - `rody` – pri čísle rodu (8–15) `remeslo` a `miesto` pre karty rodov na úvode a na stránke Rody
+    (inak prvá veta popisu rodu z `LINES`).
+  - `zajimavosti_na_uvodu` – karty zaujímavostí; `rod` = číslo alebo názov rodu (farba karty), karta odkazuje na
+    rovnomenný nadpis v `data/zajimavosti.md`.
+  - Otvorené otázky z `ISSUES`, ktorých odpoveď začína „Priorita 1:“ (2, 3), sa ukážu na úvode v bloku „Čo ešte hľadáme“.
 - **Prihlásenie:** otázka, na ktorú pozná odpoveď len rodina (nie ľahko dohľadateľná na sociálnych sieťach).
   Odpoveď sa porovnáva bez diakritiky a veľkých písmen a musí obsahovať písmená alebo číslice z latinky (azbuka
   a samotné symboly nejdú). Na serveri aj v cookie prehliadača je len jej odtlačok (SHA-256),
@@ -217,18 +239,18 @@ stroja (napr. `'pocitac-v-obyvacke'`, `'.ts.net'`); cez IP adresu to ide aj bez 
 ## Stránka osoby a texty na webe (ck-pedigree)
 - **Hore** sú len dátum a miesto narodenia (krstu), sobášov a úmrtia (pohrebu) – vyberie ich `tools/vitalne.py` z faktov `f`
   (značky `*`, `×`, `†` a slová ako „pokrstený“, „zomrel“, aj staršie české „pokřtěn“, „zemřel“); zvyšok faktov a plné znenie skrátených riadkov idú do rozbaľovacej
-  časti **„Podrobnosti ze zápisů“**. Kontrola: `python3 -I tools/vitalne.py` vypíše hornú časť všetkých osôb; chybný
+  časti **„Podrobnosti zo zápisov“**. Kontrola: `python3 -I tools/vitalne.py` vypíše hornú časť všetkých osôb; chybný
   odhad oprav poľom `hore=[…]` pri osobe (`reference/data.md`). Po zápise nových osôb ho spusti.
 - **`souhrn`** (krátky text pre rodinu) je hore pod údajmi; bez neho sa ukáže poznámka (`note`, aj ako oddiely s nadpismi).
   Každá osoba okrem žijúcich má mať `souhrn` – napíš ho po zápise a aktualizuj pri nových zisteniach.
-- **`cz`** a **`varianty`** sa ukážu pod menom („česky: …“, „v zápisech též: …“).
+- **`cz`** a **`varianty`** sa ukážu pod menom („česky: …“, „v zápisoch aj: …“).
 - **Čistenie textov:** do dát smieš písať pracovné poznámky („čítané mnou 3. 4. 2026“, „denník #12“, „pozri denník č. 12“, „čítané pomocníkom“, „OVERENÉ MNOU“, „OPRAVA …:“, „(8)“ –
   číslo osoby, „prob“), web ich nezobrazí – `tools/cisty_text.py` ich pri exporte odstráni zo súhrnov, faktov, poznámok,
   textov bočných príbuzných, hypotéz a otvorených otázok (prepisy čistí len opatrne, latinský text nemení). Kontrola:
   `python3 -I tools/cisty_text.py 8` (pôvodný a vyčistený text). Staršie české značky („čteno mnou“, „deník #12“) odstráni tiež.
   Značky „ČÍTANÉ MNOU <dátum>:“ a „OVERENÉ POMOCNÍKOM:“ web neskryje celé (ostane „Čítané:“, „Overené pomocníkom:“). Novú značku, ktorá na webe ostala, doplň do nástroja.
 - **Popis rodu** v `LINES` môže mať viac odsekov oddelených prázdnym riadkom: prvý je úvod, ďalšie sa ukážu pod ním.
-- **„Podrobnosti ze zápisů“** a **„Historické udalosti“** sú zbalené sekcie s nadpisom a krátkym súhrnom
+- **„Podrobnosti zo zápisov“** a **„Historické udalosti“** sú zbalené sekcie s nadpisom a krátkym súhrnom
   (počet údajov, roky života a počet udalostí) – spoločný štýl `.sekcia` v `global.css`.
 
 ## Historické udalosti na stránke osoby (ck-pedigree)
@@ -286,7 +308,8 @@ o každom súbore a vypíše zoznam:
   súboru (alebo naopak) a na Windows a macOS cesty, ktoré sa líšia len veľkosťou písmen; tie skript nezmení.
 - **Zmazané v projekte**: súbor projekt zmazal a šablóna ho nezmenila, ostane zmazaný.
 - **Šablóna už nemá**: súbor ostal (skript nič nemaže) a hlási sa pri každej aktualizácii. Skontroluj, či ho web
-  ešte potrebuje; prípadne ho zmaž ručne a spusti `--vyreseno` s jeho cestou.
+  ešte potrebuje; prípadne ho zmaž ručne a spusti `--vyreseno` s jeho cestou. Pri prechode na nový vzhľad (0.16.0)
+  sú to `web/src/components/Pedigree.astro` a `MobileTree.astro` – nový web ich nepoužíva, zmaž ich.
 - **Prepísané, pôvodná verzia je v záloze** (`…/puvodni`): projekt zo staršej verzie bez `.skill_sablona/`. Upravené súbory nahradila nová
   verzia a pôvodné sú v `pracovni/zaloha_<datum>/puvodni/`; vlastné úpravy z nich prevezmi (porovnaj súbory).
 

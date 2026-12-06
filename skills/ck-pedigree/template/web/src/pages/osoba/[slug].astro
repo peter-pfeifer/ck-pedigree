@@ -1,11 +1,11 @@
 ---
+// Stránka predka podľa návrhu (obrazovka „Osoba“): cesta k východiskovej osobe, udalosti, súhrn, rodina,
+// príbuzní, zápisy z matrík (s výrezom a prepisom na rozbalenie); vpravo životná os a dve generácie predkov.
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
-import Record from '../../components/Record.astro';
-import Pedigree from '../../components/Pedigree.astro';
-import MobileTree from '../../components/MobileTree.astro';
 import HistorickeUdalosti from '../../components/HistorickeUdalosti.astro';
-import { people, families, lineByK, records, dateKey, href, statusClass } from '../../lib/data.js';
+import { people, lineByK, records, dateKey, href, statusClass, parseEvent, personFill, tint, kindLabel, kindClass, firstYear } from '../../lib/data.js';
+import udalosti from '../../generated/udalosti.json';
 
 export function getStaticPaths() {
   return Object.keys(people).map((slug) => ({ params: { slug } }));
@@ -13,101 +13,253 @@ export function getStaticPaths() {
 const p = people[Astro.params.slug];
 const line = p.line ? lineByK[p.line] : null;
 const recs = [...new Set(p.records)].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
-const path = [...p.path].reverse().filter(Boolean);
-// súhrn v nadpise rozbaľovacej sekcie „Podrobnosti ze zápisů“ (počet údajov, prípadne poznámka)
-const tvarUdaj = (n) => (n === 1 ? 'údaj' : n >= 2 && n <= 4 ? 'údaje' : 'údajů');
+const path = [...p.path].reverse().filter((s) => s && people[s]);
+const first = (n) => n.split(' ')[0];
+
+// udalosti z horných údajov („* 14. 2. 1890 Holice čp. 112“)
+const ev = p.top.map(parseEvent).filter(Boolean);
+const otherTop = p.top.filter((t) => !parseEvent(t));
+const birth = ev.find((e) => e.sym === '*') ?? ev.find((e) => e.sym === '~');
+const marriages = ev.filter((e) => e.sym === '×');
+const death = ev.find((e) => e.sym === '†') ?? ev.find((e) => e.sym === '▭');
+const life = udalosti.osoby?.[p.slug];
+const deathAge = life?.polozky.find((x) => x.m && /^zomrel/.test(x.m))?.vek;
+const spouseName = p.spouse && people[p.spouse] ? people[p.spouse].name : '';
+
+// súhrn v nadpise rozbaľovacej sekcie „Podrobnosti zo zápisov“
+const tvarUdaj = (n) => (n === 1 ? 'údaj' : n >= 2 && n <= 4 ? 'údaje' : 'údajov');
 const maPoznamku = !!(p.summary && p.note && p.note.length);
-const podrobnostiSum = [p.details.length ? `${p.details.length} ${tvarUdaj(p.details.length)}` : '', maPoznamku ? 'poznámka' : '']
-  .filter(Boolean).join(' · ');
+const podrobnostiSum = [p.details.length ? `${p.details.length} ${tvarUdaj(p.details.length)}` : '', maPoznamku ? 'poznámka' : ''].filter(Boolean).join(' · ');
+
+// životná os: míľniky osoby (narodenie, sobáš, deti v línii, úmrtie) a datované údaje zo zápisov
+const isEventLine = (t) => /^\s*([*~×†▭]|pokřtěn|pohřben|pokrsten|pochovan)/i.test(t);
+const lifeItems = [
+  ...(life?.polozky ?? []).filter((x) => x.m).map((x, i) => ({ y: x.rok, ord: i, m: x })),
+  ...p.facts.filter((f) => !isEventLine(f) && firstYear(f)).map((f, i) => ({ y: firstYear(f), ord: 100 + i, f })),
+].sort((a, b) => a.y - b.y || a.ord - b.ord);
+const histCount = life ? (life.pocty?.['1'] ?? 0) + (life.pocty?.['2'] ?? 0) : 0;
+const tvarUdalost = (n) => (n === 1 ? 'historická udalosť' : n >= 2 && n <= 4 ? 'historické udalosti' : 'historických udalostí');
+
+// dve generácie predkov pre bočný panel
+const father = p.father ? people[p.father] : null;
+const mother = p.mother ? people[p.mother] : null;
+const grand = [father?.father, father?.mother, mother?.father, mother?.mother].map((s) => (s ? people[s] : null));
+const hasAncestors = father || mother;
+const relWord = (i) => (i % 2 === 0 ? 'neznámy' : 'neznáma');
+const sideSplit = (name) => { const m = name.match(/^(.*?)\s*\(([^()]*)\)\s*$/); return m ? [m[1], m[2]] : [name, '']; };
 ---
-<Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
-  <div class="crumbs">
-    {path.map((s, i) => <>{i > 0 && <span>→</span>}{s === p.slug ? <span>{people[s].name}</span> : <a href={href.person(s)}>{people[s].name.split(' ')[0]} {people[s].years}</a>}</>)}
-  </div>
-  <h1>{p.name}</h1>
-  {p.cz && <p class="cz-name">česky: {p.cz}</p>}
-  {p.variants && p.variants.length > 0 && <p class="cz-name">v zápisech též: {p.variants.join(', ')}</p>}
-  <div class="chips">
-    {p.years && <span class="chip">{p.years}</span>}
-    <span class="chip">{p.rel}</span>
-    {line && <a class="chip" href={href.line(line.slug)}><span class="dot" style={`background:${line.color}`}></span>rod {line.name}</a>}
-    <span class={`chip ${statusClass(p.st)}`}>{p.status}</span>
-  </div>
-
-  {p.also.length > 0 && (
-    <p class="note">V rodokmenu dvakrát – pedigree collapse: je předkem přes {p.children.map((c, i) => <>{i > 0 && ' i přes '}<PersonLink slug={c} /></>)}.
-      Podruhé jako {p.also.map((a) => a.rel).join(', ')}.</p>
-  )}
-  {p.top.length > 0 && <ul class="facts">{p.top.map((f) => <li>{f}</li>)}</ul>}
-  {p.summary && <p class="note">{p.summary}</p>}
-  {!p.summary && typeof p.note === 'string' && p.note && <p class="note">{p.note}</p>}
-  {!p.summary && Array.isArray(p.note) && p.note.length > 0 && (
-    <div class="note note-sections">
-      {p.note.map(([h, t]) => (
-        <section>
-          <h3>{h}</h3>
-          {Array.isArray(t) ? <ul>{t.map((x) => <li>{x}</li>)}</ul> : <p>{t}</p>}
-        </section>
-      ))}
-    </div>
-  )}
-  {(p.details.length > 0 || (p.summary && p.note && p.note.length > 0)) && (
-    <details class="sekcia podrobnosti">
-      <summary>
-        <h2>Podrobnosti ze zápisů</h2>
-        {podrobnostiSum && <span class="sekcia-sum">{podrobnostiSum}</span>}
-      </summary>
-      {p.details.length > 0 && <ul class="facts small">{p.details.map((f) => <li>{f}</li>)}</ul>}
-      {p.summary && typeof p.note === 'string' && p.note && <p class="small">{p.note}</p>}
-      {p.summary && Array.isArray(p.note) && p.note.map(([h, t]) => <p class="small"><strong>{h}:</strong> {Array.isArray(t) ? t.join(' ') : t}</p>)}
-    </details>
-  )}
-
-  <HistorickeUdalosti slug={p.slug} sex={p.sex} />
-
-  <h2>Rodina</h2>
-  <div class="grid2">
-    <div class="card">
-      <h3>Rodiče</h3>
-      <p>Otec: {p.father ? <PersonLink slug={p.father} /> : <span class="muted">{p.fatherUnknown ? 'neuveden (nemanželské dítě)' : 'zatím neznámý'}</span>}<br />
-        Matka: {p.mother ? <PersonLink slug={p.mother} /> : <span class="muted">zatím neznámá</span>}</p>
-      {p.family && <p class="small"><a href={href.family(p.family)}>Rodina, ze které pochází →</a></p>}
-    </div>
-    {p.child && (
-      <div class="card">
-        <h3>{p.sex === 'M' ? 'Manželka' : 'Manžel'} a dítě v linii</h3>
-        <p>{p.spouse ? <PersonLink slug={p.spouse} /> : <span class="muted">{p.sex === 'F' && people[p.child]?.fatherUnknown ? 'otec dítěte neuveden' : 'neznámý partner'}</span>}<br />
-          {p.children.length > 1 ? 'Děti' : 'Dítě'}: {p.children.map((c, i) => <>{i > 0 && ', '}<PersonLink slug={c} /></>)}</p>
-        {p.ownFamily && <p class="small"><a href={href.family(p.ownFamily)}>Jejich rodina →</a></p>}
-      </div>
+<Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`} layout="bare">
+  <div class="wrap person-page">
+    {path.length > 1 && (
+      <nav class="path-crumbs" aria-label="Línia k východiskovej osobe">
+        <ol>
+          {path.slice(0, -1).map((s) => (
+            <li>
+              <a href={href.person(s)}><span class="dot" style={`background:${personFill(people[s])}`}></span>{first(people[s].name)} <span class="y">{people[s].years}</span></a>
+              <span class="arr" aria-hidden="true">→</span>
+            </li>
+          ))}
+          <li class="here" aria-current="page">{p.name}</li>
+        </ol>
+      </nav>
     )}
-  </div>
 
-  {p.side.length > 0 && (
-    <>
-      <h2>Příbuzní mimo přímou linii</h2>
-      <div class="grid2">
-        {p.side.map((s) => (
-          <div class="card"><h3>{s.name}</h3><p class="small">{s.text}</p>
-            {s.records.length > 0 && <p class="small">Zápisy: {s.records.filter((r) => records[r]).map((r, i) => <>{i > 0 && ' · '}<a href={href.record(r)}>{records[r].date}</a></>)}</p>}
+    <div class="person-layout">
+      <article class="person-main">
+        <header class="person-head">
+          <p class="kicker">{p.rel.charAt(0).toUpperCase() + p.rel.slice(1)}</p>
+          <h1>{p.name}</h1>
+          {p.cz && <p class="cz-name">česky: {p.cz}</p>}
+          {p.variants && p.variants.length > 0 && <p class="cz-name">v zápisoch aj: {p.variants.join(', ')}</p>}
+          <div class="chips">
+            {p.years && <span class="chip">{p.years}</span>}
+            {line && <a class="chip" style={`background:${tint(line.color)}`} href={href.line(line.slug)}><span class="dot" style={`background:${line.color}`}></span>rod {line.name}</a>}
+            <span class={`chip ${statusClass(p.st)}`}>{p.status}</span>
           </div>
-        ))}
-      </div>
-    </>
-  )}
+        </header>
 
-  <h2>Předci</h2>
-  <div class="only-desktop"><Pedigree k={p.k} /></div>
-  <div class="only-mobile"><MobileTree k={p.k} /></div>
+        {(birth || marriages.length > 0 || death) && (
+          <dl class="events">
+            <div>
+              <dt>{birth?.sym === '~' ? '~ Krst' : '* Narodenie'}</dt>
+              {birth ? <><dd class="date">{birth.date}</dd>{birth.place && <dd>{birth.place}</dd>}</> : <dd class="date empty">neznáme</dd>}
+            </div>
+            <div>
+              <dt>× Sobáš</dt>
+              {marriages.length ? (
+                <>
+                  <dd class="date">{marriages[0].date}</dd>
+                  <dd>{[marriages[0].place, marriages.length === 1 ? spouseName : ''].filter(Boolean).join(' · ')}</dd>
+                  {marriages.slice(1).map((m) => <dd>{m.label}: {m.date}{m.place && ` · ${m.place}`}</dd>)}
+                </>
+              ) : <dd class="date empty">{p.gen === 0 ? '—' : 'nenájdený'}</dd>}
+            </div>
+            <div>
+              <dt>{death?.sym === '▭' ? 'Pohreb' : '† Úmrtie'}</dt>
+              {death ? <><dd class="date">{death.date}</dd>{(death.place || deathAge) && <dd>{[death.place, deathAge && `vo veku ${deathAge}`].filter(Boolean).join(' · ')}</dd>}</> : <dd class="date empty">{p.y && /^\*/.test(p.y.trim()) ? '—' : 'neznáme'}</dd>}
+            </div>
+          </dl>
+        )}
+        {otherTop.length > 0 && <ul class="facts">{otherTop.map((f) => <li lang="cs">{f}</li>)}</ul>}
 
-  {p.docs.length > 0 && (
-    <>
-      <h2>Rodinné dokumenty</h2>
-      <div class="docs">{p.docs.map((d) => <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>)}</div>
-    </>
-  )}
+        {p.also.length > 0 && (
+          <p class="note">V rodokmeni dvakrát – je predkom cez {p.children.map((c, i) => <>{i > 0 && ' aj cez '}<PersonLink slug={c} /></>)}.
+            Druhýkrát ako {p.also.map((a) => a.rel).join(', ')}.</p>
+        )}
 
-  <h2>Zápisy z matrik</h2>
-  {recs.length ? <div class="recs">{recs.map((r) => <Record id={r} showPeople exclude={p.slug} />)}</div>
-    : <p class="muted">K této osobě zatím nemáme vlastní matriční zápis – údaje pocházejí ze zápisů jejích dětí{p.st === 'fam' ? ' nebo od rodiny' : ''}.</p>}
+        {p.summary && <p class="summary-cs" lang="cs">{p.summary}</p>}
+        {!p.summary && typeof p.note === 'string' && p.note && <p class="note" lang="cs">{p.note}</p>}
+        {!p.summary && Array.isArray(p.note) && (
+          <div class="note note-sections" lang="cs">
+            {p.note.map(([h, t]) => (
+              <section>
+                <h3>{h}</h3>
+                {Array.isArray(t) ? <ul>{t.map((x) => <li>{x}</li>)}</ul> : <p>{t}</p>}
+              </section>
+            ))}
+          </div>
+        )}
+
+        {(p.details.length > 0 || (p.summary && p.note)) && (
+          <details class="sekcia podrobnosti">
+            <summary>
+              <h2>Podrobnosti zo zápisov</h2>
+              {podrobnostiSum && <span class="sekcia-sum">{podrobnostiSum}</span>}
+            </summary>
+            {p.details.length > 0 && <ul class="facts" lang="cs">{p.details.map((f) => <li>{f}</li>)}</ul>}
+            {p.summary && typeof p.note === 'string' && p.note && <p class="small" lang="cs">{p.note}</p>}
+            {p.summary && Array.isArray(p.note) && p.note.map(([h, t]) => <p class="small" lang="cs"><strong>{h}:</strong> {Array.isArray(t) ? t.join(' ') : t}</p>)}
+          </details>
+        )}
+
+        <section class="sec" aria-labelledby="h-rodina">
+          <h2 id="h-rodina">Rodina</h2>
+          <div class="fam-cards">
+            <div class="card">
+              <h3 class="label">Rodičia</h3>
+              <p><span class="who">Otec</span><br />{p.father ? <PersonLink slug={p.father} /> : <span class="muted">{p.fatherUnknown ? 'neuvedený (nemanželské dieťa)' : 'zatiaľ neznámy'}</span>}</p>
+              <p><span class="who">Matka</span><br />{p.mother ? <PersonLink slug={p.mother} /> : <span class="muted">zatiaľ neznáma</span>}</p>
+              {p.family && <a href={href.family(p.family)}>Rodina, z ktorej pochádza →</a>}
+            </div>
+            {p.child && (
+              <div class="card">
+                <h3 class="label">{p.sex === 'M' ? 'Manželka' : 'Manžel'} a {p.children.length > 1 ? 'deti' : 'dieťa'} v línii</h3>
+                <p><span class="who">{p.sex === 'M' ? 'Manželka' : 'Manžel'}</span><br />{p.spouse ? <PersonLink slug={p.spouse} /> : <span class="muted">{p.sex === 'F' && people[p.child]?.fatherUnknown ? 'otec dieťaťa neuvedený' : 'neznámy partner'}</span>}</p>
+                <p><span class="who">{p.children.length > 1 ? 'Deti' : 'Dieťa'}</span><br />{p.children.map((c, i) => <>{i > 0 && <br />}<PersonLink slug={c} /></>)}</p>
+                {p.ownFamily && <a href={href.family(p.ownFamily)}>Ich rodina →</a>}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {p.side.length > 0 && (
+          <section class="sec" aria-labelledby="h-pribuzni">
+            <h2 id="h-pribuzni">Príbuzní mimo priamej línie</h2>
+            <ul class="rel-list">
+              {p.side.map((s) => {
+                const [nm, meta] = sideSplit(s.name);
+                const rr = s.records.filter((r) => records[r]);
+                return (
+                  <li>
+                    <details>
+                      <summary><span class="nm" lang="cs">{nm}</span>{meta && <span class="meta" lang="cs">{meta}</span>}<span class="chev" aria-hidden="true">▾</span></summary>
+                      <div class="body">
+                        {s.text && <p lang="cs">{s.text}</p>}
+                        {rr.length > 0 && <p>Zápisy: {rr.map((r, i) => <>{i > 0 && ' · '}<a href={href.record(r)}>{records[r].date}</a></>)}</p>}
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {p.docs.length > 0 && (
+          <section class="sec" aria-labelledby="h-dok">
+            <h2 id="h-dok">Rodinné dokumenty</h2>
+            <div class="docs">{p.docs.map((d) => <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>)}</div>
+          </section>
+        )}
+
+        <section class="sec" aria-labelledby="h-zapisy">
+          <div class="sec-head">
+            <h2 id="h-zapisy">Zápisy z matrík</h2>
+            <a class="more" href={`/zapisy/?osoba=${p.slug}`}>Všetky zápisy →</a>
+          </div>
+          {recs.length ? (
+            <ol class="rec-rows">
+              {recs.map((key) => {
+                const r = records[key];
+                return (
+                  <li>
+                    <span class="d">{r.date}</span>
+                    <span class={`kchip ${kindClass(r)}`}>{kindLabel(r)}</span>
+                    <div class="t">
+                      <a href={href.record(r.key)} lang="cs">{r.title}</a>
+                      <span class="src" lang="cs">{r.archive && r.volume ? r.volume : r.vdesc}{r.scan ? ` · snímka ${r.scan}` : ''}</span>
+                      {(r.img || r.orig) && (
+                        <details class="transcript">
+                          <summary>{r.img ? 'Výrez zo snímky' : 'Text z matriky'}{r.img && r.orig ? ' a prepis' : ''}</summary>
+                          {r.img && (
+                            <a class="scan-link" href={r.full ? `/zdroje/${r.key}.jpg` : `/img/${r.key}.jpg`} target="_blank" rel="noopener">
+                              <span class="hl-wrap"><img src={`/img/${r.key}.jpg`} alt={`Výrez zápisu: ${r.title}`} loading="lazy" />{r.boxes.map(([x0, y0, x1, y1]) => <span class="hl" style={`left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`}></span>)}</span>
+                            </a>
+                          )}
+                          {r.orig && <div class="tr-grid"><div><h4>Prepis originálu</h4><p class="tr-orig">{r.orig}</p></div><div><h4>Preklad</h4><p class="tr-cs">{r.cs}</p></div></div>}
+                        </details>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : <p class="muted">K tejto osobe zatiaľ nemáme vlastný matričný zápis – údaje pochádzajú zo zápisov jej detí{p.st === 'fam' ? ' alebo od rodiny' : ''}.</p>}
+        </section>
+
+        <HistorickeUdalosti slug={p.slug} sex={p.sex} />
+      </article>
+
+      <aside class="person-side">
+        {lifeItems.length > 0 && (
+          <section class="side-box alt" aria-labelledby="h-os">
+            <h2 id="h-os" class="label">Životná os</h2>
+            <ol class="lifeline">
+              {lifeItems.map((it) => (
+                <li>
+                  <span class="y">{it.y}</span>
+                  {it.m ? (
+                    <span class="tx">{it.m.m.charAt(0).toUpperCase() + it.m.m.slice(1)}{it.m.slug ? <>: <a href={href.person(it.m.slug)}>{it.m.meno}</a></> : ''} · {it.m.text}{it.m.vek && <span class="age"> · {it.m.vek}</span>}</span>
+                  ) : <span class="tx" lang="cs">{it.f}</span>}
+                </li>
+              ))}
+            </ol>
+            {histCount > 0 && <a class="foot" href="#historicke-udalosti">+ {histCount} {tvarUdalost(histCount)} {life.zivot.text.replace(/\s/g, '')}</a>}
+          </section>
+        )}
+
+        {hasAncestors && (
+          <section class="side-box plain" aria-labelledby="h-pred">
+            <h2 id="h-pred" class="label">Predkovia</h2>
+            <div class="mini-tree">
+              {grand.some(Boolean) && (
+                <>
+                  <div class="lvl">Prarodičia</div>
+                  {grand.map((g, i) => g
+                    ? <a class="tile" href={href.person(g.slug)} style={`background:${personFill(g)}`}>{g.name}<br /><span>{g.years || 'neznáme'}</span></a>
+                    : <div class="tile none">{relWord(i)}</div>)}
+                </>
+              )}
+              <div class="lvl">Rodičia</div>
+              {[father, mother].map((g, i) => g
+                ? <a class="tile" href={href.person(g.slug)} style={`background:${personFill(g)}`}>{g.name}<br /><span>{g.years || 'neznáme'}</span></a>
+                : <div class="tile none">{relWord(i)}</div>)}
+              <div class="me">{p.name}{p.years && ` · ${p.years}`}</div>
+            </div>
+            {p.gen <= 10 && <a class="more" href={`/vejir/?osoba=${p.slug}`}>Ukázať vo vejári →</a>}
+          </section>
+        )}
+      </aside>
+    </div>
+  </div>
 </Base>

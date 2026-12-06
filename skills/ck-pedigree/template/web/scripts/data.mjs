@@ -1,15 +1,15 @@
-// `npm run data`: spustí ../tools/export_web.py prvním funkčním Pythonem 3.
-// macOS/Linux: python3; Windows: python nebo py -3 („python3“ tam bývá jen nefunkční alias z Microsoft Store).
-// -X utf8: s -I se proměnná PYTHONUTF8 ignoruje, na Windows by jinak výstup a soubory byly v cp1250.
+// `npm run data`: spustí ../tools/export_web.py prvým funkčným Pythonom 3.
+// macOS/Linux: python3; Windows: python alebo py -3 („python3“ tam býva len nefunkčný alias z Microsoft Store).
+// -X utf8: s -I sa premenná PYTHONUTF8 ignoruje, na Windows by inak výstup a súbory boli v cp1250.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// Astro 7 potřebuje Node ≥ 22.12 – říct to hned a srozumitelně, ne až chybou při `astro build`.
+// Astro 7 potrebuje Node ≥ 22.12 – povedať to hneď a zrozumiteľne, nie až chybou pri `astro build`.
 const [maj, min] = process.versions.node.split(".").map(Number);
 if (maj < 22 || (maj === 22 && min < 12)) {
-  console.error(`CHYBA: web potřebuje Node 22.12 nebo novější, tady je ${process.versions.node}. Nainstaluj aktuální ` +
-    "Node LTS (macOS: brew install node, Windows: winget install OpenJS.NodeJS.LTS, pak restart Claude Code) a spusť znovu.");
+  console.error(`CHYBA: web potrebuje Node 22.12 alebo novší, tu je ${process.versions.node}. Nainštaluj aktuálny ` +
+    "Node LTS (macOS: brew install node, Windows: winget install OpenJS.NodeJS.LTS, potom reštart Claude Code) a spusti znova.");
   process.exit(1);
 }
 
@@ -35,5 +35,5 @@ for (const [cmd, ...pre] of candidates) {
   }
   process.exit(run.status ?? 1);
 }
-console.error("Nenašel jsem Python 3.9+ (python3, python ani py -3). Nainstalujte ho (python.org) a zkuste to znovu.");
+console.error("Nenašiel som Python 3.9+ (python3, python ani py -3). Nainštalujte ho (python.org) a skúste to znova.");
 process.exit(1);

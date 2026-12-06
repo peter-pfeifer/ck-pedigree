@@ -1,31 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
-import PersonLink from '../components/PersonLink.astro';
-import { lines, people, href, linesTitle } from '../lib/data.js';
+import PageHead from '../components/PageHead.astro';
+import RodArc from '../components/RodArc.astro';
+import { lines, people, href, linesTitle, config, byK } from '../lib/data.js';
 const list = Object.values(lines).sort((a, b) => a.k - b.k);
+const rodyText = config.rody ?? {};
+const cols = [[list.filter((l) => l.k < 12), 'Po otcovi', byK[2]], [list.filter((l) => l.k >= 12), 'Po mame', byK[3]]];
 ---
 <Base title="Rody">
-  <h1>{linesTitle(list.length)}</h1>
-  <p class="lead">Rodokmen se větví podle osmi pradědečků a prababiček – rodičů dědečků a babiček. Každý rod je jedna z těchto větví se všemi svými předky.</p>
-  {list.length === 0 && <p>Rody se ukážou, až budou v rodokmenu známí pradědečkové a prababičky.</p>}
-  <h2>Po otci</h2>
-  <div class="grid2">
-    {list.filter((l) => l.k < 12).map((l) => (
-      <a class="card line-card card-link" style={`--c:${l.color}`} href={href.line(l.slug)}>
-        <h3>{l.name}</h3>
-        <p class="small">{l.desc}</p>
-        <p class="small muted">{l.people.length} předků · začíná u {people[l.root].name}</p>
-      </a>
-    ))}
-  </div>
-  <h2>Po matce</h2>
-  <div class="grid2">
-    {list.filter((l) => l.k >= 12).map((l) => (
-      <a class="card line-card card-link" style={`--c:${l.color}`} href={href.line(l.slug)}>
-        <h3>{l.name}</h3>
-        <p class="small">{l.desc}</p>
-        <p class="small muted">{l.people.length} předků · začíná u {people[l.root].name}</p>
-      </a>
+  <PageHead kicker="Rody" title={linesTitle(list.length)}>
+    Rodokmeň sa vetví podľa ôsmich pradedov a prababičiek – rodičov starých rodičov. Každý rod je jedna z týchto vetiev so všetkými svojimi predkami.
+  </PageHead>
+  {list.length === 0 && <p>Rody sa ukážu, keď budú v rodokmeni známi pradedovia a prababičky.</p>}
+  <div class="rody-cols">
+    {cols.map(([ls, side, parent]) => ls.length > 0 && (
+      <div>
+        <h3>{side}{parent && <> · {parent.name}</>}</h3>
+        <div class="stack">
+          {ls.map((l) => (
+            <a class="card card-link" href={href.line(l.slug)}>
+              <div class="rod-name row"><RodArc color={l.color} /><span class="rod-title">{l.name}</span></div>
+              {rodyText[l.k]?.remeslo && <p class="rod-trade">{rodyText[l.k].remeslo}{rodyText[l.k].miesto && <span class="rod-where"> · {rodyText[l.k].miesto}</span>}</p>}
+              <p class="rod-place">{l.desc}</p>
+              <p class="rod-count">{l.people.length} predkov · začína u {people[l.root].name}</p>
+              <span class="go">Otvoriť rod →</span>
+            </a>
+          ))}
+        </div>
+      </div>
     ))}
   </div>
 </Base>

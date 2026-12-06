@@ -1,18 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 ---
-<Base title="Hledat">
-  <h1>Hledat</h1>
-  <p class="lead">Jména, místa, čísla domů, povolání – hledá se ve všech stránkách webu.</p>
-  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-  <div id="search"></div>
+<Base title="Hľadať">
+  <PageHead kicker="Hľadanie" title="Hľadať v rodokmeni">
+    Mená, miesta, čísla domov, povolania – hľadá sa vo všetkých stránkach webu.
+  </PageHead>
+  <div class="search-page" data-pagefind-ignore>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+    <div id="search"></div>
+  </div>
   <script is:inline src="/pagefind/pagefind-ui.js"></script>
   <script is:inline>
     window.addEventListener('DOMContentLoaded', () => {
       if (window.PagefindUI) {
-        new PagefindUI({ element: '#search', showSubResults: true, translations: { placeholder: 'Hledat jméno, místo…', zero_results: 'Nic nenalezeno pro [SEARCH_TERM]' } });
+        const ui = new PagefindUI({ element: '#search', showSubResults: true, translations: { placeholder: 'Hľadať meno, miesto…', zero_results: 'Nič sa nenašlo pre [SEARCH_TERM]', clear_search: 'Vymazať', load_more: 'Zobraziť ďalšie výsledky', many_results: '[COUNT] výsledkov pre [SEARCH_TERM]', one_result: '[COUNT] výsledok pre [SEARCH_TERM]', searching: 'Hľadám [SEARCH_TERM]…' } });
+        // hľadanie z poľa v hlavičke (/hledat/?q=…)
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) ui.triggerSearch(q);
       } else {
-        document.getElementById('search').textContent = 'Vyhledávání je dostupné až po sestavení webu (npm run build).';
+        document.getElementById('search').textContent = 'Vyhľadávanie je dostupné až po zostavení webu (npm run build).';
       }
     });
   </script>

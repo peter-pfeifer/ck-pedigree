@@ -1,39 +1,57 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
-import { records, recordList } from '../../lib/data.js';
+import { records, recordList, kindLabel, kindClass } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return recordList.map((r) => ({ params: { key: r.key } }));
 }
 const r = records[Astro.params.key];
 ---
-<Base title={r.title} wide>
-  <p class="crumbs"><a href="/zapisy/">Zápisy z matrik</a> · <span class="kind">{r.kindName}</span></p>
-  <h1>{r.title}</h1>
-  <p class="lead">{r.summary}</p>
-  <div class="table-box"><table>
-    <tbody>
-      <tr><th>Datum</th><td>{r.date}</td></tr>
-      <tr><th>Archiv</th><td>{r.archive}</td></tr>
-      <tr><th>Svazek</th><td>{r.volume}</td></tr>
-      <tr><th>Snímek</th><td>{r.scan}{r.url && <> – <a href={r.url} target="_blank" rel="noopener">otevřít na portálu {r.portal}</a></>}</td></tr>
-      {r.people.length > 0 && <tr><th>Týká se</th><td>{r.people.map((s, i) => <>{i > 0 && ', '}<PersonLink slug={s} /></>)}</td></tr>}
-    </tbody>
-  </table></div>
-  {r.img && (
-    <p style="margin-top:1rem">
-      <a href={r.full ? `/zdroje/${r.key}.jpg` : `/img/${r.key}.jpg`} target="_blank" rel="noopener"><span class="hl-wrap" style="border:1px solid var(--line);border-radius:8px"><img src={`/img/${r.key}.jpg`} alt={`Výřez zápisu: ${r.title}`} />{r.boxes.map(([x0, y0, x1, y1]) => <span class="hl" style={`left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`}></span>)}</span></a>
-      <br /><span class="small muted">{r.boxes.length ? 'Červeně je označené místo, ze kterého čteme. ' : ''}{r.full ? 'Kliknutím otevřete výřez v plném rozlišení.' : ''}</span>
-    </p>
-  )}
-  {r.orig && (
-    <div class="transcript">
-      <div class="tr-grid">
-        <div><h2>Přepis originálu</h2><p class="tr-orig">{r.orig}</p></div>
-        <div><h2>Překlad</h2><p class="tr-cs">{r.cs}</p></div>
-      </div>
-      <p class="small muted">Nejistá čtení jsou označená (?), nečitelná místa […]. Přepis si můžete ověřit na výřezu výše.</p>
+<Base title={r.title}>
+  <p class="crumbs"><a href="/zapisy/">Zápisy z matrík</a> <span aria-hidden="true">→</span> <span class={`kchip ${kindClass(r)}`}>{kindLabel(r)}</span></p>
+  <div class="page-head">
+    <p class="kicker">{r.date}{r.archive && ` · ${r.archive}`}</p>
+    <h1 lang="cs" style="font-size:clamp(34px,4vw,52px);line-height:1.08">{r.title}</h1>
+    {r.summary && <p class="lead" lang="cs">{r.summary}</p>}
+  </div>
+  <div class="rec-page">
+    <div class="stack">
+      {r.img && (
+        <figure class="stack-sm" style="margin:0">
+          <a class="scan-link" href={r.full ? `/zdroje/${r.key}.jpg` : `/img/${r.key}.jpg`} target="_blank" rel="noopener"><span class="hl-wrap"><img src={`/img/${r.key}.jpg`} alt={`Výrez zápisu: ${r.title}`} />{r.boxes.map(([x0, y0, x1, y1]) => <span class="hl" style={`left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`}></span>)}</span></a>
+          <figcaption class="small muted">{r.boxes.length ? 'Červenou je označené miesto, z ktorého čítame. ' : ''}{r.full ? 'Kliknutím otvoríte výrez v plnom rozlíšení.' : ''}</figcaption>
+        </figure>
+      )}
+      {r.orig && (
+        <div class="transcript stack-sm">
+          <div class="tr-grid">
+            <div><h2>Prepis originálu</h2><p class="tr-orig">{r.orig}</p></div>
+            <div><h2>Preklad</h2><p class="tr-cs">{r.cs}</p></div>
+          </div>
+          <p class="small muted">Neisté čítania sú označené (?), nečitateľné miesta […]. Prepis si môžete overiť na výreze.</p>
+        </div>
+      )}
     </div>
-  )}
+    <aside class="side-box plain">
+      <h2 class="label">O zápise</h2>
+      <dl class="facts-dl">
+        <dt>Dátum</dt><dd>{r.date}</dd>
+        <dt>Druh</dt><dd>{kindLabel(r)}</dd>
+        {r.archive && <><dt>Archív</dt><dd lang="cs">{r.archive}</dd></>}
+        {(r.volume || r.vdesc) && <><dt>Zväzok</dt><dd lang="cs">{r.volume || r.vdesc}</dd></>}
+        {r.scan && <><dt>Snímka</dt><dd>{r.scan}</dd></>}
+      </dl>
+      <div class="stack-sm">
+        {r.url && <a class="more" href={r.url} target="_blank" rel="noopener">Snímka na portáli {r.portal} →</a>}
+        {r.full && <a class="more" href={`/zdroje/${r.key}.jpg`} target="_blank" rel="noopener">Plné rozlíšenie →</a>}
+      </div>
+      {r.people.length > 0 && (
+        <div class="stack-sm">
+          <h2 class="label">Týka sa</h2>
+          <ul class="facts" style="list-style:none;padding:0">{r.people.map((s) => <li><PersonLink slug={s} /></li>)}</ul>
+        </div>
+      )}
+    </aside>
+  </div>
 </Base>

@@ -1,15 +1,34 @@
-# Co je nového
+# Čo je nové
 
-Změny ve skillu ck-pedigree (vychází ze skillu rodokmen od Jindřicha Šaršona), nejnovější verze nahoře. Každá verze má na GitHubu i
-[vydání (Releases)](https://github.com/peter-pfeifer/ck-pedigree/releases) – kdo chce dostávat upozornění,
-dá v repozitáři **Watch → Custom → Releases**.
+Zmeny v skille ck-pedigree (vychádza zo skillu rodokmen od Jindřicha Šaršona), najnovšia verzia hore. Každá verzia má na GitHube aj
+[vydanie (Releases)](https://github.com/peter-pfeifer/ck-pedigree/releases) – kto chce dostávať upozornenia,
+dá v repozitári **Watch → Custom → Releases**.
 
-Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
+Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
 ## Nevydané
 
-Skill prechádza z češtiny do slovenčiny: komunikuje a píše zápisy (denník, STAV, poznámky, zhrnutia a preklady
-zápisov) len po slovensky. Staré české zápisy v projekte ostávajú, kým ich nepreložíme samostatne.
+Celý skill je po slovensky a rodinný web dostal nový vzhľad. Claude komunikuje a píše zápisy (denník, STAV, poznámky,
+zhrnutia a preklady zápisov) len po slovensky; staré české zápisy v projekte ostávajú a nástroje im rozumejú.
+
+- **Návody a nástroje po slovensky:** SKILL.md, všetky návody v `reference/` a výpisy všetkých nástrojov (aj GEDCOM
+  „Žijúca/Chránená osoba“, výpis aktualizácie projektu). Nástroje čítajú české aj slovenské značky v dátach
+  („před/pred“, „Žijící/Žijúci“, „sňatek nenalezen/sobáš nenájdený“, „Vyřešeno/Vyriešené“, citlivé slová…).
+- **Nový vzhľad webu** (návrh z Claude Design): nová úvodná stránka (nadtitul a slogan, vejár, karty rodov, kapitoly
+  histórie, zaujímavosti, otvorené otázky s prioritou), stránka osoby so životnou osou, pole hľadania v hlavičke,
+  písma Cormorant Garamond a Source Sans 3 priamo na webe (`@fontsource`, licencia OFL, žiadne Google Fonts),
+  Astro 7.4, Pagefind 1.6. Nové nepovinné kľúče v `data/web.json`: `uvod.nadtitul`, `pribeh.nadpis_na_uvodu`,
+  `pribeh.perex`, `rody.<8–15>.remeslo/miesto`, `zajimavosti_na_uvodu[].rod` – bez nich sa texty vezmú z dát
+  (`reference/web.md`). Odpoveď „Priorita 1:“ (2, 3) v `ISSUES` dá otázku na úvodnú stránku. Slovo „ck-pedigree“
+  v pätičke je odkaz na skill. Odstránené komponenty `Pedigree.astro` a `MobileTree.astro`.
+- **Web rozumie slovenským faktom:** „pokrstený/pochovaný“ (popri „pokřtěn/pohřben“) a slovenské mesiace v rozpätí dátumov;
+  „Vyriešené:“ skryje otázku na stránke „Čo hľadáme“.
+- **Šablóna projektu po slovensky:** `STAV.md` (sekcie „Pre koho“ a „Rozpracované“; staršie projekty majú české názvy
+  a fungujú ďalej), `osoby.py`, denník, `web.json` (predvolená pätička), skripty nasadenia a ich výpisy.
+- **Ukážková rodina Novákovcov** (`novy_projekt.py --ukazka`) po slovensky: zhrnutia, preklady zápisov, príbeh,
+  zaujímavosti, úvod webu; prepisy originálov ostali. Miesta v `mista.json` nájde mapa aj v slovenských tvaroch
+  („v Holiciach“, „v Dolnej Rovni“).
+- **README po slovensky** (časť „Inštalácia“).
 
 ## 0.15.0 – 3. 12. 2026
 
