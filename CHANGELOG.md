@@ -6,7 +6,7 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
-## Nevydané
+## 0.16.0 – 6. 12. 2026
 
 Celý skill je po slovensky a rodinný web dostal nový vzhľad. Claude komunikuje a píše zápisy (denník, STAV, poznámky,
 zhrnutia a preklady zápisov) len po slovensky; staré české zápisy v projekte ostávajú a nástroje im rozumejú.
@@ -30,6 +30,9 @@ zhrnutia a preklady zápisov) len po slovensky; staré české zápisy v projekt
   („v Holiciach“, „v Dolnej Rovni“).
 - **README po slovensky** (časť „Inštalácia“), nová snímka ukážkového webu a nový banner (`docs/banner.jpg`,
   `docs/facebook.jpg`) v novom vzhľade: vejár predkov, životná os a historické udalosti vymyslenej rodiny Novákovcov.
+- **Aktualizácia staršieho projektu:** dáta ostávajú. Po aktualizácii spustite vo `web/` `npm install` (nové písma,
+  Astro 7.4). Výpis v skupine „Šablóna už nemá“ ukáže `Pedigree.astro` a `MobileTree.astro` – nový web ich
+  nepoužíva, Claude ich zmaže (`reference/web.md` → Aktualizácia staršieho projektu).
 
 ## 0.15.0 – 3. 12. 2026
 
