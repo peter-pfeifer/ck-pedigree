@@ -5,7 +5,7 @@
 > FamilySearch, nasadenie webu cez SFTP…). Zlepšenia, ktoré sa hodia všetkým, posielam pôvodnému autorovi.
 > Skill komunikuje a píše zápisy po slovensky (od 4. 12. 2026). Staršie české zápisy v projekte ostávajú a nástroje im rozumejú.
 
-![Rodokmeň z matrík a rodinný web – vejár predkov, mapa a zaujímavosti](docs/banner.jpg)
+![Rodokmeň z matrík a rodinný web – vejár predkov, životná os a historické udalosti](docs/banner.jpg)
 
 Claude vás prevedie tvorbou rodokmeňa **od rodinných spomienok cez digitalizované matriky až po pekný rodinný web**
 s vejárom predkov, mapou, príbehom rodu a výrezmi pôvodných zápisov s prepisom a prekladom.

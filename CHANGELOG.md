@@ -28,7 +28,8 @@ zhrnutia a preklady zápisov) len po slovensky; staré české zápisy v projekt
 - **Ukážková rodina Novákovcov** (`novy_projekt.py --ukazka`) po slovensky: zhrnutia, preklady zápisov, príbeh,
   zaujímavosti, úvod webu; prepisy originálov ostali. Miesta v `mista.json` nájde mapa aj v slovenských tvaroch
   („v Holiciach“, „v Dolnej Rovni“).
-- **README po slovensky** (časť „Inštalácia“).
+- **README po slovensky** (časť „Inštalácia“), nová snímka ukážkového webu a nový banner (`docs/banner.jpg`,
+  `docs/facebook.jpg`) v novom vzhľade: vejár predkov, životná os a historické udalosti vymyslenej rodiny Novákovcov.
 
 ## 0.15.0 – 3. 12. 2026
 
