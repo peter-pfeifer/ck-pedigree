@@ -74,6 +74,9 @@ vyskúšaný.
 
 - **Stav k 6. 12. 2026 (verzia 0.16.0):** Claude Code s hlavným modelom **Claude Opus 5.5**. Pomocníci, ktorí hľadajú
   a čítajú matriky ako prví, bežia na **Claude Sonnet 5.5**. Každý ich nález potom hlavný model overuje na snímke.
+- **Od nasledujúcej verzie:** pomocníci bežia na rovnakom modeli ako hlavný (**Claude Opus 5.5**). Audit čítaní ukázal,
+  že Sonnet mal chybu v kľúčovom údaji asi dvakrát častejšie ako Opus. Najdrahší model (Fable) Claude použije len
+  s vaším súhlasom.
 - Vyskúšané na niekoľkých skutočných rodokmeňoch (najväčší má 243 predkov v 11 generáciách a 192 matričných zápisov).
   Výsledok sa porovnával s vetvou, ktorú sme roky robili ručne.
 

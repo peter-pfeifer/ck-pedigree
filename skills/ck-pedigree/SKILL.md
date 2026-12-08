@@ -201,9 +201,10 @@ pre každý web pre všetky procesy na počítači.
 ### Pomocníci (subagenti) – šetrne
 Na veľké kolo (napr. „prejdi 5 zväzkov a nájdi všetkých Novákov“) môžeš pustiť 2–4 pomocníkov paralelne, každého na
 inú vetvu alebo archív (jedno kolo ≈ 15–25 nových predkov). Stojí veľa kreditov – pred veľkým kolom povedz používateľovi,
-čo plánuješ a prečo, a nechaj si to schváliť. **Spúšťaj ich na lacnejšom modeli** (Agent s `model: "sonnet"`):
-hľadanie a prvé čítanie zvládnu, overenie na snímke a zápis do dát robíš ty. Povedz to používateľovi, nech vie, prečo kreditov
-neubúda až toľko.
+čo plánuješ a prečo, a nechaj si to schváliť. **Model pomocníka:** rovnako silný ako hlavný (Agent s `model: "opus"`),
+**nikdy lacnejší** (Sonnet, Haiku) – ani na čítanie, ani na iné úlohy. V jednom projekte mal lacnejší model pri prvom
+čítaní chybu v kľúčovom údaji asi dvakrát častejšie (23 % proti 11 % zápisov) a zápisy čítané len lacnejším pomocníkom
+v 46 %. **Najdrahší model (Fable) len s výslovným súhlasom používateľa.** Overenie na snímke a zápis do dát robíš ty.
 - Presné zadanie: zväzok, snímky, koho hľadať, formát výsledku (kľúč, snímka, súradnice zápisu, prepis), technické
   pasce z `reference/matriky.md` a pravidlá brzdy (sieť len cez `tools/slusne.py`, pri hláške „zastavený“ skončiť
   a ohlásiť). Nech pri každej prejdenej snímke napíše, čo na nej skutočne prečítal (rok, prvé meno), a spomenie aj zjavne
@@ -214,12 +215,13 @@ neubúda až toľko.
   predka natrvalo. Prijmi ho len s dokladom: pri každej snímke prvé a posledné meno a rozsah dátumov, čítané vo zväčšení
   (celá strana zmenšená na obrazovku nestačí); nadväzujúce úseky nech sa o snímku prekrývajú. Do zadania mu napíš štruktúru
   prameňa (čo je v ktorom stĺpci, či je register len zomrelých, alebo spoločný). V denníku rozlíš úsek prejdený
-  **s dokladom** a len **orientačne** – „už prejdené, znova nehľadať“ platí len pre prvý. Čítanie knihy bez registra
-  (hľadanie naslepo) daj silnejšiemu modelu, nie lacnejšiemu.
+  **s dokladom** a len **orientačne** – „už prejdené, znova nehľadať“ platí len pre prvý.
 - **Ich čítanie vždy over sám na snímke** (`python3 -I tools/overit.py <snímka> x0,y0,x1,y1 pracovni/over`, zlomky
   0–1, rozdelí zápis na dve čitateľné polovice), skôr než ho zapíšeš ako `doc`. Používateľovi to vysvetli správne: je to rovnaký
   model, ide o princíp štyroch očí – pomocník nemá kontext (dve rodiny rovnakého mena v dedine).
-- **Výrezy cez pomocníka (ck-pedigree):** po väčšej dávke snímok môže pomocník na lacnejšom modeli nájsť zápisy na snímkach
+- **Druhé čítanie naslepo:** pri zápisoch priamych predkov a skôr, než údaj zapíšeš ako `doc`, urob druhé čítanie
+  naslepo (`reference/matriky.md` → Druhé čítanie naslepo).
+- **Výrezy cez pomocníka (ck-pedigree):** po väčšej dávke snímok môže pomocník nájsť zápisy na snímkach
   a pripraviť `pracovni/vyrezy.json` (súradnice; píše len do `pracovni/`); ty spustíš `tools/vyrez_davka.py` a skontroluješ
   montáž – obrázky snímok tak nezaťažia tvoj kontext. Pri podobných zápisoch na jednej strane (dve Anny) kontroluj
   pozorne; rozhodnutia o dátach, čítanie ťažkého písma a denník nedeleguj. Na jednotlivé príkazy pomocníka nespúšťaj

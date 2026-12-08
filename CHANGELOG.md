@@ -6,6 +6,16 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
+## Nevydané
+
+- **Druhé čítanie naslepo** (`reference/matriky.md`): kedy ho robiť (priami predkovia, pred zápisom `doc`), ako
+  pripraviť výrez, čitateľ nevidí prepis ani dáta projektu, rozdiel rozhoduje obrázok (čítania A/B bez označenia
+  pôvodu, rovnaká prísnosť), zhoda nie je overenie, nerozhodnuté miesto ostáva s „(?)“. Vychádza z auditu 599 zápisov
+  jedného projektu (124 rozporov, 97 opravených kľúčových údajov).
+- **Model pomocníkov** (`SKILL.md` → Pomocníci): rovnako silný ako hlavný (`model: "opus"`), nie lacnejší (Sonnet,
+  Haiku) – v audite mal lacnejší model chybu v kľúčovom údaji asi dvakrát častejšie. Najdrahší model (Fable) len
+  s výslovným súhlasom používateľa.
+
 ## 0.16.0 – 6. 12. 2026
 
 Celý skill je po slovensky a rodinný web dostal nový vzhľad. Claude komunikuje a píše zápisy (denník, STAV, poznámky,

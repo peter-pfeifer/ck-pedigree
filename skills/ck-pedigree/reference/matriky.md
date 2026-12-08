@@ -170,7 +170,8 @@ dediny a sobáš bol v oddiele mestečka; dedina mala oddiel až na snímkach 38
 - **Druhé čítanie a opačná chyba:** keď nové čítanie odporuje viacerým nezávislým starším, daj všetky výskyty vedľa seba
   do jedného obrázka (výrezy pod sebou), kým niečo prepíšeš. Pri druhom čítaní celej knihy v plnom rozlíšení čítaj výrez
   stĺpcov ženích + nevesta (bez svedkov), hornú a dolnú polovicu strany; ráta sa rodičia a stav „vdovec“, ktoré polovičné
-  čítanie prehliadalo. Pri registri stačí úzky výrez stĺpca mien v plnom rozlíšení.
+  čítanie prehliadalo. Pri registri stačí úzky výrez stĺpca mien v plnom rozlíšení. Postup kontroly jednotlivých
+  zápisov: pozri **Druhé čítanie naslepo** nižšie.
 - **Rozlíšenie čítania** uveď pri každom „čítané mnou“; „nenájdené“ z polovičných či štvrtinových náhľadov je nespoľahlivé.
 - **Pomocník (subagent):** „nenájdené“ vracia často len preto, že obrázok nezobrazil – slabý negatív, kľúčové snímky prečítaj
   sám. Mená rodičov číta zle častejšie než dátumy (Johann × Thomas) – over v ďalšom zápise rodiny (krsty detí uvádzajú
@@ -241,6 +242,52 @@ dediny a sobáš bol v oddiele mestečka; dedina mala oddiel až na snímkach 38
 | *figulus*, *faber lignarius*, *murarius* | hrnčiar, tesár, murár |
 | *opilio*, *pastor*, *venator* | ovčiar, **pastier** (nie farár!), poľovník |
 | *mendicus*, *testamentum*, *mane / vespere* | žobrák, závet, ráno / večer |
+
+## Druhé čítanie naslepo
+
+Prvé čítanie zápisu má chyby, ktoré sám neuvidíš – čítaš to, čo už vieš. V jednom projekte malo 124 z 599 zápisov
+vecný rozdiel medzi prvým a nezávislým druhým čítaním; pri kontrole na obrázku sa opravilo 97 kľúčových údajov
+(povolanie, vek, kto žije, rodné priezvisko, mesiac). Mýlilo sa však aj druhé čítanie – preto rozhoduje obrázok,
+nie počet čitateľov.
+
+**Kedy.** Pri zápisoch priamych predkov, ktoré čítal len pomocník alebo len raz; kým údaj, na ktorom stojí väzba
+(rodičia, vek, kto žije / zomrel, dátum), zapíšeš ako `doc`; a vždy, keď chceš rozpor s iným zápisom vysvetliť
+chybou pisára.
+
+**Postup.**
+1. **Výrez:** jeden celý zápis v plnom rozlíšení (nie náhľad), rámček len okolo neho. Ak rok, mesiac alebo hlavička
+   stĺpcov nie sú pri zápise, pridaj ich ako ďalšiu časť výrezu (`vyrez_davka.py` – viac častí).
+2. **Čítanie naslepo:** čitateľ (pomocník na rovnako silnom modeli ako hlavný – pozri SKILL.md → Pomocníci) dostane
+   **len** výrez, druh zápisu a jazyk – nie prepis, nie dáta ani priečinok projektu, nie hypotézu, ktorú overuješ.
+   Číta pole po poli – pri matrikách dátum, dom, osoba, otec, matka, rodičia nevesty, vek, stav a povolanie, kto žije /
+   zomrel, vzťahová fráza, kmotri, okraj; pri iných listinách podľa druhu (strany, predmet, suma, dátum). Ku každému
+   poľu istotu istá / pravdepodobná / neistá; čo nevie, píše „(?)“ alebo „[…]“ a nedomýšľa. Ak výrez prečítať nevie,
+   povie to – je to výsledok „neprečítané“, nie zhoda. Viac čitateľov: každý zvlášť, čítania sa neslučujú a nehlasuje sa.
+3. **Porovnanie:** polož obe čítania vedľa seba. **Rozdiel je** aj údaj, ktorý má jedno čítanie s „(?)“ a druhé iným
+   znením. **Nie je rozdielom** len pravopis toho istého mena (Mathias / Matěj), skratka a údaj, ktorý jedno čítanie
+   vôbec neuvádza alebo ktorý na výreze nie je. Zapíš zvlášť počet zápisov (zhoda / rozpor / neprečítané) a počet
+   rozdielov.
+4. **Rozhodnutie na obrázku:** pri každom rozdiele zväčši miesto 2–3× a porovnaj tvar písmen s tou istou rukou na
+   strane. Čítania označ A a B bez toho, ktoré je pôvodné, a na obe použi rovnakú prísnosť. Výsledok: *A* / *B* /
+   *iné* (napíš čo) / *nerozhodnuté* – nerozhodnuté vždy, keď nie je jasné ani jedno. **Nehlasuj** a nedávaj prednosť
+   prvému ani druhému čítaniu.
+5. **Nerozhodnuté:** pozri väčšiu snímku alebo originál v archíve v plnom rozlíšení. Ak ani to nerozhodne, nechaj
+   v prepise obe čítania s „(?)“ a otázku daj do `ISSUES`. Ak bol údaj v dátach už ako `doc`, navrhni zníženie istoty.
+6. **Zhoda nie je overenie:** zhoda dvoch čítaní (najmä toho istého modelu z toho istého výrezu – chyby ako 3/5 či 1/7
+   môžu byť rovnaké) sama osebe istotu na `doc` nezvyšuje. Rozhodujú neistoty zapísané v čítaniach a kontrola na
+   obrázku. Nové meno alebo údaj, ktorý má len jeden čitateľ, je stopa, nie údaj.
+7. **Zápis:** opravu predlož používateľovi ako návrh – čo sa v zápise mení a čo to znamená pre osoby a hypotézy
+   (aj keď sa výsledok nemení, ale mení sa vysvetlenie, napr. „chyba pisára“ → „chyba prepisu“). Zapíš až po súhlase.
+   V zhrnutí zápisu nechaj stopu („PRVÉ ČÍTANIE: … DRUHÉ ČÍTANIE NASLEPO <dátum>: …“) a do denníka zapíš, kto čítal
+   (model alebo človek), z akého výrezu a počty zhoda / oprava / nerozhodnuté.
+
+**Pasce.**
+- Výrez s viacerými zápismi alebo zo zlej strany: čitateľ prečíta iný zápis. Pred porovnaním over na výreze meno
+  a dátum; pri inom zápise nič neporovnávaj, len oprav výrez.
+- Výrez bez roku, hlavičky alebo s odrezaným okrajom: chýbajúci údaj nie je rozdiel; odrezaná číslica je
+  *nerozhodnuté*. Malý výrez sa nedá znova prečítať – urob nový z plnej snímky.
+- Archív, ktorý zakazuje sťahovanie nástrojmi AI, alebo denný limit (pozri `reference/portaly.md`): čítaj originál
+  v prehliadači a do denníka napíš, že druhé čítanie **nebolo slepé** (čitateľ poznal prepis).
 
 ## Odhad rokov
 - Vek pri úmrtí/sobáši je často zaokrúhlený o ±2–5 rokov. Uvádzaj „asi 1756“ a hľadaj krst v širšom okne.
