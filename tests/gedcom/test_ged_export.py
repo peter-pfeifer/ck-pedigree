@@ -574,6 +574,52 @@ def test_slovenske_vzory():
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
+UNIK_OSOBY = """P = {
+    1: dict(n="Peter Malý", y="* 1950", st="doc", f=["* 1. 1. 1950 Holice"]),
+    2: dict(n="Juraj Malý", y="1940-1990", st="doc", f=[]),
+    3: dict(n="Mária Malá", y="", st="doc", f=["* 14. februára 1955 Holice"]),
+    4: dict(n="Karol Malý", y="* 1930", st="doc", f=["* 1930 Holice", "† ?"]),
+    5: dict(n="Anna Malá", y="1890–1950", st="doc", f=["* 1890 Holice", "† 1950 Holice"], r=["krst_eva_1990"]),
+}
+SIDE = [
+    dict(k=5, n="Eva Malá", t="dcéra (5), * 1990, býva v Bratislave", r=["krst_eva_1990"]),
+    dict(k=5, n="Oto Malý", t="vnuk, * 1985, pracuje v Nitre"),
+]
+"""
+UNIK_ZAZNAMY = [dict(klic="krst_eva_1990", druh="N", datum="3. 3. 1990", nazev="Krst Eva Malá 1990", svazek="",
+                     snimek="12", odkaz="https://example.org/snimka/12")]
+
+
+def test_unik_zijucich():
+    """Úniky údajov žijúcich v predvolenom exporte (revízia nástrojov 7. 12. 2026, B1–B6)."""
+    ok("„* 14. februára 1955“ → rok narodenia 1955", ge.born_years("* 14. februára 1955 Holice") == [1955])
+    ok("„* asi 1985“ → 1985", ge.born_years("vnuk, * asi 1985") == [1985])
+    d = projekt(False)
+    open(os.path.join(d, "data", "osoby.py"), "w", encoding="utf-8").write(UNIK_OSOBY)
+    json.dump(UNIK_ZAZNAMY, open(os.path.join(d, "data", "zaznamy.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    gp = os.path.join(d, "pracovni", "unik.ged")
+    r = spust(d, "--bez-obrazku", "--url", "--vystup", gp)
+    ok("úniky: export prebehne", r.returncode == 0, r.stdout + r.stderr)
+    if r.returncode:
+        shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+        return
+    text = open(gp, encoding="utf-8").read()
+    recs = gi.read(gp)
+    chranene = ("Žijúca osoba", "Chránená osoba")
+    ok("B1: nezaradený bočný s „* 1985“ v texte nejde do poznámky", "Oto" not in text and "Nitre" not in text)
+    ok("B2: zaradený bočný s „* 1990“ v texte chránený", "Eva Malá" not in text and "Bratislav" not in text)
+    ok("B3: „† ?“ pri narodenom 1930 chránený", gi.first(recs["@I4@"], "NAME") in chranene, gi.first(recs["@I4@"], "NAME"))
+    ok("B4: y „1940-1990“ (spojovník) = zomrel 1990, nie je chránený", gi.name(recs["@I2@"]) == "Juraj Malý",
+       gi.name(recs["@I2@"]))
+    ok("B5: „* 14. februára 1955“ chránený", gi.first(recs["@I3@"], "NAME") in chranene, gi.first(recs["@I3@"], "NAME"))
+    ok("B6: citácia zápisu chránenej osoby bez názvu, dátumu a odkazu",
+       "Krst Eva" not in text and "example.org" not in text and "3 MAR 1990" not in text and ge.PROTECTED_RECORD in text)
+    r = spust(d, "--bez-obrazku", "--url", "--zijici", "--vystup", gp + "2.ged")
+    text = open(gp + "2.ged", encoding="utf-8").read()
+    ok("--zijici: všetko celé (Eva, Oto, názov zápisu)", "Eva" in text and "Oto" in text and "Krst Eva" in text, r.stdout)
+    shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
 def test_import_bez_argumentu():
     r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c",
                         f"import sys; sys.argv=['x']; sys.path.insert(0, {TOOLS!r}); import ged_import; print('ok')"],
@@ -584,6 +630,7 @@ def test_import_bez_argumentu():
 if __name__ == "__main__":
     test_data()
     test_slovenske_vzory()
+    test_unik_zijucich()
     test_import_bez_argumentu()
     test_ukazka()
     test_umely()

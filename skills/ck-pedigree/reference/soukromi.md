@@ -3,6 +3,10 @@
 ## Žijúci ľudia
 - Na webe len meno a rok narodenia (`note="Žijúci – len základné údaje."`; staršie `"Žijící – údaje jen základní."`). Žiadne adresy, telefóny, rodné čísla,
   zdravotné údaje, rozvody, nemanželské deti u žijúcich či nedávno zomrelých bez súhlasu rodiny.
+- **GEDCOM** (`ged_export.py` bez `--zijici`): žijúci len ako „Žijúca osoba“, zomrelí do 30 rokov ako „Chránená osoba“.
+  Chránený je aj bočný príbuzný s rokom za „*“ v texte („dcéra (2), * 1990“), osoba s „† ?“ narodená v posledných
+  100 rokoch a osoba s dátumom, ktorý nástroj nevie previesť („* 14. februára 1955“); „1920-2005“ so spojovníkom je
+  úmrtie. Zápis chránenej osoby sa cituje len ako „zápis s chránenou osobou“ (bez názvu, dátumu a odkazu).
 - Citlivé veci z nedávnej minulosti (samovraždy, väznenie, choroby) – opýtaj sa používateľa, či a ako ich spomenúť.
 - Matričné údaje staršie ako lehoty sú verejné, ale ohľaduplnosť platí aj pre ne (zbytočne nezosmiešňovať).
 

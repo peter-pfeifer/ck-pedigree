@@ -15,6 +15,11 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná t
 - **Model pomocníkov** (`SKILL.md` → Pomocníci): rovnako silný ako hlavný (`model: "opus"`), nie lacnejší (Sonnet,
   Haiku) – v audite mal lacnejší model chybu v kľúčovom údaji asi dvakrát častejšie. Najdrahší model (Fable) len
   s výslovným súhlasom používateľa.
+- **GEDCOM – opravené úniky údajov žijúcich** (`ged_export.py` bez `--zijici`): bočný príbuzný s rokom narodenia len
+  v texte („dcéra (2), * 1990, býva v Bratislave“) – zaradený aj nezaradený do rodiny – je chránený; „† ?“ bez roku už
+  nezruší ochranu osoby narodenej v posledných 100 rokoch; rok z dátumu, ktorý export nevie previesť („* 14. februára
+  1955“), sa berie do úvahy; „1920-2005“ so spojovníkom je úmrtie; citácia zápisu chránenej osoby pri inej osobe už
+  nenesie názov, dátum ani odkaz („zápis s chránenou osobou“). Pôvodné pravidlá ostávajú – oprava ochranu len pridáva.
 
 ## 0.16.0 – 6. 12. 2026
 

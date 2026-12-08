@@ -65,6 +65,7 @@ SAME_PERSON = ("TÁŽ OSOBA", "TÁ ISTÁ OSOBA")             # fakt aliasu SAME 
 MARRIED = re.compile(r"(?:provd|vyd)\.\s+(\S+)")         # priezvisko po sobáši: „provd. Nováková“, „vyd. Nováková“
 PROTECT_DEATH_YEARS = 30    # nedávno zemřelí (stejná lhůta jako u archivu pro úmrtí)
 LIVING_BIRTH_YEARS = 100    # bez úmrtí a narozen v posledních 100 letech = žijící
+PROTECTED_RECORD = "zápis s chránenou osobou"   # názov zápisu chránenej osoby v GEDCOM-e (bez mena a roku)
 RECENT_YEARS = 100          # poznámky a příčiny úmrtí jen u lidí starších než ~100 let
 CLOUD = ("Google Drive", "Můj disk", "My Drive", "GoogleDrive", "OneDrive", "Dropbox", "iCloud", "Mobile Documents")
 
@@ -373,7 +374,7 @@ def life_years(p, events):
     by = next((e["year"] for e in events if e["tag"] == "BIRT" and e["year"]), None)
     dy = next((e["year"] for e in events if e["tag"] == "DEAT" and e["year"]), None)
     died = any(e["tag"] == "DEAT" for e in events)
-    y = (p.get("y") or "").strip()
+    y = re.sub(r"(\d{4})\s*[-—]\s*", r"\1–", (p.get("y") or "").strip())   # „1920-2005“ = „1920–2005“
     head, dash, tail = y.partition("–")
     if y.startswith("†"):
         died, dy = True, dy or year(y)
@@ -384,15 +385,46 @@ def life_years(p, events):
     return by, dy, died
 
 
+BORN_YEAR = re.compile(r"\*\s*(?:asi\s*|cca\s*|okolo\s*|~\s*)?(?:\d{1,2}\.\s*){0,2}(?:[^\W\d_]+\s+)?(\d{4})")
+
+
+def born_years(text):
+    """Roky za „*“ v texte: „* 1990“, „* 14. 2. 1955“, „* 14. februára 1955“, „* asi 1985“."""
+    return [int(y) for y in BORN_YEAR.findall(text or "")]
+
+
 def is_protected(p, events, now):
     if note_text(p.get("note")).strip().lower().startswith(LIVING_NOTE):
         return True
     by, dy, died = life_years(p, events)
+    if by is None:   # dátum, ktorý parse_fact nepozná („* 14. februára 1955“) – rok aspoň z textu faktu
+        by = next(iter(born_years(" ".join(str(f) for f in p.get("f", []) if str(f).lstrip().startswith("*")))), None)
     if died:
-        return dy is not None and now - dy < PROTECT_DEATH_YEARS
+        if dy is None:   # „† ?“ – zomrel, nevieme kedy: chrániť, ak sa narodil v posledných 100 rokoch
+            return by is not None and now - by < LIVING_BIRTH_YEARS
+        return now - dy < PROTECT_DEATH_YEARS
     if by is None:
         return p.get("st") == "fam"
     return now - by < LIVING_BIRTH_YEARS
+
+
+def side_is_protected(s, now, events=None):
+    """Bočný príbuzný: chránený podľa faktov a mena („(* 1990)“, „(1865–1920)“), roku za „*“ v texte („dcéra (2),
+    * 1990, býva v Bratislave“) a slova „žijúci/žijúca…“ kdekoľvek v mene alebo texte."""
+    n, t = s.get("n", ""), s.get("t") or ""
+    if any(w in (n + " " + t).lower() for w in LIVING_NOTE):
+        return True
+    if events is None:
+        events = [e for e in (parse_fact(f, Places({})) for f in side_facts(s)) if e and e["tag"] in ("BIRT", "DEAT")]
+    by, dy, died = life_years({"y": ""}, events)
+    if died:   # pôvodné pravidlo (ostáva celé – nové len pridáva ochranu)
+        prot = dy is not None and now - dy < PROTECT_DEATH_YEARS
+    else:
+        prot = by is not None and now - by < LIVING_BIRTH_YEARS
+    prot = prot or side_protected(n, now)
+    if not died or dy is None:   # rok za „*“ v texte; pri „† ?“ bez roku aj tak chrániť mladých
+        prot = prot or any(now - y < LIVING_BIRTH_YEARS for y in born_years(t) + ([by] if by else []))
+    return prot
 
 
 def side_protected(n, now):
@@ -638,12 +670,7 @@ class Export:
         given, sur, nsfx, maiden = side_name(s.get("n", ""))
         events = [e for e in (parse_fact(f, self.places) for f in side_facts(s)) if e and e["tag"] in ("BIRT", "DEAT")]
         by, dy, died = life_years({"y": ""}, events)
-        text = (s.get("n", "") + " " + (s.get("t") or "")).lower()
-        if died:
-            prot = dy is not None and self.now - dy < PROTECT_DEATH_YEARS
-        else:
-            prot = by is not None and self.now - by < LIVING_BIRTH_YEARS
-        prot = not self.living and (prot or side_protected(s.get("n", ""), self.now) or any(w in text for w in LIVING_NOTE))
+        prot = not self.living and side_is_protected(s, self.now, events)
         recs = [r for r in s.get("r", []) if r in self.recs]
         sex = s.get("sex") if s.get("sex") in ("M", "F") else hint
         self.sidep[key] = dict(s=s, name=(given, sur, nsfx, maiden), recs=recs, sex=sex)
@@ -733,11 +760,13 @@ class Export:
     def citation(self, level, key, st, note=""):
         z = self.recs[key]
         out = [f"{level} SOUR {self.sour_id(key)}"]
-        page = f"snímka {z['snimek']} – {z.get('nazev', key)}" if z.get("snimek") not in (None, "") else z.get("nazev", key)
-        url = self.rec_url(key) if self.url_mode else ""
-        out += gtext(level + 1, "PAGE", url or page)
         hidden = key in self.stats["rec_protected"] and not self.living
-        date, ok = ged_date(z.get("datum", ""))
+        # zápis s chránenou osobou: bez názvu (meno, rok), dátumu a odkazu – len zväzok a snímka
+        nazov = PROTECTED_RECORD if hidden else z.get("nazev", key)
+        page = f"snímka {z['snimek']} – {nazov}" if z.get("snimek") not in (None, "") else nazov
+        url = self.rec_url(key) if self.url_mode and not hidden else ""
+        out += gtext(level + 1, "PAGE", url or page)
+        date, ok = ged_date("" if hidden else z.get("datum", ""))
         text = "" if hidden else z.get("shrnuti", "")
         tr = {} if hidden else self.prepisy.get(key, {})
         if tr.get("orig"):
@@ -757,7 +786,7 @@ class Export:
             out += img
             if self.full_res and not self.prefer_full and os.path.isfile(os.path.join(ZDROJE, key + ".jpg")):
                 out += self.obje(level + 1, key, z.get("nazev", key) + " (plné rozlíšenie)", ZDROJE, "plne/")
-        if z.get("odkaz") and not self.clean and url != z["odkaz"].strip():
+        if z.get("odkaz") and not self.clean and not hidden and url != z["odkaz"].strip():
             out += gtext(level + 1, "NOTE", "Odkaz na snímku: " + z["odkaz"])
         if note and not self.clean:
             out += gtext(level + 1, "NOTE", note)
@@ -869,7 +898,7 @@ class Export:
         for i, s in enumerate(self.SIDE, 1):
             if self.canon(s.get("k")) != k or f"X{i}" in self.side or self.clean:
                 continue    # zařazený boční příbuzný je osoba v rodině; v čistém exportu nezařazení vypadnou
-            if not self.living and side_protected(s.get("n", ""), self.now):
+            if not self.living and side_is_protected(s, self.now):
                 self.stats["side_skipped"] += 1
                 continue
             L += gtext(1, "NOTE", "Príbuzný: " + s.get("n", "") + (" – " + s["t"] if s.get("t") else ""))
@@ -993,8 +1022,9 @@ class Export:
                 key = sk[len("zapis:"):]
                 z = self.recs[key]
                 sv = self.svazky.get(z.get("svazek") or "")
-                title = z.get("nazev", key)
-                url = self.rec_url(key) if self.url_mode else ""
+                hidden = key in self.stats["rec_protected"] and not self.living
+                title = PROTECTED_RECORD if hidden else z.get("nazev", key)
+                url = self.rec_url(key) if self.url_mode and not hidden else ""
                 if url:
                     title += " — " + url    # MyHeritage ukáže odkaz na snímek přímo v profilu
                 elif sv:
