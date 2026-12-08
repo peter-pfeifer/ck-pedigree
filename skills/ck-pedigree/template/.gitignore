@@ -2,6 +2,7 @@
 pracovni/
 __pycache__/
 .DS_Store
+._*
 Thumbs.db
 desktop.ini
 *.tar.gz

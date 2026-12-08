@@ -150,6 +150,25 @@ def slova_obce(fakty):
     return list(dict.fromkeys(OBEC_RE.findall(" ".join(fakty))))[:4]
 
 
+def hlidac_bez_pythonu(root):
+    """Interpretery hookov strážcu siete (hlidac_site.py), ktoré na tomto počítači nefungujú."""
+    import shutil
+    cesta = os.path.join(root, ".claude", "settings.json")
+    try:
+        pre = json.load(open(cesta, encoding="utf-8-sig")).get("hooks", {}).get("PreToolUse", [])
+    except (OSError, ValueError, AttributeError):
+        return []
+    zle = []
+    for h in (x for g in pre if isinstance(g, dict) for x in g.get("hooks", []) if "hlidac_site.py" in json.dumps(x)):
+        cmd = str(h.get("command", ""))
+        m = re.match(r'\s*"([^"]+)"|\s*(\S+)', cmd) if "args" not in h else None
+        exe = cmd if "args" in h else ((m.group(1) or m.group(2)) if m else "")
+        najdeny = exe if (os.path.isabs(exe) or "/" in exe or "\\" in exe) else shutil.which(exe)
+        if not najdeny or not os.path.isfile(najdeny) or "WindowsApps" in najdeny:
+            zle.append(exe)
+    return zle
+
+
 def main():
     err, warn, info = [], [], []
     ns = {}
@@ -482,6 +501,13 @@ def main():
         err += _e
         warn += _w
         info += _i
+
+    # Strážca siete (hook v .claude/settings.json) sa nespustí, keď Python v hooku na tomto počítači nie je – typicky po
+    # prenose projektu z macOS na Windows („python3“ je tam len zástupca z Microsoft Store) alebo na iný počítač.
+    for _h in hlidac_bez_pythonu(ROOT):
+        warn.append(f"strážca siete sa na tomto počítači nespustí: Python „{_h}“ v .claude/settings.json nefunguje – "
+                    f"spusti aktualizáciu projektu (python -I <skill>/tools/novy_projekt.py <priečinok projektu>), "
+                    f"tá zapíše Python tohto počítača")
 
     if not os.path.exists(os.path.join(DATA, "pribeh.md")):
         hlavni = min(LINES) if LINES else 8   # bez LINES rod po meči (otec otce otce)

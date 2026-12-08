@@ -174,6 +174,10 @@ def vitalne(p, k=None, P=None):
 
 
 if __name__ == "__main__":
+    import sys as _sys_utf8
+    for _s in (_sys_utf8.stdout, _sys_utf8.stderr):   # UTF-8 výstup aj na Windows (konzola cp1252, -I ignoruje PYTHONUTF8)
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     import os, sys, runpy
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ns = runpy.run_path(os.path.join(root, "data", "osoby.py"))

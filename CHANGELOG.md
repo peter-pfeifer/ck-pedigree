@@ -15,6 +15,11 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná t
 - **Model pomocníkov** (`SKILL.md` → Pomocníci): rovnako silný ako hlavný (`model: "opus"`), nie lacnejší (Sonnet,
   Haiku) – v audite mal lacnejší model chybu v kľúčovom údaji asi dvakrát častejšie. Najdrahší model (Fable) len
   s výslovným súhlasom používateľa.
+- **Windows:** všetky nástroje píšu výstup v UTF-8 aj bez `-X utf8` (doteraz napr. `kontrola_plus.py` a `hladaj.py`
+  padali na diakritike, lebo `-I` ignoruje `PYTHONUTF8`). `kontrola.py` upozorní, keď strážca siete nemá na tomto
+  počítači funkčný Python (projekt prenesený z macOS – hook sa potichu nespúšťal). Návod `instalace.md`: prenos projektu
+  na iný počítač (smeti `._*` z macOS, prostredia `.venv-*`, `npm ci`, aktualizácia projektu); `.gitignore` ignoruje `._*`.
+  `hladaj.py` vypisuje cesty s „/“ aj na Windows (doteraz `dataesearch_log.md`).
 - **Ochrana žijúcich na webe** (`tools/zijuci.py`, `reference/soukromi.md`): nastavenie `web.json` →
   `ochrana_zijucich` = `vypnuta` (predvolené, aj keď chýba – web ukáže všetko ako doteraz), `plna` (žijúci podľa
   značky „Žijúci…“ a narodení pred menej ako 100 rokmi bez úmrtia) alebo `vyberova` (len so značkou). Chránená osoba

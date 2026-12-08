@@ -268,7 +268,8 @@ def pocet(n, jeden, dva, vela):
 
 
 def rel(p):
-    return os.path.relpath(p, ROOT)
+    """Cesta voči koreňu projektu, vždy s „/“ (aj na Windows – rovnaký výpis ako v návodoch)."""
+    return os.path.relpath(p, ROOT).replace(os.sep, "/")
 
 
 def citaj(path, varovania):
@@ -571,8 +572,8 @@ def main(argv=None):
         print("Reťazec sa v prehľadaných súboroch nevyskytuje. Neznamená to, že osoba v dátach ani v prameňoch nie je.")
         print("Skús ďalšie tvary: latinsky a nemecky (Andreas/Ondřej, -ius, -in, -ová), a/e a c/k/z, skratky, kratší koreň"
               + ("" if a.vnutri else ", koreň vnútri slova (--vnutri)") + ".")
-    v_data = sum(1 for f, _ in pocty if f.startswith("data" + os.sep))
-    v_prac = sum(1 for f, _ in pocty if f.startswith("pracovni" + os.sep))
+    v_data = sum(1 for f, _ in pocty if f.startswith("data/"))
+    v_prac = sum(1 for f, _ in pocty if f.startswith("pracovni/"))
     S = ("súbor", "súbory", "súborov")
     print("Prehľadané: data/ " + pocet(v_data, *S)
           + ("" if a.len_data or not os.path.isdir(PRACOVNI) else ", pracovni/ " + pocet(v_prac, *S))
@@ -598,4 +599,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    import sys as _sys_utf8
+    for _s in (_sys_utf8.stdout, _sys_utf8.stderr):   # UTF-8 výstup aj na Windows (konzola cp1252, -I ignoruje PYTHONUTF8)
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

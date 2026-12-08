@@ -42,6 +42,16 @@ Python z python.org po inštalácii nemá certifikáty (`CERTIFICATE_VERIFY_FAIL
 - Tieto pravidlá zapíš hneď po založení projektu do jeho `CLAUDE.md`, nech platia aj nabudúce, a daj ich do zadania
   pomocníkom (ďalšie pasce pri práci: `matriky.md` → Technické pasce (Windows)).
 
+## Prenos projektu na iný počítač (napr. z macOS na Windows)
+1. **Smeti z macOS:** kópia cez USB disk alebo iný než macový disk prinesie tisíce súborov `._*` a `.DS_Store` (aj
+   v `.git` – git potom hlási „non-monotonic index“). Zmaž ich v priečinku projektu:
+   `find . -name '._*' -delete && find . -name '.DS_Store' -delete`.
+2. **Prostredia Pythonu** (`.venv-obrazky`, `.venv-nasadenie`) z iného systému nefungujú – zmaž ich; `obrazky.py`
+   a `nasadit_ftp.py` si pri ďalšom použití vytvoria nové.
+3. **`web/node_modules`** z iného systému tiež nefunguje (napr. „astro“ sa nenájde) – v `web/` spusti `npm ci`.
+4. **Aktualizácia projektu** na novom počítači (`novy_projekt.py <priečinok projektu>`) zapíše do strážcu siete Python
+   tohto počítača; inak sa strážca potichu nespustí (`kontrola.py` na to upozorní).
+
 ## Prehliadač pre Clauda
 Potrebuješ ho pre archívy, ktoré nástroje nepúšťajú (SOA Praha, MZA Brno, SOA Třeboň, ZA Opava, hľadanie v SOA
 Litoměřice). Keď predkovia žili tam a nemáš nástroje `mcp__…playwright…`, ponúkni doplnok Playwright:
