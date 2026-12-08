@@ -7,8 +7,16 @@ Návratový kód 1, ak sú chyby.
 Chýbajúce výrezy a rámčeky vypíše súhrnne podľa archívu (s radou, ako výrez urobiť); zápisy, pri ktorých
 výrez ide urobiť hneď (ARON, Porta fontium, Matricula, iné), vypíše menom.
   --obrazky   vypíše každý zápis bez výrezu alebo rámčeka zvlášť
+  --zijuci    vypíše chránené, nejasné a bočné osoby bez roku (ochrana žijúcich, tools/zijuci.py)
 Ďalšie kontroly (duplicitné čísla, veky, rodič na zlom mieste, istota spojenia): tools/kontrola_plus.py
 """
+# UTF-8 výstup aj na Windows (konzola je cp1252) – doplnené pri migrácii na Windows 8. 12. 2026
+import sys as _sys_utf8
+for _stream in (_sys_utf8.stdout, _sys_utf8.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 import datetime, json, os, re, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
@@ -457,6 +465,23 @@ def main():
             warn.append(f"CITLIVÉ ({kde}): „…{text[max(0, m.start() - 40):m.end() + 40].strip()}…“ – ide na web; "
                         f"opýtaj sa používateľa, či to tam smie byť (reference/soukromi.md); ak áno, "
                         f"pridaj úryvok textu s tým slovom do web.json „citlive_schvaleno“")
+
+    # Ochrana žijúcich: nastavenie web.json „ochrana_zijucich“, deti do 18 rokov,
+    # nejasné osoby. Skrývanie na webe robí export_web.py (zijuci.ocisti_web). Podrobne: kontrola.py --zijuci
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import zijuci
+    except ImportError:
+        zijuci = None
+        warn.append("chýba tools/zijuci.py (ochrana žijúcich na webe) – aktualizuj projekt (novy_projekt.py)")
+    if zijuci:
+        _res = zijuci.rozbor(P, SIDE, jload("web.json", {}))
+        if "--zijuci" in sys.argv and not _res["chyba"]:
+            _res["vyskyty"] = zijuci.vyskyty_mien(ROOT, P, SIDE, _res["web"], ns.get("ISSUES", []), ns.get("HYPOTEZY", []))
+        _e, _w, _i = zijuci.riadky(_res, podrobne="--zijuci" in sys.argv)
+        err += _e
+        warn += _w
+        info += _i
 
     if not os.path.exists(os.path.join(DATA, "pribeh.md")):
         hlavni = min(LINES) if LINES else 8   # bez LINES rod po meči (otec otce otce)

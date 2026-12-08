@@ -70,6 +70,10 @@ Náhľad spúšťaj na pozadí a používateľovi pošli odkaz. Vzhľad si over 
 - Šablóna `web.json` je prázdna – názov nastav hneď, ako poznáš priezvisko východiskovej osoby (`kontrola.py` hlási zvyšky ukážky).
 - `citlive_schvaleno`: zoznam úryvkov textu, ktoré používateľ na webe schválil (napr. `["oběsil se ve stodole"]`) –
   `kontrola.py` ich potom nehlási ako `CITLIVÉ`. Úryvok musí obsahovať hlásené slovo; keď sa text zmení, hlási sa znova.
+- `ochrana_zijucich`: `"vypnuta"` (predvolené, aj keď kľúč chýba), `"plna"` alebo `"vyberova"` – čo web ukáže o žijúcich
+  (`soukromi.md` → Ochrana žijúcich na webe). Iná hodnota je chyba a export sa zastaví. Na skúšku bez zmeny nastavenia:
+  `python3 -I tools/export_web.py --ochrana=plna`; čo sa skryje a kde je meno chránenej osoby vo voľnom texte:
+  `python3 -I tools/kontrola.py --zijuci`.
 
 ## Zverejnenie na Cloudflare (predvolené, zadarmo)
 Nasadzovanie aj prenos sú zadarmo bez limitu; brána beží pred každým súborom a to sa počíta do 100 000 požiadaviek denne

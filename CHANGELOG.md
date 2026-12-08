@@ -15,6 +15,15 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná t
 - **Model pomocníkov** (`SKILL.md` → Pomocníci): rovnako silný ako hlavný (`model: "opus"`), nie lacnejší (Sonnet,
   Haiku) – v audite mal lacnejší model chybu v kľúčovom údaji asi dvakrát častejšie. Najdrahší model (Fable) len
   s výslovným súhlasom používateľa.
+- **Ochrana žijúcich na webe** (`tools/zijuci.py`, `reference/soukromi.md`): nastavenie `web.json` →
+  `ochrana_zijucich` = `vypnuta` (predvolené, aj keď chýba – web ukáže všetko ako doteraz), `plna` (žijúci podľa
+  značky „Žijúci…“ a narodení pred menej ako 100 rokmi bez úmrtia) alebo `vyberova` (len so značkou). Chránená osoba
+  má na webe len meno, rok narodenia a väzby; zápisy a fotky len chránených osôb na web nejdú. **Deti do 18 rokov web
+  skryje v každom režime** – aj pri vypnutej ochrane (zmena oproti doterajšiemu stavu). Výnimka v plnom režime:
+  poznámka „Celé údaje – súhlas …“. Preklep v nastavení zastaví export. `kontrola.py` píše riadok o ochrane,
+  `--zijuci` vypíše chránených, nejasných (bez roku, rok bez „*“) a výskyty mien chránených osôb vo voľnom texte
+  (denník, príbeh, dotazy…), ktorý nástroj neprepisuje. Na skúšku: `export_web.py --ochrana=plna`. Kontrola upozorní,
+  keď poznámka sľubuje „len základné údaje“, ale ochrana je vypnutá; odporúčaná značka je teraz `note="Žijúci."`.
 - **GEDCOM – opravené úniky údajov žijúcich** (`ged_export.py` bez `--zijici`): bočný príbuzný s rokom narodenia len
   v texte („dcéra (2), * 1990, býva v Bratislave“) – zaradený aj nezaradený do rodiny – je chránený; „† ?“ bez roku už
   nezruší ochranu osoby narodenej v posledných 100 rokoch; rok z dátumu, ktorý export nevie previesť („* 14. februára

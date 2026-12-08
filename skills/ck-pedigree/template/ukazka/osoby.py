@@ -1,9 +1,9 @@
 # UKÁZKOVÉ DÁTA – vymyslená rodina Novákovcov (všetky mená, dátumy a zápisy sú vymyslené). Slúži na vyskúšanie webu;
 # formát pozri template/data/osoby.py.
 P = {
- 1: {'n': 'Petr Novák', 'y': '* 1980', 'st': 'fam', 'f': ['* 1980 Pardubice'], 'note': 'Žijúci – údaje len základné.', 'sex': 'M'},
- 2: {'n': 'Josef Novák', 'y': '* 1952', 'st': 'fam', 'f': ['* 1952 Holice'], 'note': 'Žijúci – údaje len základné.'},
- 3: {'n': 'Eva Dvořáková', 'y': '* 1955', 'st': 'fam', 'f': ['* 1955 Chrudim', 'vyd. Nováková'], 'note': 'Žijúci – údaje len základné.'},
+ 1: {'n': 'Petr Novák', 'y': '* 1980', 'st': 'fam', 'f': ['* 1980 Pardubice'], 'note': 'Žijúci.', 'sex': 'M'},
+ 2: {'n': 'Josef Novák', 'y': '* 1952', 'st': 'fam', 'f': ['* 1952 Holice'], 'note': 'Žijúci.'},
+ 3: {'n': 'Eva Dvořáková', 'y': '* 1955', 'st': 'fam', 'f': ['* 1955 Chrudim', 'vyd. Nováková'], 'note': 'Žijúca.'},
  4: {'n': 'František Novák', 'y': '1921–1990', 'st': 'fam', 'f': ['* 3. 5. 1921 Holice čp. 112', 'zámočník, posledný z rodu, kto sa ešte učil v otcovej kovárni', '× 1948 Holice Marie Králová', '† 1990 Pardubice']},
  5: {'n': 'Marie Králová', 'y': '1925–2011', 'st': 'fam', 'f': ['* 2. 3. 1925 Holice', 'krajčírka', '× 1948 Holice František Novák', '† 2011 Holice']},
  6: {'n': 'Karel Dvořák', 'y': '1927–1999', 'st': 'fam', 'f': ['* 1927 Chrudim', 'železničiar, výpravca v Chrudimi', '× 1953 Chrudim Anna Šimková', '† 1999 Chrudim']},

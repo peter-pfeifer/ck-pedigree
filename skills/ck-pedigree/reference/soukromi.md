@@ -1,8 +1,10 @@
 # Súkromie, etika a cudzie služby
 
 ## Žijúci ľudia
-- Na webe len meno a rok narodenia (`note="Žijúci – len základné údaje."`; staršie `"Žijící – údaje jen základní."`). Žiadne adresy, telefóny, rodné čísla,
-  zdravotné údaje, rozvody, nemanželské deti u žijúcich či nedávno zomrelých bez súhlasu rodiny.
+- Žijúcu osobu označ poznámkou začínajúcou „Žijúci“ / „Žijúca“ (`note="Žijúci."`; staršie „Žijící – údaje jen
+  základní.“ platí tiež), bočnú osobu textom začínajúcim „Žijúci…“. Čo z nej web ukáže, určuje nastavenie ochrany
+  (nižšie). Žiadne adresy, telefóny, rodné čísla, zdravotné údaje, rozvody, nemanželské deti u žijúcich či nedávno
+  zomrelých bez súhlasu rodiny.
 - **GEDCOM** (`ged_export.py` bez `--zijici`): žijúci len ako „Žijúca osoba“, zomrelí do 30 rokov ako „Chránená osoba“.
   Chránený je aj bočný príbuzný s rokom za „*“ v texte („dcéra (2), * 1990“), osoba s „† ?“ narodená v posledných
   100 rokoch a osoba s dátumom, ktorý nástroj nevie previesť („* 14. februára 1955“); „1920-2005“ so spojovníkom je
@@ -10,13 +12,30 @@
 - Citlivé veci z nedávnej minulosti (samovraždy, väznenie, choroby) – opýtaj sa používateľa, či a ako ich spomenúť.
 - Matričné údaje staršie ako lehoty sú verejné, ale ohľaduplnosť platí aj pre ne (zbytočne nezosmiešňovať).
 
+## Ochrana žijúcich na webe
+Rozhoduje majiteľ projektu – pri nastavení webu sa ho opýtaj a odpoveď zapíš do `data/web.json` → `ochrana_zijucich`:
+- `"vypnuta"` (predvolené, aj keď nastavenie chýba) – web ukáže všetko, čo je v dátach.
+- `"plna"` – chránená je osoba so značkou „Žijúci…“ a osoba narodená pred menej ako 100 rokmi bez známeho úmrtia.
+  Výnimka so súhlasom: poznámka (text bočnej osoby) začína „Celé údaje – súhlas <kto, dátum>“.
+- `"vyberova"` – chránené len osoby so značkou „Žijúci…“.
+- **Deti do 18 rokov** (rok narodenia, bez úmrtia) sú chránené v každom režime, aj s výnimkou.
+
+Chránená osoba má na webe len meno, rok narodenia a väzby v strome; bočná len „Meno (* rok)“. Skryjú sa fakty,
+zhrnutie, poznámka, text a zápisy; zápis, ktorý cituje len chránená osoba, a fotka len s chránenými osobami na web nejdú.
+Rok narodenia sa berie len za „*“ alebo z rozpätia „1920–2005“ – rok bez znaku („(1926)“) a osoba bez roku sú
+**nejasné**: nástroj ich neskryje ani neodkryje, `kontrola.py --zijuci` ich vypíše (aj bočné osoby bez roku pri ľuďoch
+narodených po 1960 – môžu to byť deti). **Voľný text sa neprepisuje** – denník, archívne dotazy, príbeh, zaujímavosti,
+„Čo hľadáme“, hypotézy a texty pri iných osobách; `kontrola.py --zijuci` ukáže, kde sa v nich meno chránenej osoby
+objavuje, a upraví ich Claude s používateľom. GEDCOM sa týmto nastavením neriadi (nižšie).
+
 ## Pred zverejnením webu prejdi s používateľom
 `python3 -I tools/kontrola.py` hlási `CITLIVÉ` pri textoch z posledných ~100 rokov (samovražda, choroba, rozvod, dlhy,
 nemanželské dieťa…), ktoré idú na web – v poznámkach osôb, v „Čo hľadáme“ (`ISSUES`), pri bočných príbuzných,
 v zaujímavostiach a v príbehu.
 Čo používateľ na webe schváli, zapíš úryvkom do `web.json` → `citlive_schvaleno` (`web.md`).
 Údaje z rodinného stromu (GEDCOM) a od rodiny bývajú práve takéto – pre výskum áno, na web len so súhlasom.
-1. Zoznam žijúcich osôb na webe a čo o nich web hovorí.
+1. Ochrana žijúcich (`ochrana_zijucich`) – ktorý režim chce, a zoznam žijúcich na webe a čo o nich web hovorí
+   (`kontrola.py --zijuci`).
 2. Rodinné fotky a dokumenty – súhlasia tí, ktorí sú na nich (alebo ich rodina)?
 3. Prihlasovacia otázka a odpoveď (`web.json`) – nastavená a dosť ťažká?
 4. Kontakt na webe – chce tam používateľ svoj e-mail?

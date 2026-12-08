@@ -14,7 +14,7 @@
 #   r    kľúče zápisov z data/zaznamy.json, ktoré osobu dokladajú
 #   note poznámka: prečo je údaj neistý, rozpory, odkiaľ sa vzal
 #   sex  len pri osobe 1: "M" alebo "F" (pri ostatných vyplýva z čísla)
-# Žijúci ľudia: len meno a rok narodenia (súkromie), note="Žijúci – len základné údaje." (žena: „Žijúca – …“)
+# Žijúci ľudia: note="Žijúci." (žena: „Žijúca.“); čo web ukáže, určuje web.json „ochrana_zijucich“ (reference/soukromi.md)
 # Neznámy otec nemanželského dieťaťa: dict(n="otec neuvedený", st="unk", f=[], note="…")
 
 P = {

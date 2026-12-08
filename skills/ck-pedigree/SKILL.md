@@ -277,14 +277,16 @@ Podrobne `reference/web.md`. V skratke:
 1. `cd web && npm install` (raz), potom `npm run nahled` **na pozadí** (beží, kým ho nezastavíš) →
    http://localhost:4321 – ukáž používateľovi. Ak si potom web púšťa sám (`npm run nahled`), svoj náhľad predtým ukonči. V cloudovom
    prostredí (claude.ai) localhost neuvidí – pošli mu snímky stránok alebo nasaď náhľad.
-2. Nastav `data/web.json`: názov, úvod, kontakt a **prihlasovaciu otázku a odpoveď** (web je len pre rodinu).
+2. Nastav `data/web.json`: názov, úvod, kontakt, **prihlasovaciu otázku a odpoveď** (web je len pre rodinu) a **ochranu
+   žijúcich** – opýtaj sa používateľa: vypnutá (web ukáže všetko), plná alebo výberová (`ochrana_zijucich`,
+   `reference/soukromi.md`); deti do 18 rokov web skryje vždy.
 3. Po každej zmene dát: `npm run data && npm run build` (alebo `python3 -I tools/po_zmene.py` – aj kontroly). Hlášky `POZOR: nefunkčný odkaz` oprav hneď. Po väčšom kole
    skontroluj aj texty úvodu vo `web.json` (`uvod`, `zajimavosti_na_uvodu`) – zastarávajú.
    **Historické udalosti (ck-pedigree):** stránka osoby má zbalenú sekciu s udalosťami sveta a strednej Európy počas
    jej života (zo súboru `data/historicke_udalosti.md`; pridať či zmazať riadok a `po_zmene.py`) – `reference/web.md`
    → Historické udalosti na stránke osoby. Na otázku „čo zažil pradedo“ ukáž `python3 -I tools/udalosti.py osoba <číslo>`.
-4. Pred zverejnením prejdi s používateľom `reference/soukromi.md` (čo na webe bude, žijúci ľudia, hlášky `CITLIVÉ`
-   z `kontrola.py`; schválené zapíš do `web.json` → `citlive_schvaleno`).
+4. Pred zverejnením prejdi s používateľom `reference/soukromi.md` (čo na webe bude, žijúci ľudia – `kontrola.py --zijuci`,
+   hlášky `CITLIVÉ` z `kontrola.py`; schválené zapíš do `web.json` → `citlive_schvaleno`).
 
 ## Fáza 5 – Zverejnenie (voliteľné, len so súhlasom)
 Predvolený je **Cloudflare** (zadarmo, bez limitu nasadení): `npx -y wrangler@4 login`, názov adresy do `web.json`
@@ -348,14 +350,15 @@ a `zdroje/` (výrezy pre web / plné rozlíšenie), `dokumenty/` (originály od 
 | `mista.py` | miesta pre mapu (OpenStreetMap) |
 | `napady.py` | námety na zaujímavosti z dát |
 | `trebon_rucne.py` | SOA Třeboň: zoznam snímok na stiahnutie pre používateľa (`pridaj`), stránka „Snímky z DigiArchivu na stiahnutie“ (`zoznam --otvor`), prevzatie exportov a denník (`prevezmi`, `stav`); nič nesťahuje – `portaly.md` |
-| `kontrola.py` | kontrola dát; hlási aj citlivé údaje na webe a kedy písať príbeh; chýbajúce výrezy súhrnne podľa archívu (`--obrazky` po zápisoch) |
+| `kontrola.py` | kontrola dát; hlási aj citlivé údaje na webe, ochranu žijúcich (`--zijuci` podrobne) a kedy písať príbeh; chýbajúce výrezy súhrnne podľa archívu (`--obrazky` po zápisoch) |
 | `rozsah.py` | evidencia prečítaných rozsahov (`pridaj`, `vypis`, `zostava ZVÄZOK OD DO [--stlpec kmotri]`) – `metodika.md` |
 | `uloha.py` | pred hľadaním: je úloha otvorená, čiastočne hotová, na overenie, alebo vyriešená? – `metodika.md` |
 | `hladaj.py` | pred ohlásením nálezu: meno naprieč `data/` a `pracovni/` bez diakritiky, so zjednoteným pravopisom, s pôvodom každého výskytu – `metodika.md` |
 | `pripad.py` | prípady sporných totožností: `prehlad`, `hladaj` (aj varianty mena), `kontrola`, `ucastnici` (osoby a roly v zápise) – `data.md`, `metodika.md` |
 | `kontrola_plus.py` | rozšírená kontrola: duplicitné čísla, rodič na zlom mieste, veky, zastarané „nenájdený“, istota spojení (`--vsetko`) |
 | `slusne.py` | brzda proti zablokovaniu archívom (`stav`, `zastav`, `odblokuj`) |
-| `export_web.py`, `fan_chart.py` | dáta → web (volá ho `npm run data`); vejár ako plagát na tlač |
+| `export_web.py`, `fan_chart.py` | dáta → web (volá ho `npm run data`; `--ochrana=plna` skúška ochrany žijúcich); vejár ako plagát na tlač |
+| `zijuci.py` | ochrana žijúcich na webe: kto je chránený, nejasný, dieťa do 18 rokov (volajú ho `kontrola.py` a `export_web.py`) – `soukromi.md` |
 | `po_zmene.py` | po zmene dát naraz: kontrola, kontrola_plus, horné údaje osôb, historické udalosti, `npm run data && npm run build`; súhrn + `pracovni/po_zmene.log` |
 | `udalosti.py` | historické udalosti na stránke osoby: `osoba <číslo>` (čo uvidí, odhad rokov), `kontrola`, `id --zapis`; `web` volá `npm run data` – `web.md` |
 | `vyrez_davka.py` | výrezy a rámčeky zo zoznamu (aj zápis cez dve snímky) + kontrolná montáž `pracovni/vyrezy_montaz.jpg` |

@@ -6,8 +6,17 @@ data/mista.json, data/web.json, data/dokumenty.json a markdownové poznámky. Za
 web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje}, web/public/prihlaseni.html,
 web/nginx.conf a web/netlify/edge-functions/brana.js.
 
+Ochrana žijúcich (tools/zijuci.py, reference/soukromi.md): podľa web.json „ochrana_zijucich“; jednorazovo --ochrana=plna|vyberova|vypnuta.
+
 Spúšťa sa z web/ príkazom `npm run data` (alebo priamo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
 """
+# UTF-8 výstup aj na Windows (konzola je cp1252) – doplnené pri migrácii na Windows 8. 12. 2026
+import sys as _sys_utf8
+for _stream in (_sys_utf8.stdout, _sys_utf8.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 import hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
@@ -276,6 +285,23 @@ def main():
                  "Nastav prihlaseni.odpoved, alebo (len keď to naozaj chcete) prihlaseni.otevreny: true.")
     docs_cfg = jload("dokumenty.json", [])
     recs = {r["key"]: r for r in record_rows()}
+    # Ochrana žijúcich: chránená osoba len s menom a rokom; zápisy a fotky len chránených osôb vypadnú.
+    # Režim z web.json „ochrana_zijucich“, jednorazovo --ochrana=plna|vyberova|vypnuta. Zlé nastavenie = stop.
+    import zijuci
+    ochrana = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--ochrana=")), None)
+    try:
+        P, SIDE, docs_cfg, recs, ochr = zijuci.ocisti_web(P, SIDE, docs_cfg, recs, ns["HYPOTEZY"], cfg, SAME, ochrana)
+    except ValueError as e:
+        sys.exit(f"CHYBA: {e}")
+    for sub, keys in (("img", ochr["zapisy"] + ochr["fotky"]), ("zdroje", ochr["zapisy"])):   # obrázky zo starších stavieb
+        for key in keys:
+            stary = os.path.join(WEB, "public", sub, key + ".jpg")
+            if os.path.exists(stary):
+                os.remove(stary)
+    if ochr["osoby"]:
+        print(f"ochrana žijúcich ({ochr['rezim']}): {len(ochr['osoby'])} osôb len s menom a rokom, vyradené zápisy "
+              f"{len(ochr['zapisy'])}, fotky {len(ochr['fotky'])} – voľný text (denník, príbeh…) ochrana neprepisuje, "
+              f"zoznam výskytov: kontrola.py --zijuci")
 
     slugs, used = {}, set()
     for k in sorted(P):
