@@ -6,7 +6,10 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
-## Nevydané
+## 0.17.0 – 8. 12. 2026
+
+Ochrana žijúcich na webe podľa voľby majiteľa projektu, opravené úniky v GEDCOM-e, druhé čítanie naslepo,
+pomocníci na rovnako silnom modeli a úpravy pre Windows.
 
 - **Druhé čítanie naslepo** (`reference/matriky.md`): kedy ho robiť (priami predkovia, pred zápisom `doc`), ako
   pripraviť výrez, čitateľ nevidí prepis ani dáta projektu, rozdiel rozhoduje obrázok (čítania A/B bez označenia
@@ -19,7 +22,8 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná t
   padali na diakritike, lebo `-I` ignoruje `PYTHONUTF8`). `kontrola.py` upozorní, keď strážca siete nemá na tomto
   počítači funkčný Python (projekt prenesený z macOS – hook sa potichu nespúšťal). Návod `instalace.md`: prenos projektu
   na iný počítač (smeti `._*` z macOS, prostredia `.venv-*`, `npm ci`, aktualizácia projektu); `.gitignore` ignoruje `._*`.
-  `hladaj.py` vypisuje cesty s „/“ aj na Windows (doteraz `dataesearch_log.md`).
+  `hladaj.py` vypisuje cesty s „/“ aj na Windows (doteraz `data
+esearch_log.md`).
 - **Ochrana žijúcich na webe** (`tools/zijuci.py`, `reference/soukromi.md`): nastavenie `web.json` →
   `ochrana_zijucich` = `vypnuta` (predvolené, aj keď chýba – web ukáže všetko ako doteraz), `plna` (žijúci podľa
   značky „Žijúci…“ a narodení pred menej ako 100 rokmi bez úmrtia) alebo `vyberova` (len so značkou). Chránená osoba
