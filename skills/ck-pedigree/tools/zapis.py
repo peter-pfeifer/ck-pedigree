@@ -9,8 +9,9 @@ Použitie (z koreňa projektu):
     vstup.json súbor s jedným objektom JSON (napíš ho nástrojom Write do pracovni/), „-“ = zo vstupu
     --sloucit  len zmení / doplní uvedené polia, ostatné polia položky nechá
     --prepsat  nahradí položku celú, aj keď nový vstup niektoré doterajšie polia nemá (tie sa stratia)
-Položka s rovnakým kľúčom sa nahradí, inak sa pridá na koniec. Keby v náhrade chýbali polia, ktoré položka mala,
-nástroj nič nezmení a vypíše ich (potom --sloucit, alebo --prepsat). Python skripty ani `sed -i` na dáta nepoužívaj.
+Nový kľúč sa pridá na koniec. Keď kľúč už existuje a vstup by zmenil hodnotu niektorého poľa alebo by mu pole chýbalo,
+nástroj nič nezmení a vypíše rozdiely (staré → nové): iný zápis (dvaja menovci v jednom roku) potrebuje iný kľúč, oprava
+toho istého --sloucit alebo --prepsat. Python skripty ani `sed -i` na dáta nepoužívaj.
 
   zapis.py odkaz <osoba> <kľúč zápisu> [<kľúč> …]
     Pridá kľúč(e) do zoznamu `r` v data/osoby.py: osoba = Kekulého číslo (P), alebo časť mena bočného príbuzného
@@ -307,8 +308,14 @@ def najdi(nazev, data, poz, klic, obj=None):
     return next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
 
 
+def ukazka(v, n=70):
+    """Hodnota poľa skrátená do hlásenia."""
+    t = json.dumps(v, ensure_ascii=False)
+    return t if len(t) <= n else t[:n] + "…"
+
+
 def zapis_text(nazev, text, klic, obj, sloucit, prepsat):
-    """Nový text súboru s jednou pridanou / nahradenou položkou → (text, „pridané“ | „zmenené“). Chyba = ValueError."""
+    """Nový text súboru s jednou pridanou / nahradenou položkou → (text, „pridané“ | „zmenené“ | „bez zmeny“). Chyba = ValueError."""
     if not isinstance(obj, dict):
         raise ValueError("Vstup musí byť jeden objekt JSON ({…}).")
     seznam = nazev in SEZNAMY
@@ -319,6 +326,20 @@ def zapis_text(nazev, text, klic, obj, sloucit, prepsat):
     idx = najdi(nazev, data, poz, klic, obj)
     stare = None if idx is None else (data[idx] if seznam else data[klic])
     nove = {**stare, **obj} if sloucit and isinstance(stare, dict) else obj
+    if idx is not None and nove == stare:
+        return text, "bez zmeny"
+    if idx is not None and not sloucit and not prepsat:   # ten istý kľúč, iný obsah: oprava, alebo iný zápis?
+        if isinstance(stare, dict):
+            rozdiely = [f"{p}: {ukazka(stare[p])} → {ukazka(nove[p])}" for p in stare if p in nove and nove[p] != stare[p]]
+        else:
+            rozdiely = [f"{ukazka(stare)} → {ukazka(nove)}"]
+        chyba = [p for p in stare if p not in nove] if isinstance(stare, dict) else []
+        if rozdiely:
+            raise ValueError(f"data/{nazev}.json: „{klic}“ už existuje s iným obsahom – nič som nezmenil.\n  "
+                             + "\n  ".join(rozdiely)
+                             + (f"\n  v náhrade chýba: {', '.join(chyba)}" if chyba else "")
+                             + "\nJe to iný zápis (menovec, iná udalosť)? Daj mu iný kľúč. Oprava toho istého: --sloucit "
+                             "(len uvedené polia), alebo --prepsat (celá položka).")
     ztracena = sorted(set(stare) - set(nove)) if isinstance(stare, dict) and not prepsat else []
     if ztracena:   # tiché přepsání by smazalo pole (např. podrobný seznam obcí svazku)
         raise ValueError(f"data/{nazev}.json: „{klic}“ už existuje a náhrada nemá pole {', '.join(ztracena)} – nič som "

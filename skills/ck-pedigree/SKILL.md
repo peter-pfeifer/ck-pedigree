@@ -109,7 +109,8 @@ Základná slučka pre každú osobu:
    používateľa cez `tools/trebon_rucne.py pridaj` a kroky 3 a 4 doplň, keď ju stiahne):
    1. zväzok do `data/svazky.json` (ARON: `python3 -I tools/aron_img.py <apu> svazek`, inak `tools/zapis.py svazky`),
    2. zápis do `data/zaznamy.json` (kľúč = popisný názov, napr. `holice_krest_jan_novak_1890`; odkaz na snímku) cez `tools/zapis.py`,
-   3. výrez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <kľúč> x0,y0,x1,y1` (zlomky 0–1 strany; veľkoryso – celý zápis s hlavičkou stĺpcov a okrajovými poznámkami),
+   3. výrez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <kľúč> x0,y0,x1,y1` (zlomky 0–1 strany; veľkoryso – celý zápis s hlavičkou stĺpcov a okrajovými poznámkami;
+      existujúci výrez neprepíše – najprv over, či kľúč nepatrí inému zápisu, náhrada `--prepis` a potom rámček znova),
    4. rámček čítaného miesta: `python3 -I tools/ramecek.py <kľúč> x0,y0,x1,y1` (zlomky 0–1 **výrezu** `vyrezy/<kľúč>.jpg`, nie strany) a **pozri si** `pracovni/ramecek_<kľúč>.jpg`,
       **Viac zápisov naraz (ck-pedigree):** zoznam do `pracovni/vyrezy.json` (kľúč, snímka, oblasť, rámčeky; zápis cez dve
       snímky ako `casti`) a `python3 -I tools/vyrez_davka.py pracovni/vyrezy.json` – výrezy, rámčeky a jedna montáž
@@ -155,7 +156,8 @@ Pravidlá, ktoré chránia kvalitu:
   to celé a výklad zosúlaď s tým, čo už v dátach je; nový výklad nesmie bez vysvetlenia odporovať zapísanému
   (sobáš, úmrtie, karta). Kým hľadanie neprebehlo, hovor o náleze len ako o predbežnom.
 - **Zápis do dát:** `zaznamy`, `svazky`, `prepisy`, `dokumenty` cez `python3 -I tools/zapis.py <súbor> <kľúč> pracovni/x.json`
-  (objekt napíš do `pracovni/x.json`, nástroj zmení len tú položku; `--sloucit` zmení len uvedené polia); odkaz na zápis pri osobe v `osoby.py` cez
+  (objekt napíš do `pracovni/x.json`, nástroj zmení len tú položku). Existujúci kľúč s iným obsahom neprepíše a vypíše
+  rozdiely: iný zápis (menovec v tom istom roku) = iný kľúč, oprava toho istého = `--sloucit` (len uvedené polia); odkaz na zápis pri osobe v `osoby.py` cez
   `tools/zapis.py odkaz` (postráži úvodzovky a čiarky), ostatné úpravy `osoby.py` a markdownu nástrojom na úpravu súborov.
   Nikdy `sed -i` ani skript, ktorý súbor prepíše celý – rozbije formát a v histórii je potom zmenený celý súbor.
   Ďalej (ck-pedigree): veľa položiek naraz `zapis.py <súbor> --davka x.json` (chybná položka = nezapíše nič),

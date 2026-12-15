@@ -72,6 +72,25 @@ try:
     ma("--davka s chybnou položkou → nezapíše nič", kod != 0 and citaj(tmp, "zaznamy.json") == pred
        and "Položka 2" in out and "Nič som nezapísal" in out, out)
 
+    # existujúci kľúč s iným obsahom (dvaja menovci v jednom roku) sa potichu neprepíše
+    pred = citaj(tmp, "zaznamy.json")
+    iny = dict(ZAZ[0], nazev="Křest jiného Jana")
+    kod, out = spust(tmp, "zaznamy", "z1", vstup(tmp, iny))
+    ma("rovnaký kľúč, iný obsah → nič nezmení a ukáže rozdiel", kod != 0 and citaj(tmp, "zaznamy.json") == pred
+       and "nazev" in out and "Křest 1" in out and "Křest jiného Jana" in out and "iný kľúč" in out, out)
+    kod, out = spust(tmp, "zaznamy", "--davka", vstup(tmp, [dict(klic="z8", druh="N", datum="1", nazev="x"), iny]))
+    ma("--davka: to isté, nezapíše ani novú položku", kod != 0 and citaj(tmp, "zaznamy.json") == pred and "Položka 2" in out, out)
+    kod, out = spust(tmp, "zaznamy", "--davka", vstup(tmp, [dict(klic="z8", nazev="x"), dict(klic="z8", nazev="y")]))
+    ma("--davka: ten istý nový kľúč dvakrát s iným obsahom", kod != 0 and citaj(tmp, "zaznamy.json") == pred, out)
+    kod, out = spust(tmp, "zaznamy", "z1", vstup(tmp, ZAZ[0]))
+    ma("rovnaký obsah → bez zmeny", kod == 0 and "bez zmeny" in out and citaj(tmp, "zaznamy.json") == pred, out)
+    kod, out = spust(tmp, "zaznamy", "z1", vstup(tmp, dict(ZAZ[0], strana="5")))
+    ma("len nové pole navyše → doplní aj bez prepínača", kod == 0 and json.loads(citaj(tmp, "zaznamy.json"))[0].get("strana") == "5", out)
+    kod, out = spust(tmp, "zaznamy", "z1", vstup(tmp, iny), "--prepsat")
+    ma("--prepsat nahradí celú položku", kod == 0 and json.loads(citaj(tmp, "zaznamy.json"))[0] == iny, out)
+    kod, out = spust(tmp, "zaznamy", "z1", vstup(tmp, {"nazev": "Křest 1"}), "--sloucit")
+    ma("--sloucit zmení len uvedené pole", kod == 0 and json.loads(citaj(tmp, "zaznamy.json"))[0] == ZAZ[0], out)
+
     # farnosti: obec + obdobie
     for ob in ("do 1784", "1785–1900"):
         kod, out = spust(tmp, "farnosti", "Holice", vstup(tmp, {"obdobie": ob, "fara": "Holice", "zdroj": "x", "overene": False}))

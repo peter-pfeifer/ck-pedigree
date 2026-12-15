@@ -11,6 +11,10 @@ Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná t
 - **SOA Třeboň – návody si už neprotirečia:** snímky z DigiArchivu sa neukladajú nikde, ani ako snímka okna. Zápis je bez
   výrezu a rámčeka, kým snímku nestiahne používateľ (zoznam `trebon_rucne.py pridaj`); ostatné kroky zápisu sa robia hneď.
   Zjednotené v `SKILL.md`, `portaly.md`, `data.md` a v pravidlách nového projektu (`STAV.md`).
+- **Zápis do dát (`zapis.py`):** existujúci kľúč s iným obsahom už potichu neprepíše – vypíše rozdiely a nič nezmení
+  (iný zápis = iný kľúč, oprava = `--sloucit` alebo `--prepsat`). Platí aj pre `--davka`; rovnaký obsah ohlási „bez zmeny“.
+- **Výrezy (`vyrez.py`, `vyrez_davka.py`):** existujúci výrez sa prepíše len s `--prepis` (v dávke aj `"prepis": true` pri
+  položke) a nástroj pripomenie, že starý rámček treba urobiť znova. Dávka pri náhrade zachová poznámku k rámčeku.
 
 ## 0.18.2 – 15. 12. 2026
 
