@@ -6,7 +6,7 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
-## Nevydané
+## 0.18.2 – 15. 12. 2026
 
 Opravy z auditu skillu: čo mohlo vyniesť údaje o žijúcich alebo natrvalo skryť predka.
 
