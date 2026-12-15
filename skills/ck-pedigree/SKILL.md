@@ -162,7 +162,7 @@ Pravidlá, ktoré chránia kvalitu:
   Nikdy `sed -i` ani skript, ktorý súbor prepíše celý – rozbije formát a v histórii je potom zmenený celý súbor.
   Ďalej (ck-pedigree): veľa položiek naraz `zapis.py <súbor> --davka x.json` (chybná položka = nezapíše nič),
   `farnosti` (obec + obdobie), omylom založený zápis `zapis.py smaz zapis <kľúč>` (zo zaznamy, prepisy, zvyrazneni;
-  odmietne, kým ho niekto cituje), iná položka `zapis.py smaz <súbor> <kľúč>`, oprava riadku denníka
+  odmietne, kým ho cituje osoba, hypotéza alebo prípad), iná položka `zapis.py smaz <súbor> <kľúč>`, oprava riadku denníka
   `zapis.py dennik-oprava <číslo> "starý text" "nový text"` – na denník nikdy `sed -i`.
 - **`doc` len to, čo si čítal priamo na snímke.** Zhoda mena a doby bez priameho dokladu = `prob` + poznámka prečo.
 - **Nič si nedomýšľaj.** Neisté čítanie „(?)“, rozpory zapíš do `ISSUES`. Pisári sa mýlili (mená súrodencov, vek, Anna/Františka).
@@ -365,7 +365,7 @@ a `zdroje/` (výrezy pre web / plné rozlíšenie), `dokumenty/` (originály od 
 | `slusne.py` | brzda proti zablokovaniu archívom (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | dáta → web (volá ho `npm run data`; `--ochrana=plna` skúška ochrany žijúcich); vejár ako plagát na tlač |
 | `zijuci.py` | ochrana žijúcich na webe: kto je chránený, nejasný, dieťa do 18 rokov (volajú ho `kontrola.py` a `export_web.py`) – `soukromi.md` |
-| `po_zmene.py` | po zmene dát naraz: kontrola, kontrola_plus, horné údaje osôb, historické udalosti, `npm run data && npm run build`; súhrn + `pracovni/po_zmene.log` |
+| `po_zmene.py` | po zmene dát naraz: kontrola, kontrola_plus, prípady kandidátov, horné údaje osôb, historické udalosti, `npm run data && npm run build`; súhrn + `pracovni/po_zmene.log` |
 | `udalosti.py` | historické udalosti na stránke osoby: `osoba <číslo>` (čo uvidí, odhad rokov), `kontrola`, `id --zapis`; `web` volá `npm run data` – `web.md` |
 | `vyrez_davka.py` | výrezy a rámčeky zo zoznamu (aj zápis cez dve snímky) + kontrolná montáž `pracovni/vyrezy_montaz.jpg` |
 | `vitalne.py`, `cisty_text.py` | stránka osoby: hore len narodenie, sobáše, úmrtie (`hore=[…]` oprava); web bez pracovných stôp (čítané mnou, denník #…) – `web.md` |

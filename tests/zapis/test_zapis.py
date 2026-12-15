@@ -137,6 +137,28 @@ try:
     kod, out = spust(tmp, "smaz", "farnosti", "Holice|1785–1900")
     ma("smaz poslednej položky → prázdny zoznam", kod == 0 and json.loads(citaj(tmp, "farnosti.json")) == [], out)
 
+    # odkazy z prípadov a evidencie, neznámy kľúč prepisu
+    os.makedirs(os.path.join(tmp, "data", "pripady"))
+    json.dump({"id": "pr", "vyskyty": [{"zapis": "z3"}], "pracovne": [{"id": "w", "svazek": "sv9"}],
+               "tvrdenia": [{"doklady": [{"zapis": "z1"}]}]},
+              open(os.path.join(tmp, "data", "pripady", "pr.json"), "w", encoding="utf-8"))
+    open(os.path.join(tmp, "data", "rozsahy.jsonl"), "w", encoding="utf-8").write('{"svazok": "sv8", "snimky": "1"}\n\n')
+    open(os.path.join(tmp, "data", "osoby.py"), "w", encoding="utf-8").write("P = {1: dict(n='Jan', r=None)}\nSIDE = []\n")
+    spust(tmp, "svazky", "--davka", vstup(tmp, {"sv8": {"archiv": "A"}, "sv9": {"archiv": "B"}}))
+    for co, kl, cak in (("zapis", "z3", "prípad pr"), ("zapis", "z1", "prípad pr"), ("svazky", "sv9", "prípad pr"),
+                        ("svazky", "sv8", "evidencia")):
+        pred = citaj(tmp, "zaznamy.json") + citaj(tmp, "svazky.json")
+        kod, out = spust(tmp, "smaz", co, kl)
+        ma(f"smaz {co} {kl}: odmietne ({cak})", kod != 0 and cak in out
+           and citaj(tmp, "zaznamy.json") + citaj(tmp, "svazky.json") == pred, out)
+    for n in ("prepisy", "zvyrazneni"):
+        pred = citaj(tmp, n + ".json")
+        kod, out = spust(tmp, n, "z_preklep", vstup(tmp, {"orig": "a", "cs": "b"}))
+        ma(f"{n}: neznámy kľúč zápisu odmietne", kod != 0 and "preklep" in out and citaj(tmp, n + ".json") == pred, out)
+    json.dump([{"img": "foto1"}], open(os.path.join(tmp, "data", "dokumenty.json"), "w", encoding="utf-8"))
+    kod, out = spust(tmp, "zvyrazneni", "foto1", vstup(tmp, {"boxes": [[0, 0, 1, 1]], "status": "ok"}))
+    ma("zvyrazneni: obrázok z dokumenty.json je v poriadku", kod == 0, out)
+
     # dennik-oprava
     pred = citaj(tmp, "research_log.md")
     kod, out = spust(tmp, "dennik-oprava", "2", "nájdené sn. 12", "nájdené sn. 13")
