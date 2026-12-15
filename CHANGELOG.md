@@ -6,6 +6,12 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
+## Nevydané
+
+- **SOA Třeboň – návody si už neprotirečia:** snímky z DigiArchivu sa neukladajú nikde, ani ako snímka okna. Zápis je bez
+  výrezu a rámčeka, kým snímku nestiahne používateľ (zoznam `trebon_rucne.py pridaj`); ostatné kroky zápisu sa robia hneď.
+  Zjednotené v `SKILL.md`, `portaly.md`, `data.md` a v pravidlách nového projektu (`STAV.md`).
+
 ## 0.18.2 – 15. 12. 2026
 
 Opravy z auditu skillu: čo mohlo vyniesť údaje o žijúcich alebo natrvalo skryť predka.

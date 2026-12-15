@@ -102,8 +102,11 @@ Základná slučka pre každú osobu:
    len v prehliadači, ostatné v `reference/portaly.md`. Sobáš hľadaj najskôr vo farnosti nevesty. Ak je k zväzku
    register, začni ním.
 4. **Stiahni snímku** do `pracovni/<svazek>/` a nechaj ju tam – pred ďalším sťahovaním sa pozri, či ju už nemáš.
-   Nájdi zápis, **prečítaj ho sám zo snímky** (priblíž si výrez v plnom rozlíšení).
-5. **Zapíš nález** (vždy všetkých 6 krokov, aj keď to zdržuje):
+   Nájdi zápis, **prečítaj ho sám zo snímky** (priblíž si výrez v plnom rozlíšení). Kde `portaly.md` ukladanie zakazuje
+   (SOA Třeboň), nič nesťahuj ani neukladaj – čítaj priamo v prehliadači.
+5. **Zapíš nález** (vždy všetkých 6 krokov, aj keď to zdržuje; **jediná výnimka:** kde `portaly.md` ukladanie snímok
+   zakazuje – SOA Třeboň – je zápis zatiaľ bez výrezu a rámčeka, teda bez krokov 3 a 4: snímku pridaj do zoznamu pre
+   používateľa cez `tools/trebon_rucne.py pridaj` a kroky 3 a 4 doplň, keď ju stiahne):
    1. zväzok do `data/svazky.json` (ARON: `python3 -I tools/aron_img.py <apu> svazek`, inak `tools/zapis.py svazky`),
    2. zápis do `data/zaznamy.json` (kľúč = popisný názov, napr. `holice_krest_jan_novak_1890`; odkaz na snímku) cez `tools/zapis.py`,
    3. výrez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <kľúč> x0,y0,x1,y1` (zlomky 0–1 strany; veľkoryso – celý zápis s hlavičkou stĺpcov a okrajovými poznámkami),
