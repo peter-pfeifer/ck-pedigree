@@ -303,7 +303,7 @@ zväzok, výstup JavaScriptu bez parametrov v Claude in Chrome).
 - Pozor na hranicu: obce na Litovelsku a Olomoucku patria pod **ZA Opava**, nie pod MZA Brno.
 - **Bez prehliadača to nejde.** Bádateľňa `https://digi.archives.cz/da/` (stará adresa matriky.archives.cz len presmeruje)
   má ochranu proti robotom (Radware) a nepúšťa nástroje ani k obrázkom (robots.txt „Disallow: /“, images.archives.cz
-  vracia skriptom 403/404) – `soal_zoomify.py`, curl ani WebFetch, brzda ich zastaví. Pracuj ako človek, jednu
+  vracia skriptom 403/404) – `soal_zoomify.py`, curl ani WebFetch. Skripty a curl brzda zastaví, WebFetch nevidí – nepoužívaj ho. Pracuj ako človek, jednu
   snímku po druhej, len snímky, ktoré čítaš.
   **Podmienky archívu:** úvodná stránka bádateľne uvádza, že aplikácia nie je určená na automatizované prehliadanie
   a vyťažovanie dát softvérovými nástrojmi. Správca skillu to vykladá tak, že ide o hromadné a automatické

@@ -20,7 +20,9 @@ Pravidlá (pre každý web zvlášť, spoločne pre všetky procesy aj projekty 
   - po odpovedi 429/503 (pri dopyte aj 403), po stránke „zablokované“ alebo po 3 neúspešných spojeniach za sebou
     sa web zastaví pre všetky procesy a nástroj hneď skončí (kód 3). Nič sa neopakuje, nič sa neobchádza.
     Stopka trvá 30 minút, pri druhom odmietnutí webu počas 24 h 2 hodiny, pri treťom a ďalšom 8 hodín.
-  - curl, python a bash spustené z Pythonu (subprocess) idú tiež cez brzdu.
+  - curl, python a bash spustené z Pythonu (subprocess, aj shell=True a os.system) idú tiež cez brzdu; v shellovom skripte
+    curl a python. wget a knižnice httpx, aiohttp, pycurl skončia hláškou (použi curl, urllib alebo requests). Brzda nevidí
+    program volaný plnou cestou z Pythonu (shell=True) ani python z prostredia, ktoré skript aktivuje až sám.
   - MZA Brno (mza.cz) skripty nepovoľuje: skriptom len hľadanie kníh (…/actapublica/matrika/hledani…,
     1 dopyt za 4 s), detail knihy a snímky len v prehliadači. Iná adresa MZA nástroj hneď ukončí (kód 3).
     Doména actapublica.eu MZA nepatrí – skripty na ňu tiež nie.
@@ -362,7 +364,8 @@ def kontroluj_odpoved(host, status, obrazek, telo=None, cesta=None):
 
 # --- brzda pro http.client: pokryje urllib, requests i vlastní skripty bez úprav --------------------------------
 def _host(conn):
-    return getattr(conn, "_tunnel_host", None) or conn.host
+    # http:// cez proxy: spojenie ide na proxy, archív je v celej adrese dopytu (putrequest ju uloží do _slusne_ciel)
+    return getattr(conn, "_slusne_ciel", None) or getattr(conn, "_tunnel_host", None) or conn.host
 
 
 try:   # sdílená mezipaměť obrázků (tools/cache.py); bez ní brzda funguje dál, jen bez úspory
@@ -436,6 +439,7 @@ def _zapni():
         self._slusne_obr = je_obrazek(url)
         self._slusne_cesta = url
         self._slusne_disk = self._slusne_ulozit = None
+        self._slusne_ciel = urlsplit(url).hostname if re.match(r"(?i)https?://", url) else None
         zakaz(_host(self), url)
         if _mezipamet and method == "GET" and self._slusne_obr and _skupina(_host(self))[0]:
             plna = _plna_url(self, url)
@@ -462,7 +466,8 @@ def _zapni():
         try:
             return connect(self)
         except (ConnectionError, TimeoutError, socket.timeout, ssl.SSLError) as e:   # aj certifikát po platnosti
-            _spojeni_selhalo(_host(self), e)
+            # nepripojil sa na proxy = chyba proxy, nie archívu
+            _spojeni_selhalo(self.host if getattr(self, "_slusne_ciel", None) else _host(self), e)
             raise
 
     def getresponse(self):
@@ -496,6 +501,18 @@ def _zapni():
 
     C.putrequest, C.getresponse, C.connect, C._slusne = putrequest, getresponse, connect_, True
     C.putheader, C.endheaders, C.send = putheader_, endheaders_, send_
+    sys.meta_path.insert(0, _Nebrzdene())
+
+
+class _Nebrzdene:
+    """Knižnice, ktoré nejdú cez http.client, by sťahovali bez limitu – import skončí hláškou."""
+    MENA = ("httpx", "aiohttp", "pycurl")
+
+    def find_spec(self, meno, path=None, target=None):
+        if meno in self.MENA:
+            raise ImportError(f"slusne: knižnicu {meno} brzda nevie spomaliť (nejde cez http.client) – použi urllib alebo requests.",
+                              name=meno)
+        return None
 
 
 # --- brzda pro podprocesy: curl, python a bash spuštěné z Pythonu (úpravu http.client nedědí) ---------------------
@@ -506,8 +523,8 @@ def _prepis(argv):
     jm = os.path.basename(str(argv[0])).lower()
     jm = jm[:-4] if jm.endswith(".exe") else jm
     me = [sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__)]
-    if jm == "curl":
-        return me + ["curl", *argv[1:]]
+    if jm in ("curl", "wget"):
+        return me + [jm, *argv[1:]]
     if jm in ("bash", "sh") and len(argv) > 1:
         return me + ["bash", *argv[1:]]
     if re.fullmatch(r"python[\d.]*|pythonw[\d.]*|py", jm):
@@ -553,11 +570,17 @@ _zapni()
 _hlidej_podprocesy()
 
 
+def _path_bez_nahrad():
+    """PATH bez priečinkov s náhradnými príkazmi (_nahradne_prikazy) – inak by brzda vo vnorenom skripte našla samu seba."""
+    return os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep)
+                           if not os.path.basename(d.rstrip("/\\")).startswith("slusne_"))
+
+
 # --- obal pro skripty, curl a bash ---------------------------------------------------------------------------------
 def _najdi_curl():
     """Curl, ktorý sa dá spustiť, a či vie %{stderr} (od 7.63). Na Windows po curl z Gitu aj systémový curl.exe –
     Smart App Control spúšťanie curl z Gitu blokuje (WinError 4551)."""
-    kandidati = [os.environ.get("SLUSNE_CURL"), shutil.which("curl")]
+    kandidati = [os.environ.get("SLUSNE_CURL"), shutil.which("curl", path=_path_bez_nahrad())]
     if os.name == "nt":
         kandidati.append(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe"))
     chyby = []
@@ -773,31 +796,76 @@ def _posix(p):
     return "/" + p[0].lower() + p[2:] if re.match(r"[A-Za-z]:", p) else p
 
 
+_PRIMA_CESTA = re.compile(r"(?:^|[\s;|&(=`\"'])((?:[A-Za-z]:)?/[^\s\"';|&]*/(?:curl|wget)(?:\.exe)?)(?=[\s\"']|$)", re.M)
+
+
+def _nahradne_prikazy(shim):
+    """Priečinok s náhradnými príkazmi (prvý v PATH): curl a python idú cez brzdu, wget skončí hláškou. Vráti premenné
+    prostredia, ktoré ho zapnú aj vo vnorených shelloch."""
+    me = os.path.abspath(__file__).replace("\\", "/")   # Git Bash: lomítka místo zpětných
+    py = sys.executable.replace("\\", "/")
+    prikazy = {"curl": f'"{py}" -I -X utf8 "{me}" curl', "wget": f'"{py}" -I -X utf8 "{me}" wget'}
+    for p in ("python3", "python"):
+        real = shutil.which(p, path=_path_bez_nahrad())
+        if real and "windowsapps" not in real.lower():
+            real = real.replace("\\", "/")
+            prikazy[p] = f'"{real}" -I -X utf8 "{me}" --python "{real}"'
+    for meno, prikaz in prikazy.items():
+        with open(os.path.join(shim, meno), "w", encoding="utf-8", newline="\n") as f:
+            f.write(f'#!/bin/sh\nexec {prikaz} "$@"\n')
+        os.chmod(os.path.join(shim, meno), 0o755)
+        if os.name == "nt" and meno in ("curl", "wget"):   # cmd.exe (shell=True, os.system) skript bez prípony nespustí
+            with open(os.path.join(shim, meno + ".cmd"), "w", encoding="utf-8", newline="\r\n") as f:
+                f.write(f"@{prikaz} %*\n")
+    # Git\bin\bash.exe (z PowerShellu jiný bash není) si PATH přestaví a skutečný curl by byl před náhradním.
+    # BASH_ENV načte každý neinteraktivní bash (i vnořený `bash -c`) až potom, takže náhradní curl vrátí dopředu.
+    with open(os.path.join(shim, "env.sh"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(f'PATH="{_posix(shim)}:$PATH"; export PATH\n')
+    try:
+        skutecny = _najdi_curl()[0]   # skutečný curl, který jde spustit (náhradní je v PATH první)
+    except SystemExit:
+        skutecny = ""                 # skript curl možná nepotřebuje; když ano, hlášku vypíše náhradní curl
+    return dict(SLUSNE_CURL=skutecny, PATH=shim + os.pathsep + os.environ.get("PATH", ""),
+                BASH_ENV=_posix(os.path.join(shim, "env.sh")))
+
+
+def _prima_cesta(args):
+    """Skript volá curl alebo wget plnou cestou (/usr/bin/curl): náhradný príkaz by obišiel. Vráti tú cestu, alebo None."""
+    text = " ".join(args)
+    subor = next((a for a in args if not a.startswith("-")), None)
+    if "-c" not in args and subor and os.path.isfile(subor):
+        with open(subor, encoding="utf-8", errors="replace") as f:
+            text = "\n".join(r for r in f.read().splitlines() if not r.lstrip().startswith("#"))
+    m = _PRIMA_CESTA.search(text)
+    return m.group(1) if m else None
+
+
 def _bash(args):
+    cesta = _prima_cesta(args)
+    if cesta:
+        print(f"slusne: skript volá {cesta} plnou cestou – brzda by ho nevidela. Napíš len „curl“.", file=sys.stderr)
+        return 2
     shim = tempfile.mkdtemp(prefix="slusne_")
     try:
-        me = os.path.abspath(__file__)
-        with open(os.path.join(shim, "curl"), "w", encoding="utf-8", newline="\n") as f:
-            py, me_ = sys.executable.replace("\\", "/"), me.replace("\\", "/")   # Git Bash: lomítka místo zpětných
-            f.write(f'#!/bin/sh\nexec "{py}" -I -X utf8 "{me_}" curl "$@"\n')
-        os.chmod(os.path.join(shim, "curl"), 0o755)
-        # Git\bin\bash.exe (z PowerShellu jiný bash není) si PATH přestaví a skutečný curl by byl před náhradním.
-        # BASH_ENV načte každý neinteraktivní bash (i vnořený `bash -c`) až potom, takže náhradní curl vrátí dopředu.
-        with open(os.path.join(shim, "env.sh"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(f'PATH="{_posix(shim)}:$PATH"; export PATH\n')
-        try:
-            skutecny = _najdi_curl()[0]   # skutečný curl, který jde spustit (náhradní je v PATH první)
-        except SystemExit:
-            skutecny = ""                 # skript curl možná nepotřebuje; když ano, hlášku vypíše náhradní curl
-        env = dict(os.environ, SLUSNE_CURL=skutecny,
-                   PATH=shim + os.pathsep + os.environ.get("PATH", ""), BASH_ENV=_posix(os.path.join(shim, "env.sh")))
+        env = dict(os.environ, **_nahradne_prikazy(shim))
         return _bez_prepisu(subprocess.run, [_bash_cesta(), *args], env=env).returncode
     finally:
         shutil.rmtree(shim, ignore_errors=True)
 
 
+def _python(real, args):
+    """Náhradný python zo skriptu pod brzdou: skript, -c aj kód zo vstupu spustí cez brzdu, ostatné (-m, --version) priamo."""
+    if not args and not sys.stdin.isatty():
+        args = ["-"]
+    return _bez_prepisu(subprocess.run, _prepis([real, *args])).returncode
+
+
 def _skript(args):
-    import runpy
+    import atexit, runpy
+    # aj subprocess.run("curl …", shell=True) a os.system("curl …") v skripte musia nájsť náhradný curl
+    shim = tempfile.mkdtemp(prefix="slusne_")
+    atexit.register(shutil.rmtree, shim, ignore_errors=True)
+    os.environ.update(_nahradne_prikazy(shim))
     if args[0] in ("-", "-c"):   # kód ze vstupu (heredoc) nebo z argumentu
         kod = sys.stdin.read() if args[0] == "-" else (args[1] if len(args) > 1 else "")
         sys.argv = [args[0], *args[2 if args[0] == "-c" else 1:]]
@@ -911,6 +979,11 @@ def main(argv):
         zastav(web, "ručne: " + (" ".join(rest[1:]) or "archív odmietol prehliadač"))
     if cmd == "curl":
         return _curl(rest)
+    if cmd == "wget":
+        print("slusne: wget brzda nevie spomaliť – použi curl, napr. curl -o súbor.jpg <adresa>.", file=sys.stderr)
+        return 2
+    if cmd == "--python":   # náhradný python zo skriptu (_nahradne_prikazy)
+        return _python(rest[0], rest[1:])
     if cmd in ("bash", "sh"):
         return _bash(rest)
     if re.match(r"(python3?|py)(\.exe)?$", os.path.basename(cmd)):   # „slusne.py python3 x.py“ = „slusne.py x.py“

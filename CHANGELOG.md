@@ -6,6 +6,20 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
+## 0.18.8 – 16. 12. 2026
+
+Brzda a strážca siete zachytia viac obchádzok a menej planých poplachov; opravy ARON a Třeboň (audit 008, S5–S9).
+
+- **Brzda platí aj o krok ďalej:** `curl` spustený z Pythonu cez `shell=True` či `os.system` a `python3` v shellovom skripte idú
+  cez brzdu. `wget`, `curl` volaný plnou cestou v skripte a knižnice `httpx`, `aiohttp`, `pycurl` skončia radou, čo použiť.
+- **`http://` cez proxy:** limit, stopka a zákaz webu sa počítajú archívu, nie proxy serveru.
+- **Strážca siete** vidí aj `timeout 30 curl`, `/usr/bin/curl`, `X=1 curl`, `xargs curl`, `cd x && python3 y.py`, `python3 < y.py`,
+  `curl` spustený z Pythonu, Python v shellovom skripte a `node` s `fetch`. Naopak nechá na pokoji text správy commitu či
+  zapisovaného súboru a `slusne.py bash -c '…'`. WebFetch nevidí – návod to už netvrdí.
+- **ARON:** `aron_img.py` a `aron_search.py` neopakujú dopyt po 403/404; opakujú po useknutom prenose.
+- **`trebon_rucne.py`:** kniha s trojciferným číslom sa nezamení s rokom v názve.
+- Nový test `tests/brzda/test_obchadzky.py`.
+
 ## 0.18.7 – 15. 12. 2026
 
 Opravy z auditu: bezpečnejšie založenie a aktualizácia projektu.

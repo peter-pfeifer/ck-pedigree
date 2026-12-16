@@ -5,7 +5,7 @@ Použitie: aron_search.py "<text v popise, napr. obec>" [filter názvu fondu] [m
   (rovnomenných obcí býva viac – výsledky sú preto zoradené podľa farnosti / prvej obce v popise).
 Vypíše: apu_id | signatúra, druh a roky | popis (obce, ktoré zväzok pokrýva).
 Vypisuje aj zväzky bez snímok (hlavne 20. storočie) – či je zväzok online, ukáže `aron_img.py <apu_id> info` (scans: 0 = nie je)."""
-import json, re, sys, time, urllib.request
+import http.client, json, re, sys, time, urllib.error, urllib.request
 if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):   # nápověda místo pádu
     sys.exit(__doc__.strip())
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
@@ -22,7 +22,9 @@ def post(path, body, tries=3):
         try:
             with urllib.request.urlopen(req, timeout=90) as r:
                 return json.load(r)
-        except OSError:
+        except (OSError, http.client.HTTPException) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500:   # 403, 404: opakovanie nepomôže, len zaťažuje
+                raise
             if attempt == tries - 1:
                 raise
             time.sleep(5 * (attempt + 1))

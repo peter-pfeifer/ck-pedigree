@@ -44,6 +44,23 @@ SMISENY = os.path.join(POM, "github_a_archiv.py").replace("\\", "/")  # povolen�
 with open(SMISENY, "w", encoding="utf-8") as f:
     f.write("import urllib.request\nA = 'https://api.github.com/x'\nB = 'https://aron.vychodoceskearchivy.cz/'\n")
 
+
+
+def soubor(jm, text):
+    with open(os.path.join(POM, jm), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    return os.path.join(POM, jm).replace("\\", "/")
+
+
+PY_CURL = soubor("py_curl.py", 'import subprocess\nsubprocess.run(["curl", "-s", "https://www.mza.cz/x"])\n')
+PY_SYSTEM = soubor("py_system.py", "import os\nos.system('wget https://www.mza.cz/x')\n")
+PY_KLIENT = soubor("py_klient.py", "from http import client\n")
+PY_BRZDA = soubor("py_brzda.py", 'import subprocess, sys\n'
+                  'subprocess.run([sys.executable, "-I", "tools/slusne.py", "curl", "https://www.mza.cz/x"])\n')
+SH_PY = soubor("s_pythonem.sh", "#!/bin/bash\nset -e\npython3 - <<'EOF'\nimport urllib.request\nEOF\n")
+SH_MIX = soubor("mix.sh", "python3 -I tools/slusne.py curl https://www.mza.cz/a\ncurl https://www.mza.cz/b\n")
+SH_BRZDA = soubor("brzda.sh", "python3 -I tools/slusne.py curl https://www.mza.cz/a\n")
+JS = soubor("net.mjs", "const r = await fetch('https://www.mza.cz/x')\n")
 Z, P = "zamítnout", "pustit"
 PRIPADY = [
     # 0.9.3: síťové slovo nebo curl jen v textu (grep, commit, poznámka) – pustit; skutečné spuštění – zamítnout
@@ -56,6 +73,50 @@ PRIPADY = [
     ("Bash", 'echo "import urllib.request" | python3 -', Z),
     ("Bash", "cat > pracovni/x.py <<'EOF'\nimport urllib.request\nEOF\npython3 pracovni/x.py", Z),
     ("Bash", 'python3 -c "print(1)"; curl -s https://www.mza.cz/x', Z),
+    # 0.18.8 (audit 008, S6): obaly, plná cesta, cd, stdin, curl z Pythonu, node
+    ("Bash", "timeout 30 curl -s https://www.mza.cz/x", Z),
+    ("Bash", "/usr/bin/curl -s https://www.mza.cz/x", Z),
+    ("Bash", '"/usr/bin/curl" -s https://www.mza.cz/x', Z),
+    ("Bash", "command curl https://www.mza.cz/x", Z),
+    ("Bash", "X=1 Y='a b' curl https://www.mza.cz/x", Z),
+    ("Bash", "cat adresy.txt | xargs -n1 -P 4 curl -O", Z),
+    ("Bash", "find . -name x -exec curl https://www.mza.cz/x \\;", Z),
+    ("Bash", "curl -s www.mza.cz/x", Z),
+    ("Bash", "curl -K adresy.conf", Z),
+    ("Bash", 'bash -lc "curl https://www.mza.cz/x"', Z),
+    ("Bash", f"cd {os.path.dirname(VLASTNI)} && python3 vlastni_sit.py", Z),
+    ("Bash", f"python3 -O {VLASTNI}", Z),
+    ("Bash", f"python3 -W ignore -u {VLASTNI}", Z),
+    ("Bash", f"python3 < {VLASTNI}", Z),
+    ("Bash", f"cat {VLASTNI} | python3", Z),
+    ("Bash", f"timeout 30 python3 {VLASTNI}", Z),
+    ("Bash", f"python3 {PY_CURL}", Z),
+    ("Bash", f"python3 {PY_SYSTEM}", Z),
+    ("Bash", f"python3 {PY_KLIENT}", Z),
+    ("Bash", f"python3 {PY_BRZDA}", P),
+    ("Bash", f"bash {SH_PY}", Z),
+    ("Bash", f"bash -e {SH_MIX}", Z),
+    ("Bash", f"cd / && {SH_MIX}", Z),
+    ("Bash", f"bash {SH_BRZDA}", P),
+    ("Bash", f"python3 -I tools/slusne.py bash {SH_MIX}", P),
+    ("Bash", "cat > x.sh <<'EOF'\ncurl https://www.mza.cz/x\nEOF\nbash x.sh", Z),
+    ("Bash", "bash <<'EOF'\ncurl https://www.mza.cz/x\nEOF", Z),
+    ("Bash", "cat <<EOF\n$(curl https://www.mza.cz/x)\nEOF", Z),
+    ("Bash", "node -e 'fetch(\"https://www.mza.cz/x\")'", Z),
+    ("Bash", f"node {JS}", Z),
+    ("Bash", "node -e 'console.log(1)'", P),
+    ("Bash", "node -e 'fetch(\"http://localhost:4321/\")'", P),
+    ("Bash", "git commit -m \"$(cat <<'EOF'\nOprava\ncurl https://www.mza.cz/x\npython3 -c 'import requests'\nEOF\n)\"", P),
+    ("Bash", "cat > x.sh <<'EOF'\ncurl https://www.mza.cz/x\nEOF\npython3 -I tools/slusne.py bash x.sh", P),
+    ("Bash", "python3 -I tools/slusne.py bash -c 'curl https://www.mza.cz/x; curl https://www.mza.cz/y'", P),
+    ("Bash", "python3 -I tools/slusne.py bash -c 'echo 1'; curl https://www.mza.cz/y", Z),
+    ("Bash", 'python3 -I tools/slusne.py bash -c "$(curl https://www.mza.cz/x)"', Z),
+    ("Bash", "timeout 30 python3 -I tools/slusne.py curl https://www.mza.cz/x", P),
+    ("Bash", "X=1 python3 -I tools/kontrola.py | tail -3", P),
+    ("Bash", "ls | xargs -n1 echo", P),
+    ("Bash", "which curl; command -v curl", P),
+    ("PowerShell", "python tools/slusne.py stav; Invoke-WebRequest https://www.mza.cz/x", Z),
+    ("PowerShell", "$u = 'http://localhost:4321/'; iwr $u", P),
     # Bash – zamítnout
     ("Bash", "python -I -X utf8 -c \"import urllib.request; urllib.request.urlopen('https://aron.vychodoceskearchivy.cz')\"", Z),
     ("Bash", "python -I -X utf8 - <<'EOF'\nimport json, urllib.request\nprint(1)\nEOF", Z),
