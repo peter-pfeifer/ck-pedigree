@@ -19,7 +19,7 @@ Texty webu sú po slovensky.
 | `npm run dev` | vývojový režim pri úpravách vzhľadu |
 | `npm run nasadit-cloudflare` | dáta + build + nahratie na Cloudflare (predvolené) + kontrola |
 | `npm run nasadit` | dáta + build + nahratie na Netlify + kontrola |
-| `npm run overit` | kontrola nasadeného webu bez prihlásenia (rodinná otázka × ochrana tímu Netlify / stránka Cloudflare) |
+| `npm run overit` | kontrola nasadeného webu bez prihlásenia: úvodná stránka, jedna podstránka a obrázok (rodinná otázka × ochrana tímu Netlify / stránka Cloudflare); kód 0 = overené, 1 = chyba, 3 = neoverené |
 
 Náhľad spúšťaj na pozadí a používateľovi pošli odkaz. Vzhľad si over sám (snímka obrazovky cez prehliadač, ak je k dispozícii).
 
@@ -104,7 +104,7 @@ Nasadzovanie aj prenos sú zadarmo bez limitu; brána beží pred každým súbo
    a z tohto priečinka sa ešte nenasadzoval, skončí s radou (ten istý projekt z iného počítača: `node scripts/nasadit_cloudflare.mjs --prepsat`).
 4. **Nasadenie:** `cd web && npm run nasadit-cloudflare` (spusti sám). Vypíše adresu a sám spustí kontrolu
    `scripts/overit.mjs`. Pri novej adrese kontrola počká, kým sa rozšíri (pár minút); keď ju počítač ešte nepozná, povie to
-   a skončí bez chyby – potom over neskôr `npm run overit`. Dovtedy adresu v prehliadači neotváraj: počítač alebo
+   a skončí kódom 3 „NEOVERENÉ“ (web je nahratý, nenasadzuj znova) – over neskôr `npm run overit`. Dovtedy adresu v prehliadači neotváraj: počítač alebo
    router by si zapamätal, že neexistuje, a až 30 minút by ju nevidel (inde, napríklad v telefóne na mobilných dátach,
    web už ide). Povedz to používateľovi, nech sa nezľakne.
 5. Over aj sám v anonymnom okne: rodinná otázka, po správnej odpovedi web.
@@ -139,7 +139,8 @@ Pre používateľov, ktorí už web na Netlify majú. Bezplatný účet vystač�
    (v administrácii: Project configuration → Access & security → Visitor access → Project visibility → Edit visibility → Public).
 4. Nasadenie: `cd web && npm run nasadit` (môžeš spustiť sám; vypíše adresu webu). Na konci sa sama spustí kontrola
    `scripts/overit.mjs` (ručne `npm run overit`): otvorí web bez prihlásenia a spozná rodinnú otázku, ochranu tímu Netlify
-   (vypíše, ako ju vypnúť) aj web bez brány. Ak skončí chybou, oprav to a spusti `npm run overit` znova.
+   (vypíše, ako ju vypnúť) aj web bez brány. Ak skončí chybou, oprav to a spusti `npm run overit` znova;
+   „NEOVERENÉ“ (kód 3) = web je nahratý, len sa nedal skontrolovať – nenasadzuj znova, over ho v anonymnom okne.
 5. Over aj sám: otvor adresu **v anonymnom okne** → rodinná otázka, po správnej odpovedi web.
    Prihlásenie zabezpečuje Netlify Edge Function `web/netlify/edge-functions/brana.js` (generuje ju export).
 Ďalšia aktualizácia = len `npm run nasadit`. Vlastnú doménu možno nastaviť v administrácii Netlify.
@@ -229,7 +230,7 @@ a vyriešiť s hostingom `.htaccess`; keď sa overenie nedá urobiť (sieť), k�
 priečinok, nástroj to povie, nahrá všetko znova a na starom mieste nič nemaže.
 
 **Kontrola zvonka** (aj neskôr, aj na inom hostingu): `npm run overit -- --url https://rodokmen.domena.sk` – otvorí web
-bez prihlásenia ako cudzí návštevník a povie, či ho chráni rodinná otázka.
+bez prihlásenia ako cudzí návštevník a povie, či ho chráni rodinná otázka (skúsi aj podstránku a obrázok z `web/dist/`).
 
 **Prepínače:** `--skusobne` (nič nenahrá, len vypíše plán; `.env` nečíta – to smie Claude spustiť kedykoľvek),
 `--vsetko` (nahrá všetko znova), `--nemazat`, `--bez-overenia`, `--url ADRESA`, `--prijmi-kluc SHA256:…`, `--help` (len vypíše

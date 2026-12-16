@@ -2,9 +2,11 @@
 // otvorí web bez prihlásenia ako cudzí návštevník a pozná, či ho chráni rodinná otázka.
 // Nový web na Netlify býva „Private“ (ochrana tímu) – rodina potom namiesto otázky vidí prihlásenie k Netlify
 // a majiteľ si to nevšimne, lebo je v Netlify prihlásený.
+// Okrem úvodnej stránky skúsi aj jednu podstránku a jeden obrázok z dist/ – brána musí strážiť celý web.
+// Kódy: 0 = overené, 1 = chyba, 3 = neoverené (adresa sa nedá zistiť alebo ešte nejde) – nahratie mohlo prebehnúť.
 // Adresu a stav ochrany zistí cez netlify-cli (web prepojený v .netlify/state.json); --url <adresa> = len otvoriť adresu.
 import { npxSync } from "./npx.mjs";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const BRANA = /document\.cookie\s*=\s*'rodokmen=/;   // prihlasovacia stránka (prihlaseni.html z tools/export_web.py)
 // export vyrobí bránu Netlify len s otázkou v nastavení; bránu Cloudflare vždy, pri otvorenom webe s OTEVRENY = true
@@ -40,7 +42,7 @@ if (!url) {
     siteId = JSON.parse(readFileSync(".netlify/state.json", "utf8")).siteId;
   } catch {}
   if (!siteId) {
-    konec(0, "Kontrola preskočená: priečinok nie je prepojený s webom na Netlify (.netlify/state.json).",
+    konec(3, "NEOVERENÉ – či web chráni rodinná otázka, neviem: priečinok nie je prepojený s webom na Netlify (.netlify/state.json).",
       "Otvor adresu webu v anonymnom okne – musí sa ukázať rodinná otázka.");
   }
   const r = npxSync(["-y", "netlify-cli@latest", "api", "getSite", "--data", JSON.stringify({ site_id: siteId })],
@@ -50,7 +52,7 @@ if (!url) {
     site = JSON.parse(r.stdout.slice(r.stdout.indexOf("{")));
   } catch {}
   if (!site) {
-    konec(0, "Kontrola preskočená: údaje o webe z Netlify sa nedajú načítať (netlify-cli api getSite).",
+    konec(3, "NEOVERENÉ – či web chráni rodinná otázka, neviem: údaje o webe z Netlify sa nedajú načítať (netlify-cli api getSite).",
       "Otvor adresu webu v anonymnom okne – musí sa ukázať rodinná otázka.");
   }
   if (site.sso_login) ochranaTymu();
@@ -72,7 +74,56 @@ async function cekejNaDns(host) {
 }
 const host = new URL(url).hostname;
 if (host.endsWith(".workers.dev") && !(await cekejNaDns(host))) {
-  konec(0, `Adresa ${url} sa ešte šíri. Za pár minút ju otvor v anonymnom okne alebo spusti: npm run overit`);
+  konec(3, `NEOVERENÉ: adresa ${url} sa ešte šíri. Za pár minút ju otvor v anonymnom okne alebo spusti: npm run overit`);
+}
+
+// Čo z webu skúsiť okrem úvodnej stránky: podstránka a obrázok, ktoré naozaj sú v zostavenom webe (dist/).
+function vzorky() {
+  const prvy = (dir, ok) => {
+    try {
+      return readdirSync(`dist/${dir}`).sort().find(ok);
+    } catch {}
+  };
+  const von = [];
+  const osoba = prvy("osoba", (f) => existsSync(`dist/osoba/${f}/index.html`));
+  if (osoba) von.push({ popis: "podstránka", cesta: `osoba/${encodeURIComponent(osoba)}/` });
+  else von.push({ popis: "podstránka", cesta: "zapisy/" });   // bez dist/ (kontrola z iného priečinka)
+  for (const dir of ["img", "zdroje"]) {
+    const f = prvy(dir, (x) => /\.(jpe?g|png|webp)$/i.test(x));
+    if (f) {
+      von.push({ popis: "obrázok", cesta: `${dir}/${encodeURIComponent(f)}`, obrazok: true });
+      break;
+    }
+  }
+  return von;
+}
+
+// Skúsi vzorky bez prihlásenia. brana = true: každá musí ukázať rodinnú otázku; false (otvorený web): každá sa musí načítať.
+async function skusVnutro(brana) {
+  const v = { verejne: [], neoverene: [], vporiadku: [] };
+  if (!brana && !existsSync("dist/index.html")) return v;   // nie je s čím porovnať, čo má na webe byť
+  const zaklad = new URL(url);
+  zaklad.search = zaklad.hash = "";
+  if (!zaklad.pathname.endsWith("/")) zaklad.pathname += "/";
+  for (const { popis, cesta } of vzorky()) {
+    let adresa = new URL(cesta, zaklad);
+    try {
+      let r;
+      for (let skok = 0; skok < 4; skok++) {
+        r = await fetch(adresa, { redirect: "manual", headers: { "cache-control": "no-cache" } });
+        const dalej = r.status >= 300 && r.status < 400 && r.headers.get("location");
+        if (!dalej || new URL(dalej, adresa).host !== zaklad.host) break;   // len po tom istom webe
+        adresa = new URL(dalej, adresa);
+      }
+      const jeBrana = BRANA.test(await r.text());
+      if (brana ? jeBrana : r.status === 200) v.vporiadku.push(popis);
+      else if (brana && r.status === 200) v.verejne.push(`${popis} ${adresa}`);
+      else v.neoverene.push(`${popis} ${adresa} (stav ${r.status})`);
+    } catch (e) {
+      v.neoverene.push(`${popis} ${adresa} (${e.cause?.code || e.message})`);
+    }
+  }
+  return v;
 }
 
 let res, text;
@@ -83,7 +134,7 @@ for (let pokus = 0; pokus < 3; pokus++) {   // hneď po nasadení môže web pá
     if (res.status !== 404 || pokus === 2) break;
   } catch (e) {
     if (pokus === 2 && e.cause?.code === "ENOTFOUND" && host.endsWith(".workers.dev")) {
-      konec(0, `Web je nahratý, ale tento počítač adresu ${url} ešte nepozná (nová adresa sa šíri).`,
+      konec(3, `NEOVERENÉ: web je nahratý, ale tento počítač adresu ${url} ešte nepozná (nová adresa sa šíri).`,
         "Počítač alebo router si „neexistuje“ môže pamätať až 30 minút. Potom ju otvor v anonymnom okne",
         "alebo spusti: npm run overit (hneď to ide napríklad v telefóne cez mobilné dáta).");
     }
@@ -94,7 +145,17 @@ for (let pokus = 0; pokus < 3; pokus++) {   // hneď po nasadení môže web pá
 
 const kam = res.headers.get("location") || "";
 if (BRANA.test(text)) {
-  konec(0, `V poriadku: ${url} bez prihlásenia ukáže rodinnú otázku.`);
+  const { verejne, neoverene, vporiadku } = await skusVnutro(true);
+  if (verejne.length) {
+    konec(1, `CHYBA: úvodná stránka ${url} ukáže rodinnú otázku, ale bez prihlásenia sa dá otvoriť: ${verejne.join(", ")}.`,
+      "Brána nestráži celý web – rodinné údaje môže vidieť ktokoľvek, kto pozná adresu. Povedz to hneď používateľovi.");
+  }
+  if (neoverene.length) {
+    konec(3, `NEOVERENÉ: úvodná stránka ${url} ukáže rodinnú otázku, ale neviem to potvrdiť pre: ${neoverene.join(", ")}.`,
+      "Otvor tieto adresy v anonymnom okne – musí sa ukázať rodinná otázka – alebo spusti: npm run overit");
+  }
+  konec(0, `V poriadku: ${url} bez prihlásenia ukáže rodinnú otázku (skúsené: úvodná stránka, ${vporiadku.join(", ")}).`,
+    ...(vzorky().some((v) => v.obrazok) ? [] : ["Obrázok som neskúsil – v dist/ žiadny nie je."]));
 }
 if ((res.status >= 300 && res.status < 400 && /netlify\.com/.test(kam)) ||
     ((res.status === 401 || res.status === 403) && /netlify|login/i.test(text))) {
@@ -113,6 +174,10 @@ if (res.status === 200) {
   if (maBranu) {
     konec(1, `CHYBA: ${url} sa otvorí bez rodinnej otázky, hoci ju nastavenie webu má.`,
       "Brána sa nenasadila – nasadzuj len cez `npm run nasadit` / `npm run nasadit-cloudflare`, nie pretiahnutím priečinka (Netlify Drop).");
+  }
+  const { neoverene } = await skusVnutro(false);
+  if (neoverene.length) {
+    konec(1, `CHYBA: ${url} sa otvorí, ale nenačíta sa: ${neoverene.join(", ")} – web sa zrejme nenahral celý.`);
   }
   konec(0, `Pozor: ${url} je bez prihlásenia (v data/web.json nie je rodinná otázka) – vidí ho ktokoľvek.`);
 }

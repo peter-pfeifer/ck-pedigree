@@ -22,7 +22,15 @@ def check(nazev, ok, detail=""):
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
-        if p.startswith("/brana"):
+        if p.startswith("/derava") and p != "/derava":   # brána len na úvodnej stránke
+            self.odpoved(200, "obsah")
+        elif p.startswith("/obrazky") and "/img/" in p:   # brána na stránkach, obrázky voľne
+            self.odpoved(200, "obrazok")
+        elif p.startswith("/vypadok") and p != "/vypadok":
+            self.odpoved(503, "")
+        elif p.startswith("/neuplny"):   # otvorený web, obrázky sa nenahrali
+            self.odpoved(404 if "/img/" in p else 200, "obsah")
+        elif p.startswith(("/brana", "/derava", "/obrazky", "/vypadok")):
             self.odpoved(401, BRANA)
         elif p.startswith("/netlify401"):
             self.odpoved(401, "<html><title>Login Redirect</title><body>Netlify</body></html>")
@@ -83,6 +91,27 @@ try:
     kod, out = overit("/brana")
     check("rodinná brána: v pořádku (kód 0)", kod == 0 and "rodinnú otázku" in out, out)
 
+    check("bez dist/: povie, že obrázok neskúsil", "Obrázok som neskúsil" in out, out)
+    kod, out = overit("/derava")
+    check("brána len na úvodnej stránke: chyba aj bez dist/", kod == 1 and "nestráži celý web" in out, out)
+
+    # so zostaveným webom skúsi skutočnú podstránku a obrázok (audit 008, E13)
+    os.makedirs(os.path.join(web, "dist", "osoba", "1"))
+    os.makedirs(os.path.join(web, "dist", "img"))
+    for f in ("index.html", "osoba/1/index.html", "img/krst.jpg"):
+        open(os.path.join(web, "dist", f), "w").write("x")
+    kod, out = overit("/brana")
+    check("brána všade: kód 0, vypíše, čo skúsil", kod == 0 and "podstránka, obrázok" in out, out)
+    kod, out = overit("/obrazky")
+    check("obrázky mimo brány: chyba s adresou", kod == 1 and "/img/krst.jpg" in out and "podstránka" not in out, out)
+    kod, out = overit("/vypadok")
+    check("podstránka neodpovedá: neoverené (kód 3)", kod == 3 and "NEOVERENÉ" in out, out)
+    kod, out = overit("/neuplny", brana=False)
+    check("otvorený web bez obrázkov: chyba", kod == 1 and "nenahral celý" in out, out)
+    kod, out = overit("/verejny", brana=False)
+    check("otvorený celý web: kód 0", kod == 0 and "bez prihlásenia" in out, out)
+    shutil.rmtree(os.path.join(web, "dist"))
+
     for cesta in ("/netlify", "/netlify401"):
         kod, out = overit(cesta)
         check(f"ochrana týmu Netlify ({cesta}): chyba (kód 1)", kod == 1, out)
@@ -110,9 +139,9 @@ try:
     kod, out = overit("/cfvyzva", cloudflare="false")
     check("ověřovací stránka Cloudflare: vysvětlí, že to není brána", kod == 1 and "overovaciu" in out, out)
 
-    # bez --url a bez .netlify/state.json: nic neověří, ale nasazení nezastaví
+    # bez --url a bez .netlify/state.json: nic neověří – nesmí to vypadat jako úspěch
     r = subprocess.run(["node", "scripts/overit.mjs"], cwd=web, capture_output=True, text=True, timeout=60)
-    check("bez propojení s Netlify: jen upozornění, kód 0", r.returncode == 0 and "anonymnom okne" in r.stdout,
+    check("bez propojení s Netlify: neověřeno, kód 3", r.returncode == 3 and "NEOVERENÉ" in r.stdout and "anonymnom okne" in r.stdout,
           r.stdout + r.stderr)
 finally:
     s.shutdown()

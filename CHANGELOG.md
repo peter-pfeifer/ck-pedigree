@@ -6,6 +6,18 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
+## 0.18.9 – 16. 12. 2026
+
+Model pomocníkov, overenie čítania pri fotkách z mobilu, montáž výrezov a kontrola nasadeného webu (audit 008, N4, P5, P6, E13).
+
+- **Model pomocníka:** pravidlo platí aj vtedy, keď Claude beží na Fable alebo Sonnete – tabuľka v `SKILL.md`. Pomocník je
+  predvolene na Opuse, na Fable len s výslovným súhlasom.
+- **`overit.py`:** fotku z mobilu otočí podľa EXIF ako `vyrez.py`; predtým tie isté súradnice ukázali iné miesto.
+- **`vyrez_davka.py`:** kontrolná montáž má najviac 12 výrezov a 8000 px na obrázok (`vyrezy_montaz_1.jpg`, `_2.jpg`…), starú zmaže;
+  keď montáž zlyhá, dávka skončí v poriadku s upozornením.
+- **`npm run overit`:** okrem úvodnej stránky skúsi aj podstránku a obrázok. Keď sa web nedá overiť, skončí kódom 3 „NEOVERENÉ“
+  (predtým 0) – web je pritom nahratý.
+
 ## 0.18.8 – 16. 12. 2026
 
 Brzda a strážca siete zachytia viac obchádzok a menej planých poplachov; opravy ARON a Třeboň (audit 008, S5–S9).
