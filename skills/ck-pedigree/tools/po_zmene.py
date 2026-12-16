@@ -58,6 +58,14 @@ def ukaz(riadky, kolko=3):
         print(f"     … a {pocet(len(riadky) - len(vyber), 'ďalší', 'ďalšie', 'ďalších')} (pracovni/po_zmene.log, alebo --vsetko)")
 
 
+def pad(kod, hlasenia, out):
+    """Nástroj skončil chybou, ale žiadnu CHYBU nevypísal (spadol) – ukázať koniec výstupu, inak by dôvod bol len v logu."""
+    if kod != 0 and not hlasenia:
+        print("     nástroj nedobehol, výsledok neplatí:")
+        for r in [l for l in out.splitlines() if l.strip()][-3:]:
+            print("       " + r.strip()[:220])
+
+
 # Hlášky nástrojov: nové po slovensky, staršie verzie nástrojov v projekte po česky – čítať oboje.
 UPOZ = ("upozornenie:", "upozornění:")
 UPOZ_POLOZKA = ("upozornenie:   ·", "upozornění:   ·")   # riadky súhrnu výrezov pod jedným upozornením
@@ -72,6 +80,7 @@ def main():
     print(f"kontrola.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}"
           + ("" if kod == 0 else f" (kód {kod})"))
     ukaz(chyby + upoz)
+    pad(kod, chyby, out)
     zle |= kod != 0 or bool(chyby)
 
     # 2. kontrola_plus.py
@@ -83,6 +92,7 @@ def main():
         print(f"kontrola_plus.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}"
               + ("" if kod == 0 else f" (kód {kod})"))
         ukaz(chyby + upoz)
+        pad(kod, chyby, out)
         for l in ist[:1]:
             print("     " + l[:220])
         zle |= kod != 0 or bool(chyby)
@@ -95,6 +105,7 @@ def main():
         print(f"pripad.py: {pocet(len(chyby), 'chyba', 'chyby', 'chýb')}, {pocet(len(upoz), 'upozornenie', 'upozornenia', 'upozornení')}"
               " v prípadoch kandidátov" + ("" if kod in (0, 1) else f" (kód {kod})"))
         ukaz(chyby + upoz)
+        pad(kod, chyby, out)
         zle |= kod != 0 or bool(chyby)
 
     # 3. vitalne.py – osoby bez dátumov hore
@@ -103,6 +114,7 @@ def main():
         prazdne = [l for l in out.splitlines() if re.match(r"^\s*\d+ ", l) and l.rstrip().endswith("|")]
         if kod != 0:
             print(f"vitalne.py: chyba (kód {kod})")
+            pad(kod, [], out)
             zle = True
         else:
             print(f"vitalne.py: {pocet(len(prazdne), 'osoba', 'osoby', 'osôb')} bez dátumov v hornej časti stránky "
@@ -118,6 +130,7 @@ def main():
               " v historických udalostiach"
               + ("" if kod in (0, 1) else f" (kód {kod})"))
         ukaz(chyby + upoz)
+        pad(kod, chyby, out)
         zle |= kod not in (0, 1) or bool(chyby)
 
     # 3c. stránka na ručné sťahovanie z DigiArchivu (trebon_rucne.py nič nesťahuje, robí len miestnu stránku)

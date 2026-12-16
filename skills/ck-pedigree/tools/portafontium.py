@@ -245,15 +245,12 @@ def zkrat(s, n=300):
 def svazek(kniha):
     kniha, fields, scans, _ = info(kniha)
     path = os.path.join(ROOT, "data", "svazky.json")
-    d = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
+    import svazky
     sig = fields.get("Signatura", kniha)
     popis = "; ".join(x for x in (fields.get("Místo", ""), fields.get("Text desky", "")) if x)
-    d[f"pf_{kniha}"] = {"archiv": "SOA Plzeň – Sbírka matrik západních Čech", "portal": "Porta fontium",
+    svazky.zapis(path, f"pf_{kniha}", {"archiv": "SOA Plzeň – Sbírka matrik západních Čech", "portal": "Porta fontium",
                         "svazek": f"{sig}, {fields.get('Typ', '')}".strip(", "), "popis": popis[:300],
-                        "snimku": len(scans), "url": f"{BASE}/register/{ARCHIV}/{kniha}"}
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    print(f"pf_{kniha} ->", d[f"pf_{kniha}"]["svazek"])
+                        "snimku": len(scans), "url": f"{BASE}/register/{ARCHIV}/{kniha}"})
 
 
 if __name__ == "__main__":

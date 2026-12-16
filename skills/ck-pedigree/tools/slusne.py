@@ -199,9 +199,20 @@ def _nacti(path):
         return dict(_pamet.get(path, {}))
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
+            st = json.load(f)
+        if isinstance(st, dict):
+            return st
+    except OSError:
         return {}
+    except ValueError:
+        pass
+    # Poškodený súbor: mohla v ňom byť stopka, preto radšej najkratšiu od jeho poslednej zmeny (potom sa prepíše novým).
+    try:
+        od = os.path.getmtime(path)
+    except OSError:
+        return {}
+    return {"stop": od + STOPKY[0], "duvod": "poškodený súbor stavu brzdy", "poradi": 1,
+            "kdy": time.strftime("%Y-%m-%d %H:%M", time.localtime(od))}
 
 
 def _stop_inde(skupina):
@@ -708,11 +719,16 @@ def _curl(args):
     if not any(a in ("-A", "--user-agent") or a.startswith("--user-agent=") or re.match(r"(?i)\s*user-agent\s*:", a)
                for a in args):
         args = ["-A", UA, *args]   # představit se jako nástroje; výchozí „curl/…“ některé archivy odmítají (403)
+    prep = [o for o, _ in _curl_jednotky(args)]
+    if any(o in ("-K", "--config", "--next", "-:") for o in prep):
+        print("slusne: -K/--config a --next nejdú – adresy v nich brzda nevidí. Napíš adresu priamo, jednu na príkaz.",
+              file=sys.stderr)
+        return 2
     urls = [u for _, u in _curl_adresy(args)]
     if len(urls) > 1:   # curl by je poslal hned za sebou, brzda by nestihla čekat ani zastavit
         print("slusne: jeden curl = jedna adresa. Viac snímok sťahuj postupne (každú zvlášť cez brzdu).", file=sys.stderr)
         return 2
-    globoff = any(a in ("-g", "--globoff") or (re.match(r"-[a-zA-Z]+$", a) and "g" in a) for a in args)
+    globoff = any(o in ("-g", "--globoff") for o in prep)
     if urls and not globoff and re.search(r"[\[\]{}]", urls[0]):   # rozsah [1-200] / {a,b} = mnoho dotazů naráz
         print("slusne: rozsahy [..] a {..} v adrese nejdú (curl by ich stiahol všetky naraz). Sťahuj snímky postupne, "
               "alebo ak je zátvorka v adrese doslova, pridaj -g.", file=sys.stderr)
@@ -721,13 +737,11 @@ def _curl(args):
         pockej(u)
     # vlastní -w: brzda ho spojí se svou značkou (curl použije jen poslední -w); -w @soubor a starý curl beze značky
     znacka = "%{stderr}\n@@slusne %{http_code} %{url_effective} %{redirect_url}\n"
-    w_poz = [i for i, a in enumerate(args) if a in ("-w", "--write-out") or a.startswith("--write-out=")]
-    vlastni = None
-    if w_poz:
-        i = w_poz[-1]
-        vlastni = args[i][len("--write-out="):] if args[i].startswith("--write-out=") else (args[i + 1] if i + 1 < len(args) else "")
-        if not vlastni.startswith("@"):
-            args = [a for j, a in enumerate(args) if j not in w_poz and not (j - 1 in w_poz and not args[j - 1].startswith("--write-out="))]
+    jedn = _curl_jednotky(args)
+    w = [v or "" for o, v in jedn if o in ("-w", "--write-out")]   # aj zlúčené „-sw …“ a prilepené „-w…“
+    vlastni = w[-1] if w else None
+    if w and not vlastni.startswith("@"):
+        args = _curl_zloz([j for j in jedn if j[0] not in ("-w", "--write-out")])
     if not umi_stderr or (vlastni or "").startswith("@"):
         extra = []
     else:
@@ -942,7 +956,9 @@ def _podil(z, d):
 
 
 def _odblokuj(web=None):
-    d = _slozka()
+    if web:   # aj celá adresa, ako pri „zastav“
+        web = urlsplit(web if "//" in web else "//" + web).hostname or web
+    d, nasiel = _slozka(), False
     for f in os.listdir(d) if d else []:
         if f.endswith(".json") and (not web or f[:-5] in (web, _skupina(web)[0])):
             path = os.path.join(d, f)
@@ -950,8 +966,12 @@ def _odblokuj(web=None):
                 st = _nacti(path)
                 if st.pop("stop", None):
                     print("odblokované:", f[:-5])
+                    nasiel = True
                     st["odmitnuti"] = st.get("odmitnuti", [])[:-1]   # byla to naše chyba – do prodlužování se nepočítá
                 _uloz(path, st)
+    if not nasiel:
+        print(f"slusne: {web or 'žiadny web'} nie je zastavený – nebolo čo odblokovať (pozri slusne.py stav).")
+    return 0
 
 
 def main(argv):
@@ -987,9 +1007,12 @@ def main(argv):
     if cmd in ("bash", "sh"):
         return _bash(rest)
     if re.match(r"(python3?|py)(\.exe)?$", os.path.basename(cmd)):   # „slusne.py python3 x.py“ = „slusne.py x.py“
+        while rest and re.match(r"-[IuBEsSbdOqvx]+$", rest[0]) or rest[:1] == ["-X"] and len(rest) > 1:
+            rest = rest[2:] if rest[0] == "-X" else rest[1:]   # prepínače samotného Pythonu (-I, -u, -X utf8)
+        if not rest:
+            print("slusne: chýba skript, napr. slusne.py python3 pracovni/x.py", file=sys.stderr)
+            return 2
         cmd, rest = rest[0], rest[1:]
-        if cmd == "-I" and rest:
-            cmd, rest = rest[0], rest[1:]
     return _skript([cmd, *rest])
 
 

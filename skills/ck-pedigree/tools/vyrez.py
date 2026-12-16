@@ -31,7 +31,7 @@ def main():
     args = [a for a in sys.argv[1:] if a not in ("--kontrast", "--prepis")]
     if len(args) < 2:
         sys.exit(__doc__)
-    src, key = args[0], args[1]
+    src, key = args[0], obrazky.over_kluc(args[1])
     MAGICK = obrazky.nastroj()   # None = Pillow (bez ImageMagicku)
     full = os.path.join(ROOT, "zdroje", key + ".jpg")
     small = os.path.join(ROOT, "vyrezy", key + ".jpg")
@@ -52,7 +52,7 @@ def main():
         if je:
             upozorni_ramcek(key)
         return
-    cmd = [MAGICK, src, "-auto-orient"]   # fotky z mobilu: otočit podle EXIF (EXIF i s GPS pak smaže +profile, barevný profil ICC zůstane)
+    cmd = [MAGICK, src + "[0]", "-auto-orient"]   # fotky z mobilu: otočit podle EXIF (EXIF i s GPS pak smaže +profile, barevný profil ICC zůstane)
     if len(args) > 2:
         x0, y0, x1, y1 = oblast(args[2])   # pixely by ImageMagick jen varoval a uložil celou stránku
         w, h = (int(v) for v in subprocess.run([MAGICK, src + "[0]", "-auto-orient", "-format", "%w %h", "info:"],
@@ -79,7 +79,10 @@ def upozorni_ramcek(key):
 
 
 def oblast(text):
-    x0, y0, x1, y1 = (float(v) for v in text.split(","))
+    try:
+        x0, y0, x1, y1 = (float(v) for v in text.split(","))
+    except ValueError:
+        sys.exit(f"Oblasť {text} musia byť štyri čísla x0,y0,x1,y1 (zlomky 0..1, desatinná bodka), napr. 0.1,0.25,0.9,0.6.")
     if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
         sys.exit(f"Oblasť {text} musia byť zlomky 0..1 (x0 < x1, y0 < y1), nie pixely – "
                  "napr. 0.1,0.25,0.9,0.6 = od 10 % do 90 % šírky a od 25 % do 60 % výšky.")

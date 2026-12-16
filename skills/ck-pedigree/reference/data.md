@@ -38,7 +38,7 @@ P = {
 - `ged`, `uid` – ID osoby v pôvodnom strome (GEDCOM z MyHeritage…) a jeho `_UID`; dopĺňa `ged_import.py`
   (`--osoby`, `--ged-id`) alebo `zapis.py ged`, ručne ich nemeň.
 - `r` kľúče zápisov zo `zaznamy.json`; pridávaj ich `python3 -I tools/zapis.py odkaz <číslo> <kľúč> [<kľúč> …]` (pri `SIDE`
-  namiesto čísla časť mena) – nástroj zachová zvyšok súboru a overí, že zápis existuje. `st` pozri `matriky.md`: `doc` prečítané v matrike, `prob` pravdepodobné,
+  namiesto čísla časť mena) – nástroj zachová zvyšok súboru a overí, že zápis existuje. `st`: `doc` prečítané na snímke prameňa, `prob` pravdepodobné (hranicu určuje `SKILL.md` → Pravidlá, ktoré chránia kvalitu),
   `fam` od rodiny (aj strom, ktorý si rodina vedie sama, napr. GEDCOM z jej MyHeritage), `mh` cudzí strom z internetu, `unk`.
 - **Pre web (ck-pedigree):** `souhrn="…"` – krátky text pre rodinu (2–5 viet: kto to bol, kde žil, čo je zaujímavé);
   na stránke osoby je hore namiesto poznámky, poznámka ide do „Podrobnosti zo zápisov“. Pri nových zisteniach ho aktualizuj.

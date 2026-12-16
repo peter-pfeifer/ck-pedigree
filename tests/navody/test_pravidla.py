@@ -60,6 +60,13 @@ over(skill.count("Model pomocníka (jediné miesto, kde je to určené)") == 1, 
 over('| Fable (najdrahší) | `model: "opus"`' in skill and "**len po výslovnom súhlase**" in skill, "N4: pri Fable pomocník na Opuse")
 over("rovnako silný ako hlavný" not in skill and "rovnako silnom modeli" not in matriky, "N4: staré pravidlo je preč")
 
+# N15 – definícia doc
+over(skill.count("(jediné miesto, kde je to určené): - `doc` = prečítané na snímke v **matrike, v jej úradnom druhopise") == 1,
+     "N15: definícia doc je v SKILL.md raz")
+over("z **registra** alebo z **cudzieho prepisu**" in skill and "zapíš ho ako `prob` (odpis" in matriky, "N15: register = prob na oboch miestach")
+over("SKILL.md` → Pravidlá, ktoré chránia kvalitu" in matriky and "SKILL.md` → Pravidlá, ktoré chránia kvalitu" in citaj("reference/data.md"),
+     "N15: matriky.md a data.md na definíciu odkazujú")
+
 # N10 – FamilySearch
 over(portaly.count("FamilySearch je archív s vlastným tempom") == 1, "N10: tempo FamilySearch je v portaly.md raz")
 over("pár za sekundu" not in portaly and "pár požiadaviek" not in sukromie, "N10: staré tempá sú preč")

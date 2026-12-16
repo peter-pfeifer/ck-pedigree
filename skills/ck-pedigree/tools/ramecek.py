@@ -6,6 +6,7 @@ Použitie:
       súradnice sú zlomky šírky a výšky obrázka vyrezy/<klic>.jpg (0..1)
       Zapíše rámček a vytvorí kontrolný obrázok pracovni/ramecek_<klic>.jpg – VŽDY si ho prezri,
       či rámček naozaj obopína celý čítaný zápis (meno, dátumy, rodičov, poznámky na okraji).
+      Bez --pozn zostane doterajšia poznámka (zmaže ju --pozn "").
   ramecek.py <klic> --nahled      len znova vytvorí kontrolný obrázok
 """
 import json, os, subprocess, sys
@@ -39,7 +40,7 @@ def preview(key, boxes):
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    key = sys.argv[1]
+    key = obrazky.over_kluc(sys.argv[1])
     obrazky.nastroj()   # bez ImageMagicku i Pillow skončit (alebo Pillow doinštalovať) dřív, než se rámeček zapíše
     if not os.path.exists(os.path.join(ROOT, "vyrezy", key + ".jpg")):   # rámeček se kreslí do výřezu – nejdřív výřez
         sys.exit(f"Chýba výrez vyrezy/{key}.jpg – najprv ho urob (tools/vyrez.py), potom rámček. Nič som nezapísal.")
@@ -47,7 +48,7 @@ def main():
     if sys.argv[2] == "--nahled":
         print(preview(key, data.get(key, {}).get("boxes", [])))
         return
-    args, note = sys.argv[2:], ""
+    args, note = sys.argv[2:], None
     if "--pozn" in args:
         i = args.index("--pozn")
         if i + 1 >= len(args):
@@ -63,8 +64,14 @@ def main():
     for b in boxes:
         if len(b) != 4 or not (0 <= b[0] < b[2] <= 1 and 0 <= b[1] < b[3] <= 1):
             sys.exit(f"Zlý rámček {b}: musí byť x0,y0,x1,y1 v rozsahu 0..1 a x0<x1, y0<y1")
-    data[key] = dict(boxes=boxes, status="ok", note=note)
-    json.dump(data, open(PATH, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+    stara = (data.get(key) or {}).get("note") or ""
+    if note is None and stara:   # nový rámček poznámku nemaže; zmazať ju: --pozn ""
+        print(f"poznámka zostala: {stara}")
+    data[key] = dict(boxes=boxes, status="ok", note=stara if note is None else note)
+    tmp = PATH + ".tmp"   # celý súbor naraz – prerušenie nesmie nechať useknutý zoznam všetkých rámčekov
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, PATH)
     print("zapísané; skontroluj:", preview(key, boxes))
 
 

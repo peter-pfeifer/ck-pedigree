@@ -4,7 +4,7 @@
 | Skratka | Kniha | Čo v nej je | Prečo je cenná |
 |---|---|---|---|
 | **N** | narodení (krsty), *Liber natorum / baptisatorum*, *Geburtsbuch* | dátum narodenia a krstu, dom (čp.), dieťa, rodičia (od ~1784 aj ich rodičia a bydlisko), krstní rodičia, pôrodná baba | pohlavie, legitimita, rodičia matky → ďalšia generácia |
-| **O** | sobášení (sobáše), *Liber copulatorum*, *Trauungsbuch* | dátum, dom, ženích a nevesta (vek, stav, náboženstvo), ich rodičia, svedkovia | **najlepší prvý cieľ** – otvára dve rodiny naraz |
+| **O** | sobášení (sobáše), *Liber copulatorum*, *Trauungsbuch* | dátum, dom, ženích a nevesta (vek, stav, náboženstvo), ich rodičia, svedkovia | otvára dve rodiny naraz; čo hľadať skôr, určuje `SKILL.md` → Fáza 2, krok 1 |
 | **Z** | zomrelí, *Liber defunctorum*, *Sterbebuch* | dátum úmrtia a pohrebu, dom, meno, vek, príčina | vek → odhad roku narodenia, stav (vdova po…) |
 | **I** | index (register) k N/O/Z | meno → dátum / strana | rýchle hľadanie; **index býva neúplný**, negatívny výsledok v indexe nič nedokazuje – a „v registri nie je“ over čítaním po stĺpcoch (Čítanie písma) |
 
@@ -311,7 +311,7 @@ ho prečítal a zapísal skôr, než si videl jeho prepis; inak je to overenie, 
 ## Stavy údajov v dátach
 | stav | kedy |
 |---|---|
-| `doc` | prečítané priamo na snímke zápisu, ktorý osobu jednoznačne identifikuje |
+| `doc` | prečítané priamo na snímke prameňa, ktorý to hovorí; čo presne sa počíta, určuje `SKILL.md` → Pravidlá, ktoré chránia kvalitu |
 | `prob` | silná zhoda (meno, doba, miesto, dom, remeslo), ale bez priameho zápisu; vždy `note` prečo |
 | `fam` | od rodiny / z rodinného dokumentu |
 | `mh` | len z cudzieho stromu na internete |

@@ -14,6 +14,7 @@ farebný profil ICC zostane.
 """
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENV = os.path.join(ROOT, ".venv-obrazky")
 VENV_PY = os.path.join(VENV, "Scripts", "python.exe") if os.name == "nt" else os.path.join(VENV, "bin", "python")
 CERVENA = "#d7302a"
+
+
+def over_kluc(kluc):
+    """Kľúč výrezu je meno súboru vo vyrezy/ a zdroje/: len písmená bez diakritiky, číslice, _ a -. Inak skončí –
+    „../../x“ by zapísal mimo projektu."""
+    if not (isinstance(kluc, str) and re.fullmatch(r"[A-Za-z0-9_-]+", kluc)):
+        sys.exit(f"Kľúč „{kluc}“ sa nedá použiť – len písmená bez diakritiky, číslice, _ a - "
+                 "(napr. holice_krest_jan_novak_1890). Nič som nezapísal.")
+    return kluc
 
 
 def najdi_magick():

@@ -79,14 +79,23 @@ def get(url, binary=False, tries=4):
 def volume(apu_id):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, apu_id + ".json")
-    if not os.path.exists(path):
-        data = get(f"{API}/apu/{apu_id}")
-        tmp = f"{path}.{os.getpid()}.tmp"
-        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-            f.write(data)
-        os.replace(tmp, path)  # atomic, safe when several processes fetch the same volume
-    with open(path, encoding="utf-8-sig") as f:
-        return json.load(f)
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                vol = json.load(f)
+            if isinstance(vol, dict) and vol.get("name"):
+                return vol
+        except ValueError:
+            pass   # uložená stránka údržby alebo useknutý súbor – stiahnuť raz znova
+    data = get(f"{API}/apu/{apu_id}")
+    vol = json.loads(data)   # najprv overiť: stránka údržby sa nesmie uložiť ako popis zväzku
+    if not (isinstance(vol, dict) and vol.get("name")):
+        raise ValueError("namiesto popisu zväzku prišla iná odpoveď")
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(data)
+    os.replace(tmp, path)  # atomic, safe when several processes fetch the same volume
+    return vol
 
 
 def tiles_by_order(vol):
@@ -240,10 +249,28 @@ def chyba_archivu(e):
 BEZ_SKENU = "RODOKMEN_ARON_BEZ_SKENU"   # nástroj spuštěný znovu v .venv-obrazky už celý sken nezkouší (nešel)
 
 
+def over_argumenty(a):
+    """Čísla a výrez skontrolovať skôr, než ide na archív prvý dopyt."""
+    if a[0] in ("info", "svazek"):
+        return
+    cisla = a[1:2] if a[0] == "link" else a[:2]
+    if not cisla or not all(c.isdigit() for c in cisla):
+        sys.exit("Číslo snímky a úroveň musia byť celé čísla: aron_img.py <apu_id> <snimek> [uroven] … alebo <apu_id> link <snimek>")
+    if a[0] != "link" and len(a) > 3:
+        try:
+            x0, y0, x1, y1 = (float(v) for v in a[3].split(","))
+            ok = 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
+        except ValueError:
+            ok = False
+        if not ok:
+            sys.exit(f"Výrez {a[3]} musia byť štyri zlomky strany x0,y0,x1,y1 v rozsahu 0..1 (x0 < x1, y0 < y1).")
+
+
 def main():
     if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
         sys.exit(__doc__)
     apu = sys.argv[1]
+    over_argumenty(sys.argv[2:])
     try:
         vol = volume(apu)
     except urllib.error.HTTPError as e:
@@ -261,14 +288,11 @@ def main():
     if sys.argv[2] == "svazek":
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         path = os.path.join(root, "data", "svazky.json")
-        sv = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
+        import svazky
         fond, _, rest = vol["name"].partition(": ")
-        sv[apu[:8]] = dict(archiv=fond if rest else "", portal="ARON", svazek=rest or vol["name"],
-                           popis=(vol.get("description") or "")[:300], snimku=len(tiles),
-                           url=f"https://aron.vychodoceskearchivy.cz/apu/{vol['id']}")
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(sv, f, ensure_ascii=False, indent=1)
-        print(apu[:8], "->", sv[apu[:8]]["svazek"])
+        svazky.zapis(path, apu[:8], dict(archiv=fond if rest else "", portal="ARON", svazek=rest or vol["name"],
+                                         popis=(vol.get("description") or "")[:300], snimku=len(tiles),
+                                         url=f"https://aron.vychodoceskearchivy.cz/apu/{vol['id']}"), totoznost=vol["id"])
         sys.exit(0)
     if sys.argv[2] == "link":
         n = int(sys.argv[3])

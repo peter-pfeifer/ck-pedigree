@@ -501,6 +501,8 @@ def dennik_oprava(cislo, stary, novy):
     path = os.path.join(ROOT, "data", "research_log.md")
     if "|" in novy.replace("\\|", ""):
         sys.exit("Nový text obsahuje „|“ – rozbil by tabuľku denníka (píš „/“ alebo „\\|“). Nič som nezmenil.")
+    if re.search(r"[\r\n]", novy):
+        sys.exit("Nový text má viac riadkov – rozlomil by riadok tabuľky denníka. Daj ho do jedného riadku. Nič som nezmenil.")
     radky = open(path, encoding="utf-8").read().split("\n")
     kde = [n for n, r in enumerate(radky) if re.match(r"^\|\s*" + re.escape(cislo) + r"\s*\|", r)]
     if len(kde) != 1:

@@ -148,7 +148,9 @@ def main():
             cache[name].update(lat=souradnice[0], lon=souradnice[1], osm="súradnice zadané ručne")
     pozor, nove = [], []   # varování se vypíšou až pod seznamem, aby se v něm neztratila
     def uloz():
-        json.dump(cache, open(OUT, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+        with open(OUT + ".tmp", "w", encoding="utf-8", newline="\n") as f:   # celý súbor naraz – prerušenie ho nepoškodí
+            json.dump(cache, f, ensure_ascii=False, indent=1)
+        os.replace(OUT + ".tmp", OUT)
 
     for name, e in cache.items():
         if "lat" not in e:
