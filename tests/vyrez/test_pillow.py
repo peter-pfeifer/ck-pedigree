@@ -130,6 +130,24 @@ try:
     ok = r.returncode == 0 and all(os.path.exists(f"{pre}_{i}.jpg") for i in (0, 1))
     ma("overit.py v --kontrast (celá strana, okraje sa neorežú mimo obrázka)", ok and
        all(rozptyl(f"{pre}_{i}.jpg") > 2 * s_zaklad for i in (0, 1)), r.stdout + r.stderr)
+
+    # fotka z mobilu (EXIF 6): tie isté zlomky musia byť v overit.py to isté miesto ako vo vyrez.py (audit 008, P5)
+    foto = os.path.join(tmp, "pracovni", "foto.jpg")
+    im = Image.new("RGB", (1200, 800), "white")
+    ImageDraw.Draw(im).rectangle((0, 0, 599, 399), fill="red")
+    ImageDraw.Draw(im).rectangle((600, 400, 1199, 799), fill="blue")
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    im.save(foto, quality=95, exif=exif)
+    farba = lambda f: tuple(round(v / 255) for v in ImageStat.Stat(Image.open(f).convert("RGB")).mean)
+    sedi = []
+    for n, box in enumerate(("0.05,0.05,0.45,0.45", "0.55,0.05,0.95,0.45", "0.05,0.55,0.45,0.95", "0.55,0.55,0.95,0.95")):
+        spust(tmp, "tools/vyrez.py", foto, f"foto{n}", box)
+        pre = os.path.join(tmp, "pracovni", f"foto{n}")
+        spust(tmp, "tools/overit.py", foto, box, pre)
+        sedi.append((farba(os.path.join(tmp, "zdroje", f"foto{n}.jpg")), farba(pre + "_0.jpg"), farba(pre + "_1.jpg")))
+    ma("overit.py pri fotke z mobilu ukáže to isté miesto ako vyrez.py", all(a == b == c for a, b, c in sedi)
+       and len({a for a, _, _ in sedi}) == 3, sedi)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

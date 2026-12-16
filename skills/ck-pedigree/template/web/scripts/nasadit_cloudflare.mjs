@@ -138,8 +138,8 @@ if (vystup.kod !== 0) {
 
 const adresa = (vystup.text.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i) || [])[0];
 if (!adresa) {
-  console.log("Nahraté. Adresu webu som vo výstupe nenašiel – skontroluj ju: node scripts/overit.mjs --url <adresa>");
-  process.exit(0);
+  console.log("NEOVERENÉ: web je nahratý, ale jeho adresu som vo výstupe nenašiel – skontroluj ju: node scripts/overit.mjs --url <adresa>");
+  process.exit(3);   // ako overit.mjs: nahraté, ale neoverené
 }
 writeFileSync(resolve(".wrangler", "adresa.txt"), adresa + "\n");   // pre neskoršie `npm run overit`
 console.log(`\nWeb je nahratý: ${adresa}`);

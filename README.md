@@ -16,7 +16,7 @@ Vznikol pri skutočnom hľadaní predkov jednej rodiny.
 
 **Pôvodný autor:** Jindřich Šaršon ([GitHub](https://github.com/sarsonj), skill [rodokmen](https://github.com/sarsonj/rodokmen-skill)) · **Správca ck-pedigree:** [peter-pfeifer](https://github.com/peter-pfeifer)
 
-**Aktuálna verzia: 0.18.8 (vydaná 16. 12. 2026).** Skill sa priebežne vyvíja – opravujem chyby a dopĺňam postupy pre ďalšie archívy
+**Aktuálna verzia: 0.18.9 (vydaná 16. 12. 2026).** Skill sa priebežne vyvíja – opravujem chyby a dopĺňam postupy pre ďalšie archívy
 podľa toho, na čo narazíte vy. Ako aktualizovať, nájdete v časti [Inštalácia](#inštalácia), prehľad zmien
 po verziách v [CHANGELOG.md](CHANGELOG.md).
 
@@ -72,10 +72,10 @@ s prepisom a prekladom, „Čo hľadáme“ a výskumný denník. **[Pozrite sa 
 AI sa vyvíja rýchlo a za pár mesiacov môže skill dávať lepšie, alebo len iné výsledky. Preto je tu uvedené, s čím bol
 vyskúšaný.
 
-- **Stav k 16. 12. 2026 (verzia 0.18.8):** Claude Code s hlavným modelom **Claude Opus 5.5**. Pomocníci, ktorí hľadajú
+- **Stav k 16. 12. 2026 (verzia 0.18.9):** Claude Code s hlavným modelom **Claude Opus 5.5**. Pomocníci, ktorí hľadajú
   a čítajú matriky, bežia na rovnakom modeli (**Claude Opus 5.5**) – audit čítaní ukázal, že lacnejší Sonnet mal chybu
   v kľúčovom údaji asi dvakrát častejšie. Každý ich nález potom hlavný model overuje na snímke. Najdrahší model (Fable)
-  Claude použije len s vaším súhlasom.
+  dostanú pomocníci len s vaším súhlasom; aj keď Claude sám beží na Fable, pomocníkov púšťa na Opuse.
 - Vyskúšané na niekoľkých skutočných rodokmeňoch (najväčší má 243 predkov v 11 generáciách a 192 matričných zápisov).
   Výsledok sa porovnával s vetvou, ktorú sme roky robili ručne.
 

@@ -269,7 +269,7 @@ ho prečítal a zapísal skôr, než si videl jeho prepis; inak je to overenie, 
 **Postup.**
 1. **Výrez:** jeden celý zápis v plnom rozlíšení (nie náhľad), rámček len okolo neho. Ak rok, mesiac alebo hlavička
    stĺpcov nie sú pri zápise, pridaj ich ako ďalšiu časť výrezu (`vyrez_davka.py` – viac častí).
-2. **Čítanie naslepo:** čitateľ (pomocník na rovnako silnom modeli ako hlavný – pozri SKILL.md → Pomocníci) dostane
+2. **Čítanie naslepo:** čitateľ (pomocník; na akom modeli, určuje SKILL.md → Pomocníci) dostane
    **len** výrez, druh zápisu a jazyk – nie prepis, nie dáta ani priečinok projektu, nie hypotézu, ktorú overuješ.
    Číta pole po poli – pri matrikách dátum, dom, osoba, otec, matka, rodičia nevesty, vek, stav a povolanie, kto žije /
    zomrel, vzťahová fráza, kmotri, okraj; pri iných listinách podľa druhu (strany, predmet, suma, dátum). Ku každému

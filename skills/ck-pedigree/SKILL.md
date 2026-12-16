@@ -117,7 +117,8 @@ Základná slučka pre každú osobu:
    4. rámček čítaného miesta: `python3 -I tools/ramecek.py <kľúč> x0,y0,x1,y1` (zlomky 0–1 **výrezu** `vyrezy/<kľúč>.jpg`, nie strany) a **pozri si** `pracovni/ramecek_<kľúč>.jpg`,
       **Viac zápisov naraz (ck-pedigree):** zoznam do `pracovni/vyrezy.json` (kľúč, snímka, oblasť, rámčeky; zápis cez dve
       snímky ako `casti`) a `python3 -I tools/vyrez_davka.py pracovni/vyrezy.json` – výrezy, rámčeky a jedna montáž
-      `pracovni/vyrezy_montaz.jpg` na kontrolu (pozri ju celú; chybný výrez oprav jednotlivo).
+      `pracovni/vyrezy_montaz.jpg` na kontrolu (pri viac ako 12 zápisoch `vyrezy_montaz_1.jpg`, `_2.jpg`…; pozri všetky,
+      ktoré nástroj vypíše; chybný výrez oprav jednotlivo).
    5. prepis originálu a slovenský preklad do `data/prepisy.json` (neisté miesta „(?)“, nečitateľné „[…]“),
    6. osobu/osoby do `data/osoby.py` (`f` fakty, `r` kľúč zápisu, `st="doc"`, `istota`), súrodencov a príbuzných krstných rodičov do `SIDE`;
       **`istota`** = čo presne tento zápis dokladá, kľúče len `narozeni`, `krest`, `snatek`, `umrti`, `otec`, `matka` (bez nej
@@ -214,10 +215,18 @@ pre každý web pre všetky procesy na počítači.
 ### Pomocníci (subagenti) – šetrne
 Na veľké kolo (napr. „prejdi 5 zväzkov a nájdi všetkých Novákov“) môžeš pustiť 2–4 pomocníkov paralelne, každého na
 inú vetvu alebo archív (jedno kolo ≈ 15–25 nových predkov). Stojí veľa kreditov – pred veľkým kolom povedz používateľovi,
-čo plánuješ a prečo, a nechaj si to schváliť. **Model pomocníka:** rovnako silný ako hlavný (Agent s `model: "opus"`),
-**nikdy lacnejší** (Sonnet, Haiku) – ani na čítanie, ani na iné úlohy. V jednom projekte mal lacnejší model pri prvom
-čítaní chybu v kľúčovom údaji asi dvakrát častejšie (23 % proti 11 % zápisov) a zápisy čítané len lacnejším pomocníkom
-v 46 %. **Najdrahší model (Fable) len s výslovným súhlasom používateľa.** Overenie na snímke a zápis do dát robíš ty.
+čo plánuješ a prečo, a nechaj si to schváliť. Overenie na snímke a zápis do dát robíš ty.
+- **Model pomocníka (jediné miesto, kde je to určené)** – podľa toho, na akom modeli bežíš ty:
+
+  | Ty bežíš na | Pomocník |
+  |---|---|
+  | Opus | ten istý model – parameter `model` nezadávaj, pomocník ho zdedí |
+  | Fable (najdrahší) | `model: "opus"` a povedz používateľovi, že pomocník je o stupeň slabší; na Fable (bez parametra `model` alebo ako kópia teba, `fork`) **len po výslovnom súhlase** |
+  | Sonnet, Haiku | `model: "opus"` |
+
+  **Nikdy nie Sonnet ani Haiku** – ani na čítanie, ani na iné úlohy. V jednom projekte mal lacnejší model pri prvom
+  čítaní chybu v kľúčovom údaji asi dvakrát častejšie (23 % proti 11 % zápisov) a zápisy čítané len lacnejším pomocníkom
+  v 46 %.
 - **Koľko pomocníkov a kde (jediné miesto, kde je to určené):**
 
   | Ako sa pramene čítajú | Pomocníci |
@@ -241,7 +250,7 @@ v 46 %. **Najdrahší model (Fable) len s výslovným súhlasom používateľa.*
   tým sa stane, až keď rozhodujúci stĺpec prečítaš sám (`reference/metodika.md` → Záporný výsledok pomocníka).
 - **Ich čítanie vždy over sám na snímke** (`python3 -I tools/overit.py <snímka> x0,y0,x1,y1 pracovni/over`, zlomky
   0–1, rozdelí zápis na dve čitateľné polovice), skôr než ho zapíšeš ako `doc`. Používateľovi to vysvetli správne: je to rovnaký
-  model, ide o princíp štyroch očí – pomocník nemá kontext (dve rodiny rovnakého mena v dedine).
+  alebo podobný model, ide o princíp štyroch očí – pomocník nemá kontext (dve rodiny rovnakého mena v dedine).
 - **Druhé čítanie naslepo:** kedy je povinné a ako sa robí, je len v `reference/matriky.md` → Druhé čítanie naslepo.
 - **Výrezy cez pomocníka (ck-pedigree):** po väčšej dávke snímok môže pomocník nájsť zápisy na snímkach
   a pripraviť `pracovni/vyrezy.json` (súradnice; píše len do `pracovni/`); ty spustíš `tools/vyrez_davka.py` a skontroluješ
@@ -393,6 +402,6 @@ a `zdroje/` (výrezy pre web / plné rozlíšenie), `dokumenty/` (originály od 
 | `zijuci.py` | ochrana žijúcich na webe: kto je chránený, nejasný, dieťa do 18 rokov (volajú ho `kontrola.py` a `export_web.py`) – `soukromi.md` |
 | `po_zmene.py` | po zmene dát naraz: kontrola, kontrola_plus, prípady kandidátov, horné údaje osôb, historické udalosti, `npm run data && npm run build`; súhrn + `pracovni/po_zmene.log` |
 | `udalosti.py` | historické udalosti na stránke osoby: `osoba <číslo>` (čo uvidí, odhad rokov), `kontrola`, `id --zapis`; `web` volá `npm run data` – `web.md` |
-| `vyrez_davka.py` | výrezy a rámčeky zo zoznamu (aj zápis cez dve snímky) + kontrolná montáž `pracovni/vyrezy_montaz.jpg` |
+| `vyrez_davka.py` | výrezy a rámčeky zo zoznamu (aj zápis cez dve snímky) + kontrolná montáž `pracovni/vyrezy_montaz.jpg` (najviac 12 výrezov na obrázok) |
 | `vitalne.py`, `cisty_text.py` | stránka osoby: hore len narodenie, sobáše, úmrtie (`hore=[…]` oprava); web bez pracovných stôp (čítané mnou, denník #…) – `web.md` |
 | `nasadit_ftp.py` | nahratie webu na vlastný hosting cez SFTP/FTPS/FTP (`npm run nasadit-ftp`, len zmenené súbory, kontrola ochrany) – `web.md` |

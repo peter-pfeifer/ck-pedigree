@@ -15,13 +15,15 @@ Vstup = zoznam položiek (JSON), napr.:
   pozn     poznámka k rámčeku (bez nej ostane doterajšia)
   prepis   true = výrez s týmto kľúčom už je a má sa nahradiť; bez toho je existujúci výrez chybou zoznamu
 Najprv overí celý zoznam (súbory, zlomky, kľúče) – pri chybe nič neurobí. Potom pre každú položku vyrez.py
-a ramecek.py (ImageMagick, alebo Pillow) a nakoniec montáž všetkých náhľadov s rámčekmi: pracovni/vyrezy_montaz.jpg –
-jeden obrázok na kontrolu namiesto desiatok (pomocník môže pripraviť zoznam, hlavný model skontroluje montáž).
+a ramecek.py (ImageMagick, alebo Pillow) a nakoniec montáž všetkých náhľadov s rámčekmi: pracovni/vyrezy_montaz.jpg,
+pri viac ako 12 výrezoch (alebo veľmi vysokých) vyrezy_montaz_1.jpg, _2.jpg… Staré montáže pritom zmaže (pomocník môže pripraviť zoznam, hlavný model skontroluje montáž).
   --skusobne   len overí zoznam a vypíše, čo by urobil
   --prepis     nahradí existujúce výrezy pri všetkých položkách (ako „prepis“: true pri každej)
 """
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -36,6 +38,7 @@ import obrazky  # noqa: E402
 
 PY = [sys.executable, "-I", "-X", "utf8"]
 MONTAZ = os.path.join(ROOT, "pracovni", "vyrezy_montaz.jpg")
+NA_MONTAZ, VYSKA = 12, 8000   # najviac výrezov a pixelov výšky na jeden obrázok montáže
 
 
 def tvar(n, jeden, dva_styri, pat):
@@ -115,34 +118,54 @@ def poskladaj(p):
 
 
 def montaz(kluce):
+    """Náhľady s rámčekmi pod sebou, najviac NA_MONTAZ na obrázok (a najviac VYSKA px, aby sa dali prečítať).
+    Jeden obrázok = vyrezy_montaz.jpg, viac = vyrezy_montaz_1.jpg, _2.jpg… Vráti ich zoznam."""
+    for f in glob.glob(os.path.join(glob.escape(os.path.dirname(MONTAZ)), "vyrezy_montaz*.jpg")):
+        if re.fullmatch(r"vyrezy_montaz(_\d+)?\.jpg", os.path.basename(f)):
+            os.remove(f)   # montáž z minulej dávky – inak by sa dala skontrolovať stará
     nahlady = [(k, os.path.join(ROOT, "pracovni", f"ramecek_{k}.jpg")) for k in kluce]
     nahlady = [(k, f) for k, f in nahlady if os.path.exists(f)]
     if not nahlady:
-        return None
+        return []
     try:
         from PIL import Image, ImageDraw
     except ImportError:
         magick = obrazky.najdi_magick()
         if not magick:
-            return None
-        subprocess.run([magick, *[f for _, f in nahlady], "-resize", "900x", "-background", "white", "-splice", "0x30",
-                        "-append", MONTAZ], check=True)
-        return MONTAZ
-    obr = []
+            return []
+        davky = [nahlady[i:i + NA_MONTAZ] for i in range(0, len(nahlady), NA_MONTAZ)]
+        ciele = nazvy(len(davky))
+        for d, ciel in zip(davky, ciele):
+            subprocess.run([magick, *[f for _, f in d], "-resize", f"900x{VYSKA // 4}", "-background", "white",
+                            "-splice", "0x30", "-append", ciel], check=True)
+        return ciele
+    davky, vyska = [], 0
     for k, f in nahlady:
-        im = Image.open(f).convert("RGB")
-        im = im.resize((900, max(1, round(im.size[1] * 900 / im.size[0]))))
-        s = Image.new("RGB", (900, im.size[1] + 28), "white")
-        ImageDraw.Draw(s).text((6, 6), k, fill=(0, 0, 0))
-        s.paste(im, (0, 28))
-        obr.append(s)
-    spolu = Image.new("RGB", (900, sum(o.size[1] + 10 for o in obr)), (200, 200, 200))
-    y = 0
-    for o in obr:
-        spolu.paste(o, (0, y))
-        y += o.size[1] + 10
-    spolu.save(MONTAZ, quality=80)
-    return MONTAZ
+        with Image.open(f) as im:
+            w, h = im.size
+        m = min(900 / w, (VYSKA - 38) / h)   # veľmi vysoký výrez zmenšiť, aby sa vošiel na jeden obrázok
+        w, h = max(1, round(w * m)), max(1, round(h * m))
+        if not davky or len(davky[-1]) == NA_MONTAZ or vyska + h + 38 > VYSKA:
+            davky.append([])
+            vyska = 0
+        davky[-1].append((k, f, w, h))
+        vyska += h + 38
+    ciele = nazvy(len(davky))
+    for d, ciel in zip(davky, ciele):
+        spolu = Image.new("RGB", (900, sum(h + 38 for *_, h in d)), (200, 200, 200))
+        y = 0
+        for k, f, w, h in d:
+            spolu.paste("white", (0, y, 900, y + 28 + h))
+            ImageDraw.Draw(spolu).text((6, y + 6), k, fill=(0, 0, 0))
+            with Image.open(f) as im:
+                spolu.paste(im.convert("RGB").resize((w, h)), (0, y + 28))
+            y += h + 38
+        spolu.save(ciel, quality=80)
+    return ciele
+
+
+def nazvy(n):
+    return [MONTAZ] if n == 1 else [f"{MONTAZ[:-4]}_{i}.jpg" for i in range(1, n + 1)]
 
 
 def main():
@@ -203,9 +226,16 @@ def main():
         if r.returncode != 0:
             sys.exit(f"{p['klic']}: ramecek.py zlyhal – {(r.stdout + r.stderr).strip()[-400:]}\nHotové: {', '.join(hotove) or 'nič'}.")
         hotove.append(p["klic"])
-    m = montaz(hotove)
+    try:
+        m, chyba = montaz(hotove), ""
+    except Exception as e:   # výrezy aj rámčeky sú už zapísané – chybná montáž nesmie vyzerať ako chyba dávky
+        m, chyba = [], f"{type(e).__name__}: {e}"
     print(f"Hotovo: {len(hotove)} {tvar(len(hotove), 'výrez', 'výrezy', 'výrezov')} s rámčekmi."
-          + (f" Skontroluj montáž {os.path.relpath(m, ROOT)} (každý náhľad s rámčekom)." if m else ""))
+          + (f" Skontroluj {'montáž' if len(m) == 1 else 'všetky montáže:'} {', '.join(os.path.relpath(x, ROOT) for x in m)}"
+             " (každý náhľad s rámčekom)." if m else ""))
+    if not m:
+        print(f"POZOR: kontrolná montáž nevznikla{f' ({chyba})' if chyba else ''} – výrezy sú hotové, "
+              "pozri si náhľady jednotlivo: pracovni/ramecek_<kľúč>.jpg")
     return 0
 
 

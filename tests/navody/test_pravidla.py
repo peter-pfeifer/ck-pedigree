@@ -54,6 +54,12 @@ over("SKILL.md → Pomocníci. Pomocník s prehliadačom" in portaly, "N9: porta
 over("viac pomocníkov na rôznych portáloch" not in portaly and "na jeden archív najviac jeden (na MZA" not in portaly,
      "N9: portaly.md nemá vlastné počty")
 
+# N4 – model pomocníka
+matriky = citaj("reference/matriky.md")
+over(skill.count("Model pomocníka (jediné miesto, kde je to určené)") == 1, "N4: model pomocníka je určený raz")
+over('| Fable (najdrahší) | `model: "opus"`' in skill and "**len po výslovnom súhlase**" in skill, "N4: pri Fable pomocník na Opuse")
+over("rovnako silný ako hlavný" not in skill and "rovnako silnom modeli" not in matriky, "N4: staré pravidlo je preč")
+
 # N10 – FamilySearch
 over(portaly.count("FamilySearch je archív s vlastným tempom") == 1, "N10: tempo FamilySearch je v portaly.md raz")
 over("pár za sekundu" not in portaly and "pár požiadaviek" not in sukromie, "N10: staré tempá sú preč")

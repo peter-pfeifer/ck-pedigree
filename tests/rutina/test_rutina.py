@@ -94,6 +94,29 @@ try:
         kod, out = spust(tmp, "tools/vyrez_davka.py", zoznam, "--prepis")
         ma("--prepis platí pre celý zoznam", kod == 0, out)
 
+        # veľká dávka: montáž po najviac 12 kusoch, stará montáž nezostane (audit 008, P6)
+        prac = os.path.join(tmp, "pracovni")
+        velky = os.path.join(prac, "velky.json")
+        def davka(pred, n, oblast):
+            json.dump([{"klic": f"{pred}{i}", "snimek": "pracovni/s1.jpg", "oblast": oblast} for i in range(n)],
+                      open(velky, "w", encoding="utf-8"))
+            kod, out = spust(tmp, "tools/vyrez_davka.py", velky)
+            return kod, out, sorted(f for f in os.listdir(prac) if f.startswith("vyrezy_montaz"))
+        kod, out, m = davka("v", 30, [0, 0, 1, 0.1])
+        ma("30 výrezov → 3 montáže, všetky vypísané, stará zmazaná", kod == 0 and "Hotovo: 30" in out
+           and m == [f"vyrezy_montaz_{i}.jpg" for i in (1, 2, 3)] and all(f in out for f in m), (m, out[-400:]))
+        kod, out, m = davka("w", 10, [0, 0, 0.4, 1])
+        ma("vysoké výrezy: žiadna montáž nie je vyššia ako 8000 px", kod == 0 and len(m) > 1
+           and all(Image.open(os.path.join(prac, f)).size[1] <= 8000 for f in m), m)
+        kod, out, m = davka("x", 2, [0, 0, 1, 0.1])
+        ma("malá dávka → znova jedna montáž", kod == 0 and m == ["vyrezy_montaz.jpg"], m)
+        os.remove(os.path.join(prac, "vyrezy_montaz.jpg"))
+        os.makedirs(os.path.join(prac, "vyrezy_montaz.jpg"))   # montáž sa nedá uložiť
+        kod, out, m = davka("y", 2, [0, 0, 1, 0.1])
+        ma("chyba montáže: výrezy sú hotové, len upozornenie", kod == 0 and "Hotovo: 2" in out
+           and "montáž nevznikla" in out and os.path.exists(vy("y1")), out)
+        os.rmdir(os.path.join(prac, "vyrezy_montaz.jpg"))
+
     # po_zmene
     kod, out = spust(tmp, "tools/po_zmene.py", "--bez-webu")
     ma("po_zmene: čisté dáta → kód 0, súhrn všetkých krokov", kod == 0 and "kontrola.py: 0 chýb" in out
