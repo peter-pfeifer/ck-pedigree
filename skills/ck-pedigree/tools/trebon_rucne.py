@@ -51,8 +51,8 @@ ODKAZ = 'https://digi.ceskearchivy.cz/DA?lang=cs&menu=3&id={kniha}&page={snimka}
 VZOR_EXPORT = re.compile(r'^export-(\d+)-(\d+)(?:\s*\(\d+\))?\.jpe?g$', re.I)
 VZORY = [
     VZOR_EXPORT,
-    re.compile(r'^(\d{4,})[_-](\d+)(?:_\d+)?\.jpe?g$', re.I),
-    re.compile(r'(?:^|_)(\d{4,})_img(\d+)(?:_|\.)', re.I),
+    re.compile(r'^(\d{3,})[_-](\d+)(?:_\d+)?\.jpe?g$', re.I),
+    re.compile(r'(?:^|_)(\d{3,})_img(\d+)(?:_|\.)', re.I),
 ]
 
 HLAVICKA_DENNIKA = """# DigiArchiv SOA Třeboň – denník stiahnutí
@@ -199,8 +199,10 @@ def _riadky_tabulky(riadky_textu):
             continue
         cislo, kniha_text, snimka_text = bunky[0], bunky[1], bunky[2]
         zapis, preco, stav = ' | '.join(bunky[3:-2]), bunky[-2], bunky[-1]
+        # číslo knihy je samo v poslednej zátvorke („Holice N 1790 (123)“, tak ho píše pridaj); inak voľnejšie podľa 4+ číslic
+        presne = re.findall(r'\(\s*(\d{3,})\s*\)', kniha_text)
         zatvorky = [z for z in re.findall(r'\(([^()]*)\)', kniha_text) if re.search(r'\d{4,}', z)]
-        kniha = (re.findall(r'\d{4,}', zatvorky[-1])[-1] if zatvorky
+        kniha = (presne[-1] if presne else re.findall(r'\d{4,}', zatvorky[-1])[-1] if zatvorky
                  else (re.findall(r'\d{4,}', kniha_text) or [None])[-1])
         snimky = snimky_z(snimka_text)
         if not kniha or not snimky:

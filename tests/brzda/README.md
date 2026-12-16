@@ -10,6 +10,7 @@ Z kořene repozitáře, přes obal (testy samy obsahují příkazy s curl):
     python3 -I skills/ck-pedigree/tools/slusne.py tests/brzda/test_hlidac.py skills/ck-pedigree
     python3 -I skills/ck-pedigree/tools/slusne.py tests/brzda/test_mezipamet.py skills/ck-pedigree/tools   # mezipaměť: jen celé obrázky
     python3 -I tests/brzda/test_curl.py skills/ck-pedigree/tools/slusne.py   # curl: adresa bez https://, víc adres, rozsahy, vlastní -w
+    python3 -I tests/brzda/test_obchadzky.py skills/ck-pedigree/tools   # curl cez shell z Pythonu, wget, python v skripte, proxy, ARON po 404
     python3 -I tests/brzda/test_prohlizec.py skills/ck-pedigree/tools   # cache.py uloz/najdi: snímky z prohlížeče (eBadatelna, FamilySearch)
     python3 -I tests/brzda/test_hook_windows.py skills/ck-pedigree    # hook hlídače na Windows: plná cesta k Pythonu
 

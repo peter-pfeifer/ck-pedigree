@@ -17,7 +17,7 @@ Použitie:
 
 Popis zväzkov sa ukladá do pracovni/.cache_aron/<apu_id>.json (v priečinku projektu).
 """
-import json, math, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import http.client, json, math, os, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.request
 import concurrent.futures as cf
 import xml.etree.ElementTree as ET
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
@@ -68,7 +68,9 @@ def get(url, binary=False, tries=4):
             with urllib.request.urlopen(url, timeout=90) as r:
                 data = r.read()
             return data if binary else data.decode("utf-8")
-        except OSError:
+        except (OSError, http.client.HTTPException) as e:   # HTTPException: useknutý prenos (IncompleteRead) nie je OSError
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500:   # 403, 404: opakovanie nepomôže, len zaťažuje
+                raise
             if attempt == tries - 1:
                 raise
             time.sleep(2 * (attempt + 1))

@@ -191,5 +191,16 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+tmp = projekt()
+try:   # audit 008, S9: trojciferné číslo knihy a rok v názve knihy
+    kod, out = spust(tmp, "pridaj", "--kniha", "123", "--snimka", "45", "--zapis", "krst", "--popis", "Holice N 1790")
+    ma("S9: kniha 123 s rokom v názve sa pridá", kod == 0, out)
+    kod, out = spust(tmp, "zoznam")
+    stranka = os.path.join(tmp, "pracovni", "trebon_stiahnut.html")
+    html_text = open(stranka, encoding="utf-8").read()
+    ma("S9: stránka otvorí knihu 123, nie 1790", re.search(r"id=123&(?:amp;)?page=45\b", html_text) and "id=1790" not in html_text, out)
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v poriadku")
 sys.exit(0 if all(VYSLEDKY) else 1)
