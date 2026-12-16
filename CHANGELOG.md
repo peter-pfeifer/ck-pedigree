@@ -6,6 +6,27 @@ dá v repozitári **Watch → Custom → Releases**.
 
 Projekt založený staršou verziou Claude sám ponúkne aktualizovať (pozná to podľa súboru `VERZE`).
 
+## 0.18.10 – 16. 12. 2026
+
+Jedna definícia doloženého údaja a odolnosť nástrojov voči zlému vstupu a prerušeniu (audit 008, nízke nálezy).
+
+- **Čo je `doc`:** jedna definícia v `SKILL.md` – matrika, úradný druhopis, gruntovná kniha a sčítanie čítané na snímke, a len to, čo
+  prameň priamo hovorí; register a cudzí prepis sú `prob`. Ostatné návody na ňu odkazujú.
+- **Rámčeky:** nový rámček bez `--pozn` nezmaže doterajšiu poznámku (zmaže ju `--pozn ""`); zoznam sa zapisuje naraz, prerušenie ho
+  nepoškodí. Rovnako `mista.json`.
+- **Zväzky:** `svazek` v `aron_img.py`, `portafontium.py` a `ebadatelna.py` záznam doplní, neprepíše – ručne vyplnené polia ostanú;
+  iný zväzok s rovnakým kľúčom odmietne (nový `tools/svazky.py`).
+- **Aktualizácia projektu:** pôvodná verzia automaticky zlúčeného súboru je v zálohe; neočakávaný `settings.json` aktualizáciu nezhodí.
+- **ARON:** stránka údržby sa neuloží ako popis zväzku; zlé číslo alebo výrez skončí hláškou ešte pred dopytom na archív.
+- **Výrezy:** kľúč smie mať len písmená bez diakritiky, číslice, `_` a `-`; `vyrez_davka.py` pri zlých typoch nič neurobí;
+  tri čísla namiesto štyroch dajú hlášku.
+- **Brzda:** `curl -K` a `--next` odmietne; poškodený súbor stavu znamená polhodinovú stopku; `odblokuj` berie aj adresu;
+  ide `slusne.py python3 -u skript.py`.
+- **`pripad.py kontrola`:** ten istý výskyt s dvomi rôznymi stavmi je chyba. **`po_zmene.py`:** keď kontrola spadne, ukáže prečo.
+  **`zapis.py dennik-oprava`** odmietne viacriadkový text. **`folio.py`** znesie zopakovanú dvojicu.
+- Spresnený `SKILL.md`: hľadanie v dátach pred zápisom, dočasná stopka × archívy len v prehliadači, súbory projektu.
+- Nový test `tests/odolnost/`.
+
 ## 0.18.9 – 16. 12. 2026
 
 Model pomocníkov, overenie čítania pri fotkách z mobilu, montáž výrezov a kontrola nasadeného webu (audit 008, N4, P5, P6, E13).

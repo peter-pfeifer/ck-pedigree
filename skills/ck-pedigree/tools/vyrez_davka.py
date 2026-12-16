@@ -69,11 +69,23 @@ def over(polozky, prepis=False):
             if not isinstance(p, dict) or not p.get("klic"):
                 raise ValueError(f"{kde}: chýba „klic“")
             kde = f"položka {n} ({p['klic']})"
+            if not (isinstance(p["klic"], str) and re.fullmatch(r"[A-Za-z0-9_-]+", p["klic"])):
+                raise ValueError(f"{kde}: „klic“ musí byť text – písmená bez diakritiky, číslice, _ a -")
+            for pole in ("kontrast", "prepis"):
+                if not isinstance(p.get(pole, False), bool):
+                    raise ValueError(f"{kde}: „{pole}“ musí byť true alebo false bez úvodzoviek, nie {p[pole]!r}")
+            for pole in ("casti", "ramceky"):
+                if not isinstance(p.get(pole) or [], list):
+                    raise ValueError(f"{kde}: „{pole}“ musí byť zoznam [ … ]")
+            if not isinstance(p.get("pozn") or "", str):
+                raise ValueError(f"{kde}: „pozn“ musí byť text")
             if p["klic"] in videne:
                 raise ValueError(f"{kde}: kľúč je v zozname dvakrát")
             videne.add(p["klic"])
             casti = p.get("casti") or [{"snimek": p.get("snimek"), "oblast": p.get("oblast")}]
             for c in casti:
+                if not isinstance(c, dict) or not isinstance(c.get("snimek") or "", str):
+                    raise ValueError(f"{kde}: každá časť musí byť {{\"snimek\": \"pracovni/…jpg\", \"oblast\": […]}}, nie {c!r}")
                 if not c.get("snimek") or not os.path.isfile(os.path.join(ROOT, c["snimek"])):
                     raise ValueError(f"{kde}: snímka „{c.get('snimek')}“ neexistuje")
                 if c.get("oblast") is not None:

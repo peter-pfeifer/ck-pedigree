@@ -364,7 +364,7 @@ def over_pripad(pr, path, zaz, karty, svazky):
                 continue
         ucast[wid] = w.get("ucastnici", [])
     alias = {wid: w["zapis"] for wid, w in prac.items() if w.get("zapis")}
-    videne, priradenie = {}, {}
+    videne, priradenie, stavy = {}, {}, {}
     for i, v in enumerate(pr.get("vyskyty", []), 1):
         miesto = f"{kde}, výskyt č. {i}"
         if not isinstance(v, dict):
@@ -411,9 +411,14 @@ def over_pripad(pr, path, zaz, karty, svazky):
         kluc = (r, v.get("ucastnik"))
         if kluc in videne:
             upoz.append(f"{miesto}: ten istý výskyt je evidovaný dvakrát (č. {videne[kluc]} a č. {i}) – zobrazí sa raz")
+            if (stavy[kluc] != (st, tuple(map(str, kk)))
+                    and not (st == "potvrdeny" and priradenie.get(kluc))):   # dve potvrdenia rieši konflikt nižšie
+                chyby.append(f"{miesto}: ten istý výskyt má v č. {videne[kluc]} iný stav alebo kandidátov "
+                             f"({stavy[kluc][0]} / {st}) – prehľad ukáže len prvý; nechaj jeden")
             if st == "potvrdeny" and priradenie.get(kluc) and priradenie[kluc] != tuple(kk):
                 chyby.append(f"{miesto}: konflikt totožnosti – výskyt je potvrdený pre {priradenie[kluc]} aj {tuple(kk)}")
         videne.setdefault(kluc, i)
+        stavy.setdefault(kluc, (st, tuple(map(str, kk))))
         if st == "potvrdeny":
             priradenie.setdefault(kluc, tuple(kk))
     for c in pr.get("pokrytie", []):

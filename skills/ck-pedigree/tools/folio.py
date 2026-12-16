@@ -67,7 +67,7 @@ def main(argv):
                  + (" (s --pagina len čísla strán, bez r/v)" if pagina else ""))
     if not zname or not hledane:
         sys.exit("potrebujem aspoň jednu dvojicu snímka=fólio a aspoň jedno hľadané fólio (folio.py -h)")
-    zname.sort()
+    zname = sorted({(p, s): (p, s, f) for p, s, f in zname}.values())   # tá istá dvojica dvakrát = raz
     for (p0, s0, f0), (p1, s1, f1) in zip(zname, zname[1:]):
         if p0 == p1 and s0 != s1:
             sys.exit(f"fólio {f0} je pri dvoch snímkach ({s0} a {s1}) – oprav dvojice")

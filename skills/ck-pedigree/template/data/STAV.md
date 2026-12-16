@@ -34,7 +34,7 @@ Jediné miesto **trvalých pokynov používateľa** (ck-pedigree): nový alebo z
 slovami; pamäť Claude Code ich neopakuje, len odkazuje sem. Otvorené úlohy sú v `data/plan.md`.
 
 1. Kým niečo ohlásim ako nové, prehľadám dáta (`python3 -I tools/hladaj.py "<meno> <priezvisko>"` – osoby, zápisy, denník).
-2. Údaj je „doložený“ (doc) len vtedy, keď som ho prečítal priamo na snímke. Čítanie od pomocníkov overím sám.
+2. Údaj je „doložený“ (doc) len vtedy, keď som ho prečítal priamo na snímke (matrika, druhopis, gruntovná kniha, sčítanie; register a cudzí prepis sú len pravdepodobné). Čítanie od pomocníkov overím sám.
 3. Každé hľadanie (aj neúspešné) zapíšem do `research_log.md`.
 4. Neisté čítania označím (?) – nič si nedomýšľam.
 5. Ku každému novému zápisu: výrez (`tools/vyrez.py`), rámček (`tools/ramecek.py`) a prepis s prekladom.

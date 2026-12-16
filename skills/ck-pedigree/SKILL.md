@@ -106,6 +106,7 @@ Základná slučka pre každú osobu:
 4. **Stiahni snímku** do `pracovni/<svazek>/` a nechaj ju tam – pred ďalším sťahovaním sa pozri, či ju už nemáš.
    Nájdi zápis, **prečítaj ho sám zo snímky** (priblíž si výrez v plnom rozlíšení). Kde `portaly.md` ukladanie zakazuje
    (SOA Třeboň), nič nesťahuj ani neukladaj – čítaj priamo v prehliadači.
+   **Pred zápisom aj pred ohlásením vyhľadaj nález v dátach** (`tools/hladaj.py`, povinný krok – Pravidlá nižšie).
 5. **Zapíš nález** (vždy všetkých 6 krokov, aj keď to zdržuje). **Výnimky sú len dve:** (a) kde `portaly.md` ukladanie
    snímok zakazuje – SOA Třeboň – je zápis zatiaľ bez výrezu a rámčeka, teda bez krokov 3 a 4: snímku pridaj do zoznamu pre
    používateľa cez `tools/trebon_rucne.py pridaj` a kroky 3 a 4 doplň, keď ju stiahne; (b) v samostatnom (nočnom) behu je
@@ -172,7 +173,13 @@ Pravidlá, ktoré chránia kvalitu:
   `farnosti` (obec + obdobie), omylom založený zápis `zapis.py smaz zapis <kľúč>` (zo zaznamy, prepisy, zvyrazneni;
   odmietne, kým ho cituje osoba, hypotéza alebo prípad), iná položka `zapis.py smaz <súbor> <kľúč>`, oprava riadku denníka
   `zapis.py dennik-oprava <číslo> "starý text" "nový text"` – na denník nikdy `sed -i`.
-- **`doc` len to, čo si čítal priamo na snímke.** Zhoda mena a doby bez priameho dokladu = `prob` + poznámka prečo.
+- **`doc` len to, čo si čítal priamo na snímke** (jediné miesto, kde je to určené):
+  - `doc` = prečítané na snímke v **matrike, v jej úradnom druhopise, v gruntovnej knihe alebo v sčítaní**, zápis osobu
+    jednoznačne identifikuje a údaj **prameň priamo hovorí** – sčítanie dokladá vek a domácnosť, nie deň krstu; vek pri
+    úmrtí nedokladá rok narodenia („asi 1756“ = `prob`);
+  - `prob` = z **registra** alebo z **cudzieho prepisu**, aj keď si ho čítal sám, a zhoda mena a doby bez priameho dokladu;
+    vždy s poznámkou prečo.
+  - Druhopis je odpis originálu: spolu sú jeden doklad, nie dva. Staršie údaje podľa tohto hromadne neprepisuj.
 - **Nič si nedomýšľaj.** Neisté čítanie „(?)“, rozpory zapíš do `ISSUES`. Pisári sa mýlili (mená súrodencov, vek, Anna/Františka).
 - **Čítaj celý zápis vrátane okrajov** – neskoršie poznámky o úmrtí, sobáši, legitimácii bývajú najcennejšie.
 - **Rodina cez čísla domov**: rovnaké číslo domu a remeslo cez generácie je silná stopa; v knihe hľadaj celé domácnosti.
@@ -195,7 +202,8 @@ pre každý web pre všetky procesy na počítači.
   Priame `curl`/`wget` má projekt zakázané (`.claude/settings.json`); aj miestny náhľad webu skúšaj cez `slusne.py curl`.
   Presmerovania (`curl -L`) sleduje brzda sama po jednom skoku: aj cieľ presmerovania musí byť povolený a nezastavený.
 - **Hláška „slusne: … je zastavený“ (kód 3)** = archív dal najavo, že ho zaťažujeme (429/503/403, stránka
-  „zablokováno“, spojenie odmietnuté). Neskúšaj to znova, neobchádzaj to (iný nástroj, prehliadač), povedz to používateľovi
+  „zablokováno“, spojenie odmietnuté). Neskúšaj to znova, neobchádzaj to (iný nástroj, prehliadač – platí pre dočasnú
+  stopku; kde `portaly.md` predpisuje prehliadač natrvalo, je to riadna cesta, nie obchádzanie), povedz to používateľovi
   a rob inú prácu. Stav: `slusne.py stav`. `slusne.py odblokuj` len keď vieš, že išlo o tvoju chybu (zlá adresa).
 - **Výpadky** (večer a v noci, údržba, certifikát s uplynutou platnosťou): nástroj hlási „neodpovedá“ a brzda po 3 neúspešných
   spojeniach za sebou web zastaví (počíta ich spoločne pre nástroje, `slusne.py curl` aj skripty). Prepni na iný archív alebo prácu. Kontrolu certifikátu nikdy nevypínaj, pri uplynutom len počkaj.
@@ -365,10 +373,10 @@ repozitár ani nerob `git push`. Príspevok (issue, pull request do matriky-inde
 ## Súbory projektu
 `data/`: `STAV.md` (vstupný bod; pravidlá používateľa), `plan.md` (jediný plán odložených úloh), `osoby.py` (predkovia, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`, `pripady/` (nepovinné prípady ku kartám kandidátov),
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (denník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
-`zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`),
+`zajimavosti.md`, `pribeh.md`, `kandidati.md` (karty sporných totožností), `farnosti.json` (farnosť obce podľa rokov), `rozsahy.jsonl` (evidencia čítaní), `STAV_archiv.md` (staršie „Rozpracované“), `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`),
 `historicke_udalosti.md` (udalosti pre stránku osoby, `reference/web.md`). Ďalej `vyrezy/`
 a `zdroje/` (výrezy pre web / plné rozlíšenie), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
-`poznamky_pro_skill.md`, `tools/` (kópia zo skillu – aktualizuje sa celý projekt cez `novy_projekt.py`), `web/`.
+`poznamky_pro_skill.md`, `tools/` (kópia zo skillu – aktualizuje sa celý projekt cez `novy_projekt.py`), `web/`, `.skill_sablona/` (posledná šablóna pre aktualizáciu – nemeniť).
 
 ## Nástroje (`tools/`, z koreňa projektu `python3 -I tools/<nástroj>`, skripty `.sh` cez `bash`; prepínače vypíše `--help`)
 | Nástroj | Na čo |

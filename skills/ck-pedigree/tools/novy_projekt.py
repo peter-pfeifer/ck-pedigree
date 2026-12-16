@@ -263,6 +263,9 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
                     zalohuj(dst, nova_zal + ".konflikt", sloucene)   # s gitem i návrh se značkami konfliktů
                 vysl["konflikt"].append(jmeno)
                 continue
+            if not zalohuj(dst, puvz, z=out):   # bez zálohy vlastný súbor neprepisovať
+                vysl["konflikt"].append(jmeno + " (zálohu sa nepodarilo zapísať, súbor zostal)")
+                continue
             zapis(out, sloucene)
             vysl["slouceno"].append(jmeno)
         if zaklad != lf(nova) or not os.path.isfile(puv):   # nová verze je v projektu: posunout uloženou šablonu
@@ -424,6 +427,12 @@ def nastaveni(dst, hlidac):
         except ValueError:
             print(f"POZOR: {path} nie je platný JSON – nastavenie brzdy som nedoplnil. Oprav ho a spusti znova.")
             return
+    prava, hooky_ = (data.get("permissions", {}), data.get("hooks", {})) if isinstance(data, dict) else (None, None)
+    if not (isinstance(prava, dict) and isinstance(prava.get("deny", []), list)
+            and isinstance(hooky_, dict) and isinstance(hooky_.get("PreToolUse", []), list)):
+        print(f"POZOR: {path} má neočakávaný tvar (permissions.deny a hooks.PreToolUse majú byť zoznamy) – nechal som ho "
+              "bez zmeny, zákaz curl/wget ani strážcu siete som nedoplnil. Oprav ho a spusti znova.")
+        return
     puvodni = json.dumps(data, sort_keys=True)
     deny = data.setdefault("permissions", {}).setdefault("deny", [])
     deny += [r for r in SIT_ZAKAZ if r not in deny]
@@ -571,14 +580,13 @@ def main():
             copy(os.path.join(SKILL, "template", name), out)
     doplnene = {n: dopln_riadky(dst, n) for n in (".gitignore", ".gitattributes") if os.path.isfile(os.path.join(dst, n))}
     ohlasit = [n for n in ("CLAUDE.md", os.path.join(".claude", "launch.json")) if ohlas_zmenu(dst, n)]
-    nastaveni(dst, True if "--hlidac" in sys.argv else False if "--bez-hlidace" in sys.argv else None)
     if not kolize(dst, os.path.join(dst, ".skill_verze")):   # SKILL.md podle něj nabídne aktualizaci; odkaz nahradí
         zapis(os.path.join(dst, ".skill_verze"), cti(os.path.join(SKILL, "VERZE")))
     print("Projekt pripravený:", dst)
     for k, popis in (("prepsano", "Prepísané novou verziou (bez vlastných úprav)"),
                      ("zalohovano", "Prepísané, pôvodná verzia je v " + os.path.join(zaloha, "puvodni")
                       + " (projekt nemal uloženú šablónu – vlastné úpravy prevezmi zo zálohy)"),
-                     ("slouceno", "Zlúčené (vlastné úpravy aj zmeny šablóny)"),
+                     ("slouceno", "Zlúčené (vlastné úpravy aj zmeny šablóny), pôvodná verzia je v " + os.path.join(zaloha, "puvodni")),
                      ("ponechano", "Ponechané (vlastné úpravy, šablóna bez zmeny)"),
                      ("smazano", "Zmazané v projekte, ponechané zmazané (šablóna bez zmeny)"),
                      ("odstraneno", "Šablóna už nemá – skontroluj, prípadne zmaž ručne a spusti --vyreseno"),
@@ -594,6 +602,7 @@ def main():
             print(f"Doplnené do {n} (chýbajúce riadky šablóny), {len(riadky)}:")
             for x in riadky:
                 print("  " + x)
+    nastaveni(dst, True if "--hlidac" in sys.argv else False if "--bez-hlidace" in sys.argv else None)
     for n in ohlasit:
         print(f"{n}: šablóna je iná než súbor v projekte – nezmenil som ho. Porovnaj s {os.path.join(SKILL, 'template', n)} a "
               "prevezmi, čo chýba (hlási sa raz).")
